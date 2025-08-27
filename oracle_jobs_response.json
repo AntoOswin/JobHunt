@@ -1,0 +1,129 @@
+{
+  "items": [
+    {
+      "Id": "306135",
+      "Title": "Software Developer 3",
+      "Category": "Product Development",
+      "RequisitionType": "Professional",
+      "JobGrade": null,
+      "RequisitionId": 302957899841111,
+      "ExternalPostedStartDate": "2025-08-27T21:12:00+00:00",
+      "JobLevel": null,
+      "JobSchedule": null,
+      "JobShift": null,
+      "StudyLevel": null,
+      "InternationalTravelRequired": null,
+      "ExternalContactName": null,
+      "ExternalContactEmail": null,
+      "ContractType": null,
+      "ExternalPostedEndDate": null,
+      "JobFamilyId": 300000001917356,
+      "GeographyId": 100000000731910,
+      "GeographyNodeId": 100257187669769,
+      "ExternalDescriptionStr": "\u003Cp style=\"margin-left:0in;\"\u003E\u003Cstrong\u003EEntity\u003C/strong\u003E: Oracle America, Inc.\u003C/p\u003E\n\u003Cp style=\"margin-left:0in;\"\u003E\u003Cstrong\u003E&nbsp;\u003C/strong\u003E\u003C/p\u003E\n\u003Cp style=\"margin-left:0in;\"\u003E\u003Cstrong\u003EJob Duties\u003C/strong\u003E: Design, develop, troubleshoot and/or test/QA software. As a member of the software engineering division, apply knowledge of software architecture to perform tasks associated with developing, debugging, or designing software applications or operating systems according to provided design specifications. Build enhancements within an existing software architecture and/or suggest improvements to the architecture. May telecommute. (385.26356)\u003C/p\u003E\n\u003Cp style=\"margin-left:0in;\"\u003E&nbsp;\u003C/p\u003E\n\u003Cp style=\"margin-left:0in;\"\u003EEmployer will accept a Master’s degree in Computer Science, Engineering, or related technical field and 3 years of experience in the job offered or in a Software Developer-related occupation. Position Requires:\u003C/p\u003E\n\u003Cul\u003E\n \u003Cli\u003EObject-Oriented Programming language including Java;\u003C/li\u003E\n \u003Cli\u003ECore Java Frameworks: Spring and Spring Boot;\u003C/li\u003E\n \u003Cli\u003ESQL query processing, database schema design MySQL;\u003C/li\u003E\n \u003Cli\u003EAutomation tools, test frameworks, Junit and Mockito;\u003C/li\u003E\n \u003Cli\u003ERESTful endpoints for data retrieval and processing; and\u003C/li\u003E\n \u003Cli\u003EDocker, GIT and Maven.\u003C/li\u003E\n\u003C/ul\u003E",
+      "CorporateDescriptionStr": "\u003Cp\u003E\u003C/p\u003E\n\u003Cp class=\"MsoNormal\"\u003E\u003Cspan\u003EAs a world leader in cloud solutions, Oracle uses tomorrow’s technology to tackle today’s challenges. We’ve partnered with industry-leaders in almost every sector—and continue to thrive after 40+ years of change by operating with integrity.\u003C/span\u003E\u003Cspan\u003E&nbsp;\u003C/span\u003E\u003C/p\u003E\n\u003Cp class=\"MsoNormal\"\u003E\u003Cspan\u003EWe know that true innovation starts when everyone is empowered to contribute. That’s why we’re committed to growing an inclusive workforce that promotes opportunities for all.\u003C/span\u003E\u003Cspan\u003E\u003C/span\u003E\u003C/p\u003E\n\u003Cp class=\"MsoNormal\" style=\"margin-top:12.0pt;\"\u003E\u003Cspan\u003EOracle careers open the door to global opportunities where work-life balance flourishes. We offer competitive benefits based on parity and consistency and support our people with flexible medical, life insurance, and retirement options. We also encourage employees to give back to their communities through our volunteer programs.\u003C/span\u003E\u003Cspan\u003E\u003C/span\u003E\u003C/p\u003E\n\u003Cp class=\"MsoNormal\" style=\"margin-top:12.0pt;\"\u003E\u003Cspan\u003EWe’re committed to including people with disabilities at all stages of the employment process. If you require accessibility assistance or accommodation for a disability at any point, let us know by emailing&nbsp;\u003C/span\u003E\u003Cspan\u003E\u003Cu\u003E\u003Ca href=\"mailto:accommodation-request_mb@oracle.com\" target=\"_blank\" rel=\"nofollow\"\u003Eaccommodation-request_mb@oracle.com\u003C/a\u003E\u003C/u\u003E&nbsp;or by calling +1 888 404 2494 in the United States. \u003C/span\u003E\u003Cspan\u003E\u003C/span\u003E\u003C/p\u003E\n\u003Cp class=\"MsoNormal\" style=\"margin-bottom:12.0pt;\"\u003E\u003C/p\u003E\n\u003Cp class=\"MsoNormal\" style=\"margin-top:12.0pt;\"\u003E\u003Cspan\u003EOracle is an Equal Employment Opportunity Employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex, national origin, sexual orientation, gender identity, disability and protected veterans’ status, or any other characteristic protected by law. Oracle will consider for employment qualified applicants with arrest and conviction records pursuant to applicable law.\u003C/span\u003E&nbsp;\u003C/p\u003E",
+      "OrganizationDescriptionStr": "",
+      "ShortDescriptionStr": "See job description for details. ",
+      "ContentLocale": "en",
+      "PrimaryLocation": "Seattle, WA, United States",
+      "PrimaryLocationCountry": "US",
+      "ObjectVerNumberProfile": "1",
+      "ApplyWhenNotPostedFlag": true,
+      "ExternalQualificationsStr": "Duties and tasks are varied and complex needing independent judgment. Fully competent in own area of expertise. May have project lead role and or supervise lower level personnel. BS or MS degree or equivalent experience relevant to functional area. 4 years of software engineering or related experience.",
+      "InternalQualificationsStr": "Duties and tasks are varied and complex needing independent judgment. Fully competent in own area of expertise. May have project lead role and or supervise lower level personnel. BS or MS degree or equivalent experience relevant to functional area. 4 years of software engineering or related experience.",
+      "InternalResponsibilitiesStr": "",
+      "ExternalResponsibilitiesStr": "",
+      "JobFunctionCode": "PRODEV-SWENG",
+      "HotJobFlag": false,
+      "TrendingFlag": false,
+      "BeFirstToApplyFlag": false,
+      "WorkplaceTypeCode": null,
+      "WorkplaceType": "",
+      "OtherRequisitionTitle": null,
+      "NumberOfOpenings": null,
+      "HiringManager": null,
+      "Organization": null,
+      "WorkerType": null,
+      "JobType": null,
+      "WorkMonths": null,
+      "WorkYears": null,
+      "WorkHours": null,
+      "WorkDays": null,
+      "LegalEmployer": null,
+      "BusinessUnit": null,
+      "Department": null,
+      "DomesticTravelRequired": null,
+      "JobFunction": "PRODEV-SWENG",
+      "secondaryLocations": [],
+      "media": [],
+      "workLocation": [],
+      "otherWorkLocations": [],
+      "requisitionFlexFields": [
+        {
+          "Prompt": "Role",
+          "Value": "Individual Contributor",
+          "ControlType": "SingleChoiceList",
+          "SequenceNumber": 4
+        },
+        {
+          "Prompt": "Job Type",
+          "Value": "Regular Employee",
+          "ControlType": "SingleChoiceList",
+          "SequenceNumber": 5
+        },
+        {
+          "Prompt": "Does this position require a security clearance?",
+          "Value": "No",
+          "ControlType": "SingleChoiceList",
+          "SequenceNumber": 12
+        },
+        {
+          "Prompt": "Years",
+          "Value": "See Job Description",
+          "ControlType": "SingleChoiceList",
+          "SequenceNumber": 13
+        },
+        {
+          "Prompt": "Applicants",
+          "Value": "Less than 10 applicants",
+          "ControlType": "SingleChoiceList",
+          "SequenceNumber": 14
+        },
+        {
+          "Prompt": "Additional Info",
+          "Value": "Visa / work permit sponsorship is not available for this position",
+          "ControlType": "SingleChoiceList",
+          "SequenceNumber": 45
+        },
+        {
+          "Prompt": "Applicants are required to read, write, and speak the following languages",
+          "Value": "English",
+          "ControlType": "TextArea",
+          "SequenceNumber": 46
+        }
+      ],
+      "primaryLocationCoordinates": [
+        {
+          "GeographyNodeId": 100257187669769,
+          "GeographyId": 100000000731910,
+          "Latitude": "47.60357",
+          "Longitude": "-122.32945",
+          "CountryCode": "US"
+        }
+      ],
+      "skills": []
+    }
+  ],
+  "count": 1,
+  "hasMore": false,
+  "limit": 499,
+  "offset": 0,
+  "links": [
+    {
+      "rel": "self",
+      "href": "https://eeho.fa.us2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitionDetails",
+      "name": "recruitingCEJobRequisitionDetails",
+      "kind": "collection"
+    }
+  ]
+}
