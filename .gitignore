@@ -2,3 +2,6 @@
 venv/
 .idea/
 .vs/
+chromedriver.exe
+msedgedriver.exe
+geckodriver.exe

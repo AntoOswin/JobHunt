@@ -1,0 +1,98 @@
+import subprocess
+import os
+import re
+import sys
+
+# List of scripts to run and their output files
+SCRIPTS = [
+    {"script": "oracle/oracle_jobs.py", "output": "oracle/oracle_last_results.txt", "name": "Oracle"},
+    {"script": "intel/intel_folsom_jobs.py", "output": "intel/intel_folsom_last_results.txt", "name": "Intel Folsom"},
+    {"script": "airbnb/airbnb_jobs.py", "output": "airbnb/airbnb_last_results.txt", "name": "Airbnb"},
+    {"script": "amd/amd_jobs.py", "output": "amd/amd_last_results.txt", "name": "AMD"},
+    {"script": "apple/apple_jobs_sacramento.py", "output": "apple/apple_jobs_last_results.txt", "name": "Apple Sacramento"},
+    {"script": "atlassian/atlassian_jobs.py", "output": "atlassian/atlassian_last_results.txt", "name": "Atlassian"},
+    {"script": "crowdstrike/crowdstrike_jobs.py", "output": "crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
+    {"script": "nvidia/nvidia_jobs.py", "output": "nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
+]
+
+HTML_OUTPUT = "jobhunt_results.html"
+STYLE_PATH = "static/style.css"
+TEMPLATE_PATH = "templates/jobhunt_template.html"
+
+def run_script(script_path):
+    print(f"[INFO] Running {script_path}...")
+    script_dir = os.path.dirname(script_path)
+    script_file = os.path.basename(script_path)
+    subprocess.run([sys.executable, script_file], check=True, cwd=script_dir or None)
+
+def read_output_file(filepath):
+    print(f"[INFO] Reading output file: {filepath}")
+    if not os.path.exists(filepath):
+        print(f"[WARN] Output file not found: {filepath}")
+        return "<i>No output file found.</i>"
+    with open(filepath, "r", encoding="utf-8") as f:
+        return f.read()
+
+def parse_job_line(line):
+    # Try to split line into title and link (format: Title : link)
+    match = re.match(r"(.+?)\s*:\s*(https?://\S+)", line)
+    if match:
+        return match.group(1).strip(), match.group(2).strip()
+    return line.strip(), ''
+
+def make_html_table(lines):
+    rows = []
+    for line in lines:
+        title, link = parse_job_line(line)
+        if link:
+            link_html = f'<a href="{link}" target="_blank">{link}</a>'
+        else:
+            link_html = ''
+        # If no new jobs found, just show the message spanning both columns
+        if title.lower().startswith('no new jobs'):
+            rows.append(f'<tr><td colspan="2">{title}</td></tr>')
+        else:
+            rows.append(f'<tr><td>{title}</td><td>{link_html}</td></tr>')
+    table = '<table border="1" cellspacing="0" cellpadding="4">'
+    table += '<tr><th>Job Title</th><th>Job Link</th></tr>'
+    table += ''.join(rows)
+    table += '</table>'
+    return table
+
+def read_style_block():
+    if not os.path.exists(STYLE_PATH):
+        print(f"[WARN] Style file not found: {STYLE_PATH}")
+        return ""
+    with open(STYLE_PATH, "r", encoding="utf-8") as f:
+        return f.read()
+
+def read_template():
+    if not os.path.exists(TEMPLATE_PATH):
+        print(f"[WARN] Template file not found: {TEMPLATE_PATH}")
+        # fallback to inline template
+        return """<!DOCTYPE html>\n<html>\n<head>\n    <title>Job Hunt Results</title>\n    {style_block}\n</head>\n<body>\n    <h1>Job Hunt Results</h1>\n    {content}\n</body>\n</html>\n"""
+    with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
+        return f.read()
+
+def main():
+    print("[INFO] Starting job scripts and HTML generation...")
+    html_sections = []
+    for entry in SCRIPTS:
+        print(f"[INFO] Processing company: {entry['name']}")
+        run_script(entry["script"])
+        output = read_output_file(entry["output"])
+        lines = [line for line in output.splitlines() if line.strip()]
+        print(f"[INFO] Generating HTML table for {entry['name']} ({len(lines)} lines)")
+        table_html = make_html_table(lines)
+        section = f"<h2>{entry['name']}</h2>\n" + table_html
+        html_sections.append(section)
+    print(f"[INFO] Writing results to {HTML_OUTPUT}")
+    style_block = read_style_block()
+    template = read_template()
+    html_content = template.format(style_block=style_block, content=''.join(html_sections))
+    with open(HTML_OUTPUT, "w", encoding="utf-8") as f:
+        f.write(html_content)
+    print(f"[INFO] Results written to {HTML_OUTPUT}")
+
+if __name__ == "__main__":
+    main()

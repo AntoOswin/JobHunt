@@ -1,0 +1,99 @@
+import requests
+import json
+import os
+
+# Constants
+URL = "https://intel.wd1.myworkdayjobs.com/wday/cxs/intel/External/jobs"
+HEADERS = {
+    "Content-Type": "application/json"
+}
+RESPONSE_FILE = "intel_folsom_response.json"
+VISITED_FILE = "intel_folsom_jobs_visited.json"
+OUTPUT_FILE = "intel_folsom_last_results.txt"
+
+PAGE_LIMIT = 20
+
+# Load previous job IDs
+def load_previous_jobs(filepath):
+    if not os.path.exists(filepath):
+        return set()
+    with open(filepath, "r", encoding="utf-8") as f:
+        return set(json.load(f))
+
+# Save visited job IDs
+def save_visited(filepath, job_ids):
+    with open(filepath, "w", encoding="utf-8") as f:
+        json.dump(list(job_ids), f, indent=2)
+
+# Fetch jobs from API
+def fetch_jobs(offset):
+    payload = {
+        "appliedFacets": {
+            "locations": ["1e4a4eb3adf1018c4bf78f77bf8112d0"]
+        },
+        "limit": PAGE_LIMIT,
+        "offset": offset,
+        "searchText": ""
+    }
+    response = requests.post(URL, headers=HEADERS, json=payload)
+    response.raise_for_status()
+    return response.json()
+
+# Extract job IDs
+def extract_job_ids(job_postings):
+    return {job["bulletFields"][0] for job in job_postings if "bulletFields" in job and job["bulletFields"]}
+
+# Save results to file
+def save_results_to_file(content, filepath):
+    with open(filepath, "w", encoding="utf-8") as f:
+        f.write(content)
+
+def main():
+    # Load previous job IDs
+    previous_job_ids = load_previous_jobs(VISITED_FILE)
+    all_job_postings = []
+    offset = 0
+    while True:
+        # Fetch jobs with current offset
+        response = fetch_jobs(offset)
+        job_postings = response.get("jobPostings", [])
+        if not job_postings:
+            break
+        all_job_postings.extend(job_postings)
+        # If the number of jobs fetched is less than the page limit, we must be on the last page
+        if len(job_postings) < PAGE_LIMIT:
+            break
+        offset += PAGE_LIMIT
+
+    # Extract current job IDs
+    current_job_ids = extract_job_ids(all_job_postings)
+    # Determine new jobs
+    new_job_ids = current_job_ids - previous_job_ids
+    # Only include jobs with required fields
+    new_jobs = [job for job in all_job_postings if job.get("bulletFields") and job["bulletFields"][0] in new_job_ids and job.get("externalPath")]
+
+    # Prepare output lines
+    output_lines = []
+    if not new_jobs:
+        print("No new jobs found.")
+        output_lines.append("No new jobs found.")
+    else:
+        print("New jobs posted:")
+        for job in new_jobs:
+            try:
+                job_link = f"https://intel.wd1.myworkdayjobs.com/en-US/External{job['externalPath']}"
+                line = f"{job['title']} : {job_link}"
+                print(line)
+                output_lines.append(line)
+            except Exception as e:
+                print(f"Skipping job due to error: {e}")
+                continue
+        save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
+    # Save the latest response
+    with open(RESPONSE_FILE, "w", encoding="utf-8") as f:
+        json.dump({"jobPostings": all_job_postings}, f, indent=4, ensure_ascii=False)
+    # Save the latest visited job IDs
+    save_visited(VISITED_FILE, current_job_ids)
+
+if __name__ == "__main__":
+    main()

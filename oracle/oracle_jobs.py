@@ -6,8 +6,8 @@ import re
 # Constants
 BASE_URL = "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_45001,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS,limit=14,keyword=%22software%20engineer%22,locationId=300000000149325,sortBy=POSTING_DATES_DESC"
 DETAILS_URL = "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=\"{job_id}\""
-VISITED_FILE = "oracle_jobs_visited.json"
-RESULTS_FILE = "oracle_last_results.txt"
+VISITED_FILE = "./oracle_jobs_visited.json"
+RESULTS_FILE = "./oracle_last_results.txt"
 
 # Util: Load visited job IDs
 def load_visited(filepath):
@@ -65,7 +65,7 @@ def classify_jobs(jobs):
         if "Software Developer" in title:
             # Fetch details and check ExternalDescriptionStr for hybrid/in-person
             ext_desc = fetch_job_details(job_id)
-            if insensitive_search(r"5\s*days/week|no\s*exceptions", ext_desc):
+            if insensitive_search(r"5\s*days|no\s*exceptions", ext_desc):
                 inperson_hybrid.append(job)
             else:
                 potential_matches.append(job)
@@ -121,8 +121,8 @@ def main():
         print_jobs("Potential matches", pm)
         print_jobs("Possible In-Person/Hybrid Only", ih)
         print_jobs("Potential Non SDE", ns)
-    # Save results to file
-    save_results_to_file("\n".join(output_lines), RESULTS_FILE)
+        # Save results to file only if there are new jobs
+        save_results_to_file("\n".join(output_lines), RESULTS_FILE)
     # Update visited file
     if new_jobs:
         print(f"Updating visited jobs file with {len(new_jobs)} new job(s)...")
