@@ -121,8 +121,10 @@ def main():
         print_jobs("Potential matches", pm)
         print_jobs("Possible In-Person/Hybrid Only", ih)
         print_jobs("Potential Non SDE", ns)
-        # Save results to file only if there are new jobs
-        save_results_to_file("\n".join(output_lines), RESULTS_FILE)
+
+    # Save results to file
+    save_results_to_file("\n".join(output_lines), RESULTS_FILE)
+    
     # Update visited file
     print(f"Updating visited jobs file with {len(new_jobs)} new job(s)...")
     visited.update(job["Id"] for job in new_jobs)
