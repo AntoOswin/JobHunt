@@ -62,7 +62,7 @@ def classify_jobs(jobs):
     for job in jobs:
         title = job.get("Title", "")
         job_id = job.get("Id")
-        if "Software Developer" in title:
+        if ("software" in title.lower() or "engineer" in title.lower() or "developer" in title.lower()):
             # Fetch details and check ExternalDescriptionStr for hybrid/in-person
             ext_desc = fetch_job_details(job_id)
             if insensitive_search(r"5\s*days|no\s*exceptions", ext_desc):
@@ -124,11 +124,10 @@ def main():
         # Save results to file only if there are new jobs
         save_results_to_file("\n".join(output_lines), RESULTS_FILE)
     # Update visited file
-    if new_jobs:
-        print(f"Updating visited jobs file with {len(new_jobs)} new job(s)...")
-        visited.update(job["Id"] for job in new_jobs)
-        save_visited(VISITED_FILE, visited)
-        print("Visited jobs file updated.")
+    print(f"Updating visited jobs file with {len(new_jobs)} new job(s)...")
+    visited.update(job["Id"] for job in new_jobs)
+    save_visited(VISITED_FILE, visited)
+    print("Visited jobs file updated.")
     print("Done.")
 
 if __name__ == "__main__":

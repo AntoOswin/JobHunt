@@ -103,8 +103,8 @@ def main():
             line = f"{job['name']} : {job['link']}"
             print(line)
             output_lines.append(line)
-        with open(RESULTS_FILE, "w", encoding="utf-8") as f:
-            f.write("\n".join(output_lines))
+    with open(RESULTS_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(output_lines))
 
     # Save the latest visited job IDs
     save_visited(VISITED_FILE, current_job_ids)

@@ -34,7 +34,7 @@ def save_results_to_file(content, filepath):
         f.write(content)
 
 def filter_and_sort_jobs(jobs):
-    print(f"Total jobs loaded: {len(jobs)}")
+    # print(f"Total jobs loaded: {len(jobs)}")
     # 1. Only process jobs where 'Remote' and 'United States' exist in any location string
     filtered = []
     for job in jobs:
@@ -43,9 +43,9 @@ def filter_and_sort_jobs(jobs):
         has_us = any("United States" in loc for loc in locations)
         if has_remote and has_us:
             filtered.append(job)
-        else:
-            print(f"Filtered out (location): {job.get('id')} {job.get('title')} {locations}")
-    print(f"Jobs after location filter: {len(filtered)}")
+    #     else:
+    #         print(f"Filtered out (location): {job.get('id')} {job.get('title')} {locations}")
+    # print(f"Jobs after location filter: {len(filtered)}")
     # 2. Only keep jobs with 'software engineer' in overview OR title (case-insensitive)
     filtered2 = []
     for job in filtered:
@@ -54,19 +54,19 @@ def filter_and_sort_jobs(jobs):
         title = job.get("title", "")
         if re.search(r"engineer", responsibilities, re.IGNORECASE) or re.search(r"engineer", qualifications, re.IGNORECASE) or re.search(r"engineer", title, re.IGNORECASE):
             filtered2.append(job)
-        else:
-            print(f"Filtered out (overview/title): {job.get('id')} {job.get('title')}")
-    print(f"Jobs after overview/title filter: {len(filtered2)}")
+    #     else:
+    #         print(f"Filtered out (overview/title): {job.get('id')} {job.get('title')}")
+    # print(f"Jobs after overview/title filter: {len(filtered2)}")
     # 3. Sort by portalJobPost.updatedDate descending
     def parse_date(job):
         date_str = job.get("portalJobPost", {}).get("updatedDate", "")
         try:
             return datetime.strptime(date_str, "%Y-%m-%d %I:%M %p")
         except Exception:
-            print(f"Date parse failed for job {job.get('id')}: {date_str}")
+            # print(f"Date parse failed for job {job.get('id')}: {date_str}")
             return datetime.min
     filtered2.sort(key=parse_date, reverse=True)
-    print(f"Jobs after sorting: {len(filtered2)}")
+    # print(f"Jobs after sorting: {len(filtered2)}")
     return filtered2
 
 def extract_job_info(job):
@@ -87,9 +87,9 @@ def main():
     filtered_jobs = filter_and_sort_jobs(jobs)
     current_job_ids = extract_job_ids(filtered_jobs)
     new_job_ids = current_job_ids - previous_job_ids
-    print(f"Previous job IDs: {len(previous_job_ids)}")
-    print(f"Current job IDs after filter: {len(current_job_ids)}")
-    print(f"New job IDs: {len(new_job_ids)}")
+    # print(f"Previous job IDs: {len(previous_job_ids)}")
+    # print(f"Current job IDs after filter: {len(current_job_ids)}")
+    # print(f"New job IDs: {len(new_job_ids)}")
     new_jobs = [job for job in filtered_jobs if job.get("id") in new_job_ids]
     output_lines = []
     if not new_jobs:
@@ -106,7 +106,8 @@ def main():
             except Exception as e:
                 print(f"Skipping job due to error: {e}")
                 continue
-        save_results_to_file("\n".join(output_lines), RESULTS_FILE)
+    
+    save_results_to_file("\n".join(output_lines), RESULTS_FILE)
     # Save the latest visited job IDs
     with open(VISITED_FILE, "w", encoding="utf-8") as f:
         json.dump(list(current_job_ids), f, indent=2)

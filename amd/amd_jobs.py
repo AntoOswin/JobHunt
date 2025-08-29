@@ -64,8 +64,8 @@ def main():
             except Exception as e:
                 print(f"Skipping job due to error: {e}")
                 continue
-        with open(RESULTS_FILE, "w", encoding="utf-8") as f:
-            f.write("\n".join(output_lines))
+    with open(RESULTS_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(output_lines))
 
     save_visited(VISITED_FILE, current_job_ids)
 

@@ -76,8 +76,9 @@ def main():
             except Exception as e:
                 print(f"Skipping job due to error: {e}")
                 continue
-        # Save results to file only if there are new jobs
-        save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
+    
+    # Save results to file
+    save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
 
     # Save the latest response
     with open(RESPONSE_FILE, "w", encoding="utf-8") as f:

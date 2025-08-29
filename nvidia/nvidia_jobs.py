@@ -75,7 +75,9 @@ def main():
             except Exception as e:
                 print(f"Skipping job due to error: {e}")
                 continue
-        save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
+    
+    save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
+
     # Save the latest response
     with open(RESPONSE_FILE, "w", encoding="utf-8") as f:
         json.dump({"jobPostings": all_job_postings}, f, indent=4, ensure_ascii=False)

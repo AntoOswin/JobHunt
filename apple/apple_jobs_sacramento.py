@@ -66,11 +66,11 @@ def main():
             line = f"{job['postingTitle']} : {job_link}"
             print(line)
             output_lines.append(line)
-        save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
+    save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
+    
     # Update visited file
-    if new_jobs:
-        visited.update(job["positionId"] for job in new_jobs)
-        save_visited(VISITED_FILE, visited)
+    visited.update(job["positionId"] for job in new_jobs)
+    save_visited(VISITED_FILE, visited)
 
 if __name__ == "__main__":
     main()

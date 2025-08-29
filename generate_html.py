@@ -2,6 +2,8 @@ import subprocess
 import os
 import re
 import sys
+import shutil
+from datetime import datetime
 
 # List of scripts to run and their output files
 SCRIPTS = [
@@ -15,9 +17,10 @@ SCRIPTS = [
     {"script": "nvidia/nvidia_jobs.py", "output": "nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
 ]
 
-HTML_OUTPUT = "jobhunt_results.html"
+HTML_OUTPUT = "output/jobhunt_results.html"
 STYLE_PATH = "static/style.css"
 TEMPLATE_PATH = "templates/jobhunt_template.html"
+ARCHIVE_DIR = "output/archives"
 
 def run_script(script_path):
     print(f"[INFO] Running {script_path}...")
@@ -74,6 +77,17 @@ def read_template():
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
         return f.read()
 
+def archive_old_html():
+    if os.path.exists(HTML_OUTPUT):
+        # Get last modified time
+        mtime = os.path.getmtime(HTML_OUTPUT)
+        timestamp = datetime.fromtimestamp(mtime).strftime('%Y%m%d_%H%M%S')
+        archive_name = f"jobhunt_results_{timestamp}.html"
+        archive_path = os.path.join(ARCHIVE_DIR, archive_name)
+        os.makedirs(ARCHIVE_DIR, exist_ok=True)
+        print(f"[INFO] Archiving old HTML to {archive_path}")
+        shutil.move(HTML_OUTPUT, archive_path)
+
 def main():
     print("[INFO] Starting job scripts and HTML generation...")
     html_sections = []
@@ -86,6 +100,8 @@ def main():
         table_html = make_html_table(lines)
         section = f"<h2>{entry['name']}</h2>\n" + table_html
         html_sections.append(section)
+    print(f"[INFO] Archiving previous HTML file if it exists...")
+    archive_old_html()
     print(f"[INFO] Writing results to {HTML_OUTPUT}")
     style_block = read_style_block()
     template = read_template()

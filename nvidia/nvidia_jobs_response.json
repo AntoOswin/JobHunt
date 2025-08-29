@@ -28,15 +28,6 @@
             ]
         },
         {
-            "title": "Senior Software Engineer",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Software-Engineer_JR2002070",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted 13 Days Ago",
-            "bulletFields": [
-                "JR2002070"
-            ]
-        },
-        {
             "title": "Senior Software Engineer - GPU",
             "externalPath": "/job/US-CA-Santa-Clara/Senior-Software-Engineer---GPU_JR1997181",
             "locationsText": "2 Locations",
@@ -145,15 +136,6 @@
             ]
         },
         {
-            "title": "Software Engineer, CUDA-Q Libraries",
-            "externalPath": "/job/US-CA-Remote/Software-Engineer--CUDA-Q-Libraries_JR1999918",
-            "locationsText": "4 Locations",
-            "postedOn": "Posted 30+ Days Ago",
-            "bulletFields": [
-                "JR1999918"
-            ]
-        },
-        {
             "title": "Solution Architect - OEM AI Software",
             "externalPath": "/job/US-TX-Remote/Solution-Architect---OEM-AI-Software_JR2000472",
             "locationsText": "2 Locations",
@@ -172,12 +154,30 @@
             ]
         },
         {
-            "title": "System Software Engineer, Profiler - GPU",
-            "externalPath": "/job/US-CA-Santa-Clara/System-Software-Engineer--Profiler---GPU_JR2000935",
-            "locationsText": "4 Locations",
-            "postedOn": "Posted 27 Days Ago",
+            "title": "Senior Cloud Services Software Engineer",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-Cloud-Services-Software-Engineer_JR2001531",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 7 Days Ago",
             "bulletFields": [
-                "JR2000935"
+                "JR2001531"
+            ]
+        },
+        {
+            "title": "Senior System Software Engineer - Performance",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-System-Software-Engineer---Performance_JR2001796",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 18 Days Ago",
+            "bulletFields": [
+                "JR2001796"
+            ]
+        },
+        {
+            "title": "Senior Software Engineer, CAD Automation",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-Software-Engineer--CAD-Automation_JR2001970-1",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 17 Days Ago",
+            "bulletFields": [
+                "JR2001970"
             ]
         },
         {
@@ -280,10 +280,6 @@
             ]
         },
         {
-            "title": "Senior Software Engineer, Blueprints - NIM Integrations",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Software-Engineer--Blueprints---NIM-Integrations_JR2001038",
-            "locationsText": "4 Locations",
-            "postedOn": "Posted 30+ Days Ago",
             "bulletFields": [
                 "JR2001038"
             ]
@@ -316,10 +312,6 @@
             ]
         },
         {
-            "title": "Senior Software Engineer - AI Dataset Automation",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Software-Engineer---AI-Dataset-Automation_JR2001965-1",
-            "locationsText": "6 Locations",
-            "postedOn": "Posted 13 Days Ago",
             "bulletFields": [
                 "JR2001965"
             ]
@@ -424,10 +416,6 @@
             ]
         },
         {
-            "title": "Senior System Software Engineer, Cloud Services - GeForce Now",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-System-Software-Engineer--Cloud-Services---GeForce-Now_JR1999564",
-            "locationsText": "6 Locations",
-            "postedOn": "Posted 15 Days Ago",
             "bulletFields": [
                 "JR1999564"
             ]
@@ -514,10 +502,6 @@
             ]
         },
         {
-            "title": "Senior Technical Program Manager - Autonomous Vehicles Platform",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Technical-Program-Manager---Autonomous-Vehicles-Platform_JR2002334",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted 9 Days Ago",
             "bulletFields": [
                 "JR2002334"
             ]
@@ -538,60 +522,6 @@
             "postedOn": "Posted 7 Days Ago",
             "bulletFields": [
                 "JR2002434"
-            ]
-        },
-        {
-            "title": "HPC Middleware Developer",
-            "externalPath": "/job/US-CA-Santa-Clara/HPC-Middleware-Developer_JR1999493",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted 30+ Days Ago",
-            "bulletFields": [
-                "JR1999493"
-            ]
-        },
-        {
-            "title": "Senior Manager, Compute Compiler Engineering",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Manager--Compute-Compiler-Engineering_JR1997435",
-            "locationsText": "6 Locations",
-            "postedOn": "Posted 30+ Days Ago",
-            "bulletFields": [
-                "JR1997435"
-            ]
-        },
-        {
-            "title": "System Performance and Power Profiling Engineer",
-            "externalPath": "/job/US-CA-Santa-Clara/System-Performance-and-Power-Profiling-Engineer_JR1996285",
-            "locationsText": "5 Locations",
-            "postedOn": "Posted 29 Days Ago",
-            "bulletFields": [
-                "JR1996285"
-            ]
-        },
-        {
-            "title": "Senior Math Libraries Engineer, Post Quantum Cryptography",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Math-Libraries-Engineer--Post-Quantum-Cryptography_JR2002083",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted 7 Days Ago",
-            "bulletFields": [
-                "JR2002083"
-            ]
-        },
-        {
-            "title": "Enterprise ISV Account Manager",
-            "externalPath": "/job/US-CA-Santa-Clara/Enterprise-ISV-Account-Manager_JR2002453",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted 2 Days Ago",
-            "bulletFields": [
-                "JR2002453"
-            ]
-        },
-        {
-            "title": "Senior Manager, GPU and AI Architecture",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Manager--GPU-and-AI-Architecture_JR1996801",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted 30+ Days Ago",
-            "bulletFields": [
-                "JR1996801"
             ]
         },
         {
@@ -730,10 +660,60 @@
             ]
         },
         {
-            "title": "Senior AI Observability Engineer",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-AI-Observability-Engineer_JR2000610",
+            "title": "Principal Engineer",
+            "externalPath": "/job/US-CA-Remote/Principal-Engineer_JR1995285",
+            "locationsText": "US, CA, Remote",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR1995285"
+            ]
+        },
+        {
+            "title": "Senior Math Libraries Engineer – AI and HPC",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-Math-Libraries-Engineer---AI-and-HPC_JR1998721",
+            "locationsText": "5 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR1998721"
+            ]
+        },
+        {
+            "title": "Senior Prediction and Planning Machine Learning Engineer - Autonomous Vehicles",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-Prediction-and-Planning-Machine-Learning-Engineer---Autonomous-Vehicles_JR1978414",
             "locationsText": "3 Locations",
             "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR1978414"
+            ]
+        },
+        {
+            "title": "Senior Performance Engineer",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-Performance-Engineer_JR1996987",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR1996987"
+            ]
+        },
+        {
+            "title": "Senior Research Engineer - Enterprise Products",
+            "externalPath": "/job/US-WA-Remote/Senior-Research-Engineer---Enterprise-Products_JR1998706",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR1998706"
+            ]
+        },
+        {
+            "title": "Developer Relations Manager, CUDA-X",
+            "externalPath": "/job/US-CA-Santa-Clara/Developer-Relations-Manager--CUDA-X_JR1997844",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR1997844"
+            ]
+        },
+        {
             "bulletFields": [
                 "JR2000610"
             ]
@@ -841,7 +821,7 @@
             "title": "Senior Solutions Architect, Financial Services Capital Markets",
             "externalPath": "/job/US-NY-Remote/Senior-Solutions-Architect--Financial-Services_JR1999789",
             "locationsText": "3 Locations",
-            "postedOn": "Posted 30+ Days Ago",
+            "postedOn": "Posted Today",
             "bulletFields": [
                 "JR1999789"
             ]
@@ -910,10 +890,6 @@
             ]
         },
         {
-            "title": "Senior Generative AI Research Engineer",
-            "externalPath": "/job/US-CA-Remote/Senior-Generative-AI-Research-Engineer_JR2000887",
-            "locationsText": "US, CA, Remote",
-            "postedOn": "Posted 30+ Days Ago",
             "bulletFields": [
                 "JR2000887"
             ]
@@ -1063,10 +1039,6 @@
             ]
         },
         {
-            "title": "Solutions Architect, Higher Education and Research",
-            "externalPath": "/job/US-PA-Remote/Solutions-Architect--Higher-Education-and-Research_JR1999501",
-            "locationsText": "5 Locations",
-            "postedOn": "Posted 30+ Days Ago",
             "bulletFields": [
                 "JR1999501"
             ]
@@ -1099,10 +1071,6 @@
             ]
         },
         {
-            "title": "Developer Relations Manager, CAE Higher Education and Research",
-            "externalPath": "/job/US-CA-Santa-Clara/Developer-Relations-Manager--CAE-Higher-Education-and-Research_JR1999898",
-            "locationsText": "6 Locations",
-            "postedOn": "Posted 30+ Days Ago",
             "bulletFields": [
                 "JR1999898"
             ]
@@ -1138,7 +1106,7 @@
             "title": "Solutions Architect, Financial Services Banking",
             "externalPath": "/job/US-NY-New-York/Solutions-Architect--Financial-Services_JR2000198",
             "locationsText": "2 Locations",
-            "postedOn": "Posted 30+ Days Ago",
+            "postedOn": "Posted Today",
             "bulletFields": [
                 "JR2000198"
             ]
@@ -1192,7 +1160,7 @@
             "title": "Scientific Program Manager",
             "externalPath": "/job/US-CA-Remote/Scientific-Program-Manager_JR2000248",
             "locationsText": "US, CA, Remote",
-            "postedOn": "Posted 14 Days Ago",
+            "postedOn": "Posted Today",
             "bulletFields": [
                 "JR2000248"
             ]
@@ -1207,10 +1175,6 @@
             ]
         },
         {
-            "title": "Senior Solutions Architect, AI Infrastructure",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Solutions-Architect--AI-Infrastructure_JR2001581",
-            "locationsText": "6 Locations",
-            "postedOn": "Posted 18 Days Ago",
             "bulletFields": [
                 "JR2001581"
             ]
@@ -1261,93 +1225,12 @@
             ]
         },
         {
-            "title": "Senior Data Scientist - Cloud Gaming",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Data-Scientist---Cloud-Gaming_JR2001852",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted 9 Days Ago",
-            "bulletFields": [
-                "JR2001852"
-            ]
-        },
-        {
-            "title": "Senior AI Infrastructure Engineer - DGX Cloud",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-AI-Infrastructure-Engineer---DGX-Cloud_JR2001015",
-            "locationsText": "3 Locations",
-            "postedOn": "Posted 4 Days Ago",
-            "bulletFields": [
-                "JR2001015"
-            ]
-        },
-        {
-            "title": "Developer Relations Manager",
-            "externalPath": "/job/US-NC-Remote/Developer-Relations-Manager_JR2000886",
-            "locationsText": "US, NC, Remote",
-            "postedOn": "Posted 18 Days Ago",
-            "bulletFields": [
-                "JR2000886"
-            ]
-        },
-        {
-            "title": "Senior Developer Relations Manager, Energy - Power Generation Ecosystem",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Developer-Relations-Manager--Energy---Power-Generation-Ecosystem_JR2002429",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted Yesterday",
-            "bulletFields": [
-                "JR2002429"
-            ]
-        },
-        {
-            "title": "Principal Switch Engineering Architect",
-            "externalPath": "/job/US-CA-Santa-Clara/Principal-Switch-Engineering-Architect_JR1985843",
-            "locationsText": "6 Locations",
-            "postedOn": "Posted 30+ Days Ago",
-            "bulletFields": [
-                "JR1985843"
-            ]
-        },
-        {
-            "title": "Senior Intellectual Property Security Engineer",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-Intellectual-Property-Security-Engineer_JR1996524",
-            "locationsText": "5 Locations",
-            "postedOn": "Posted 30+ Days Ago",
-            "bulletFields": [
-                "JR1996524"
-            ]
-        },
-        {
-            "title": "Principal Deep Learning Engineer, End-To-End Autonomous Driving",
-            "externalPath": "/job/US-CA-Santa-Clara/Deep-Learning-Engineer--End-To-End-Autonomous-Driving_JR2000333",
-            "locationsText": "2 Locations",
-            "postedOn": "Posted 9 Days Ago",
-            "bulletFields": [
-                "JR2000333"
-            ]
-        },
-        {
-            "title": "Senior GenAI Algorithms Engineer",
-            "externalPath": "/job/US-CA-Santa-Clara/Senior-GenAI-Algorithms-Engineer_JR1997732",
-            "locationsText": "6 Locations",
-            "postedOn": "Posted 30+ Days Ago",
-            "bulletFields": [
-                "JR1997732"
-            ]
-        },
-        {
             "title": "Technical Lead Certifications Engineer",
             "externalPath": "/job/US-CA-Santa-Clara/Technical-Lead-Certifications-Engineer_JR2001016",
             "locationsText": "4 Locations",
             "postedOn": "Posted 29 Days Ago",
             "bulletFields": [
                 "JR2001016"
-            ]
-        },
-        {
-            "title": "Solutions Architect, AI Infrastructure",
-            "externalPath": "/job/US-CA-Santa-Clara/Solutions-Architect--AI-Infrastructure_JR2000607",
-            "locationsText": "5 Locations",
-            "postedOn": "Posted 10 Days Ago",
-            "bulletFields": [
-                "JR2000607"
             ]
         },
         {
@@ -1438,6 +1321,87 @@
             "postedOn": "Posted 4 Days Ago",
             "bulletFields": [
                 "JR2002442"
+            ]
+        },
+        {
+            "title": "Applied Machine Learning Engineer - Circuit Design",
+            "externalPath": "/job/US-CA-Santa-Clara/Applied-Machine-Learning-Engineer---Circuit-Design_JR2002891",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted Today",
+            "bulletFields": [
+                "JR2002891"
+            ]
+        },
+        {
+            "title": "Developer Relations Manager - CSP and Hyperscale",
+            "externalPath": "/job/US-CA-Santa-Clara/Developer-Relations-Manager---CSP-and-Hyperscale_JR1986171",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR1986171"
+            ]
+        },
+        {
+            "title": "Principal Security Architect - Platform Focus",
+            "externalPath": "/job/US-WA-Remote/Principal-Security-Architect---Platform-Focus_JR1991198",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 8 Days Ago",
+            "bulletFields": [
+                "JR1991198"
+            ]
+        },
+        {
+            "title": "Senior Developer Relations Manager, CSP Hyperscale",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-Developer-Relations-Manager--CSP-Hyperscale_JR1999311-1",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR1999311"
+            ]
+        },
+        {
+            "title": "Senior AI-HPC Cluster Engineer - MLOps",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-AI-HPC-Cluster-Engineer---MLOps_JR2001002-1",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 7 Days Ago",
+            "bulletFields": [
+                "JR2001002"
+            ]
+        },
+        {
+            "title": "Senior Technical Marketing Engineer - Advanced Platform Technologies",
+            "externalPath": "/job/US-CA-Santa-Clara/Senior-Technical-Marketing-Engineer---Advanced-Platform-Technologies_JR2001744",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 20 Days Ago",
+            "bulletFields": [
+                "JR2001744"
+            ]
+        },
+        {
+            "title": "Senior Account Manager, Digital Health ISVs",
+            "externalPath": "/job/US-NY-Remote/Senior-Account-Manager--Digital-Health-ISVs_JR2001511",
+            "locationsText": "5 Locations",
+            "postedOn": "Posted 17 Days Ago",
+            "bulletFields": [
+                "JR2001511"
+            ]
+        },
+        {
+            "title": "Senior Account Manager - DoD",
+            "externalPath": "/job/US-CO-Remote/Senior-Account-Manager---DoD_JR1999561",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 17 Days Ago",
+            "bulletFields": [
+                "JR1999561"
+            ]
+        },
+        {
+            "title": "Senior Account Manager, Higher Education and Research",
+            "externalPath": "/job/US-DC-Remote/Senior-Account-Manager--Higher-Education-and-Research_JR2001714",
+            "locationsText": "5 Locations",
+            "postedOn": "Posted 8 Days Ago",
+            "bulletFields": [
+                "JR2001714"
             ]
         },
         {
