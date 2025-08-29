@@ -11,7 +11,7 @@ This project automates the process of collecting, filtering, and presenting job 
 ## Usage
 1. **Install Requirements**
    - Make sure you have Python 3.x installed.
-   - Install required packages (requests, beautifulsoup4, etc.):
+   - Install required packages using the provided `requirements.txt` file:
      ```bash
      pip install -r requirements.txt
      ```
@@ -26,9 +26,11 @@ This project automates the process of collecting, filtering, and presenting job 
      - Archive the previous HTML report (if any) to `output/archives/`
      - Generate a new HTML report at `output/jobhunt_results.html`
 
-3. **View Results**
-   - Open `output/jobhunt_results.html` in your browser to see the latest job postings, categorized by company.
-   - Previous reports are archived in `output/archives/` with a timestamp.
+3. **View and Use Results**
+   - Open `output/jobhunt_results.html` in your web browser to see the latest job postings, categorized by company in a sortable, styled table.
+   - You can click on any job link to open the job posting in a new browser tab.
+   - Previous reports are archived in `output/archives/` with a timestamp, so you can review past job search results at any time.
+   - You may share the generated HTML file with others or upload it to a web server for remote access.
 
 ## Script Overview
 
@@ -61,30 +63,33 @@ Each script:
 ## Directory Structure
 ```
 project_root/
-├── airbnb/
-│   └── airbnb_jobs.py
-├── amd/
-│   └── amd_jobs.py
-├── apple/
-│   └── apple_jobs_sacramento.py
-├── atlassian/
-│   └── atlassian_jobs.py
-├── crowdstrike/
-│   └── crowdstrike_jobs.py
-├── intel/
-│   └── intel_folsom_jobs.py
-├── nvidia/
-│   └── nvidia_jobs.py
-├── oracle/
-│   └── oracle_jobs.py
+├── src/
+│   ├── airbnb/
+│   │   └── airbnb_jobs.py
+│   ├── amd/
+│   │   └── amd_jobs.py
+│   ├── apple/
+│   │   └── apple_jobs_sacramento.py
+│   ├── atlassian/
+│   │   └── atlassian_jobs.py
+│   ├── crowdstrike/
+│   │   └── crowdstrike_jobs.py
+│   ├── intel/
+│   │   └── intel_folsom_jobs.py
+│   ├── nvidia/
+│   │   └── nvidia_jobs.py
+│   ├── oracle/
+│   │   └── oracle_jobs.py
+│   └── (shared modules, if any)
 ├── output/
-│   ├── jobhunt_results.html
-│   └── archives/
+│   ├── jobhunt_results.html  # The latest HTML report
+│   └── archives/            # Archived previous reports
 ├── static/
 │   └── style.css
 ├── templates/
 │   └── jobhunt_template.html
 ├── generate_html.py
+├── requirements.txt
 └── README.md
 ```
 

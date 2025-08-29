@@ -7,7 +7,7 @@ URL = "https://intel.wd1.myworkdayjobs.com/wday/cxs/intel/External/jobs"
 HEADERS = {
     "Content-Type": "application/json"
 }
-RESPONSE_FILE = "intel_folsom_response.json"
+RESPONSE_FILE = "intel_folsom_jobs_response.json"
 VISITED_FILE = "intel_folsom_jobs_visited.json"
 OUTPUT_FILE = "intel_folsom_last_results.txt"
 

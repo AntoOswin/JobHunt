@@ -7,14 +7,14 @@ from datetime import datetime
 
 # List of scripts to run and their output files
 SCRIPTS = [
-    {"script": "oracle/oracle_jobs.py", "output": "oracle/oracle_last_results.txt", "name": "Oracle"},
-    {"script": "intel/intel_folsom_jobs.py", "output": "intel/intel_folsom_last_results.txt", "name": "Intel Folsom"},
-    {"script": "airbnb/airbnb_jobs.py", "output": "airbnb/airbnb_last_results.txt", "name": "Airbnb"},
-    {"script": "amd/amd_jobs.py", "output": "amd/amd_last_results.txt", "name": "AMD"},
-    {"script": "apple/apple_jobs_sacramento.py", "output": "apple/apple_jobs_last_results.txt", "name": "Apple Sacramento"},
-    {"script": "atlassian/atlassian_jobs.py", "output": "atlassian/atlassian_last_results.txt", "name": "Atlassian"},
-    {"script": "crowdstrike/crowdstrike_jobs.py", "output": "crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
-    {"script": "nvidia/nvidia_jobs.py", "output": "nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
+    {"script": "src/oracle/oracle_jobs.py", "output": "src/oracle/oracle_last_results.txt", "name": "Oracle"},
+    {"script": "src/intel/intel_folsom_jobs.py", "output": "src/intel/intel_folsom_last_results.txt", "name": "Intel Folsom"},
+    {"script": "src/airbnb/airbnb_jobs.py", "output": "src/airbnb/airbnb_last_results.txt", "name": "Airbnb"},
+    {"script": "src/amd/amd_jobs.py", "output": "src/amd/amd_last_results.txt", "name": "AMD"},
+    {"script": "src/apple/apple_jobs_sacramento.py", "output": "src/apple/apple_jobs_last_results.txt", "name": "Apple Sacramento"},
+    {"script": "src/atlassian/atlassian_jobs.py", "output": "src/atlassian/atlassian_last_results.txt", "name": "Atlassian"},
+    {"script": "src/crowdstrike/crowdstrike_jobs.py", "output": "src/crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
+    {"script": "src/nvidia/nvidia_jobs.py", "output": "src/nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
 ]
 
 HTML_OUTPUT = "output/jobhunt_results.html"
