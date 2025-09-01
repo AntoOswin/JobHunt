@@ -15,6 +15,7 @@ SCRIPTS = [
     {"script": "src/atlassian/atlassian_jobs.py", "output": "src/atlassian/atlassian_last_results.txt", "name": "Atlassian"},
     {"script": "src/crowdstrike/crowdstrike_jobs.py", "output": "src/crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
     {"script": "src/nvidia/nvidia_jobs.py", "output": "src/nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
+    {"script": "src/hubspot/hubspot_jobs.py", "output": "src/hubspot/hubspot_last_results.txt", "name": "HubSpot"},
 ]
 
 HTML_OUTPUT = "output/jobhunt_results.html"
@@ -109,6 +110,9 @@ def main():
     with open(HTML_OUTPUT, "w", encoding="utf-8") as f:
         f.write(html_content)
     print(f"[INFO] Results written to {HTML_OUTPUT}")
+    # Open the generated HTML file in the default web browser
+    import webbrowser
+    webbrowser.open(os.path.abspath(HTML_OUTPUT))
 
 if __name__ == "__main__":
     main()
