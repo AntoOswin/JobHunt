@@ -18,10 +18,11 @@ SCRIPTS = [
     {"script": "src/hubspot/hubspot_jobs.py", "output": "src/hubspot/hubspot_last_results.txt", "name": "HubSpot"},
 ]
 
-HTML_OUTPUT = "output/jobhunt_results.html"
 STYLE_PATH = "static/style.css"
 TEMPLATE_PATH = "templates/jobhunt_template.html"
-ARCHIVE_DIR = "output/archives"
+OUTPUT_DIR = "output/"
+HTML_OUTPUT = OUTPUT_DIR + "jobhunt_results.html"
+ARCHIVE_DIR = OUTPUT_DIR + "archives"
 
 def run_script(script_path):
     print(f"[INFO] Running {script_path}...")
@@ -93,7 +94,7 @@ def main():
     print("[INFO] Starting job scripts and HTML generation...")
     html_sections = []
     for entry in SCRIPTS:
-        print(f"[INFO] Processing company: {entry['name']}")
+        print(f"\n[INFO] Processing company: {entry['name']}")
         run_script(entry["script"])
         output = read_output_file(entry["output"])
         lines = [line for line in output.splitlines() if line.strip()]
@@ -107,6 +108,8 @@ def main():
     style_block = read_style_block()
     template = read_template()
     html_content = template.format(style_block=style_block, content=''.join(html_sections))
+    if not os.path.exists(OUTPUT_DIR):
+        os.makedirs(OUTPUT_DIR, exist_ok=True)
     with open(HTML_OUTPUT, "w", encoding="utf-8") as f:
         f.write(html_content)
     print(f"[INFO] Results written to {HTML_OUTPUT}")
