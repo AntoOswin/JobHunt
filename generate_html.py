@@ -11,7 +11,7 @@ SCRIPTS = [
     {"script": "src/intel/intel_folsom_jobs.py", "output": "src/intel/intel_folsom_last_results.txt", "name": "Intel Folsom"},
     {"script": "src/airbnb/airbnb_jobs.py", "output": "src/airbnb/airbnb_last_results.txt", "name": "Airbnb"},
     {"script": "src/amd/amd_jobs.py", "output": "src/amd/amd_last_results.txt", "name": "AMD"},
-    {"script": "src/apple/apple_jobs_sacramento.py", "output": "src/apple/apple_jobs_last_results.txt", "name": "Apple Sacramento"},
+    {"script": "src/apple/apple_jobs.py", "output": "src/apple/apple_jobs_last_results.txt", "name": "Apple California"},
     {"script": "src/atlassian/atlassian_jobs.py", "output": "src/atlassian/atlassian_last_results.txt", "name": "Atlassian"},
     {"script": "src/crowdstrike/crowdstrike_jobs.py", "output": "src/crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
     {"script": "src/nvidia/nvidia_jobs.py", "output": "src/nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
