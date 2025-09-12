@@ -24,9 +24,16 @@ def fetch_jobs(offset):
         "limit": PAGE_LIMIT,
         "offset": offset,
         "searchText": "software"}
-    response = requests.post(API_URL, headers=HEADERS, json=post_body)
-    response.raise_for_status()
-    return response.json()
+    try:
+        response = requests.post(API_URL, headers=HEADERS, json=post_body, timeout=15)
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.Timeout:
+        print(f"Request timed out for offset {offset}. Skipping this batch.")
+        return {"jobPostings": []}
+    except requests.exceptions.RequestException as e:
+        print(f"Request failed: {e}")
+        return {"jobPostings": []}
 
 # Extract job IDs
 def extract_job_ids(job_postings):
@@ -42,15 +49,27 @@ def main():
     previous_job_ids = load_previous_jobs(VISITED_FILE)
     all_job_postings = []
     offset = 0
+    prev_response = None
     while True:
         # Fetch jobs with pagination
         response = fetch_jobs(offset)
         job_postings = response.get("jobPostings", [])
+        # Stop if response is same as previous (no new data)
+        if prev_response == job_postings:
+            print("No new data returned from API, stopping loop.")
+            break
         if not job_postings:
             break
-        all_job_postings.extend(job_postings)
+        # Insert only if the job doesn't exist already in the list
+        existing_ids = set(job.get("bulletFields", [None])[0] for job in all_job_postings if job.get("bulletFields"))
+        for job in job_postings:
+            job_id = job.get("bulletFields", [None])[0]
+            if job_id and job_id not in existing_ids:
+                all_job_postings.append(job)
+                existing_ids.add(job_id)
         if len(job_postings) < PAGE_LIMIT:
             break
+        prev_response = job_postings
         offset += PAGE_LIMIT
 
     # Extract current job IDs
