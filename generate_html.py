@@ -4,6 +4,7 @@ import re
 import sys
 import shutil
 from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError
 
 # List of scripts to run and their output files
 SCRIPTS = [
@@ -12,6 +13,7 @@ SCRIPTS = [
     {"script": "src/airbnb/airbnb_jobs.py", "output": "src/airbnb/airbnb_last_results.txt", "name": "Airbnb"},
     {"script": "src/amd/amd_jobs.py", "output": "src/amd/amd_last_results.txt", "name": "AMD"},
     {"script": "src/apple/apple_jobs.py", "output": "src/apple/apple_jobs_last_results.txt", "name": "Apple California"},
+    {"script": "src/facebook/facebook_jobs.py", "output": "src/facebook/facebook_last_results.txt", "name": "Facebook"},
     {"script": "src/atlassian/atlassian_jobs.py", "output": "src/atlassian/atlassian_last_results.txt", "name": "Atlassian"},
     {"script": "src/crowdstrike/crowdstrike_jobs.py", "output": "src/crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
     {"script": "src/nvidia/nvidia_jobs.py", "output": "src/nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
@@ -23,12 +25,34 @@ TEMPLATE_PATH = "templates/jobhunt_template.html"
 OUTPUT_DIR = "output/"
 HTML_OUTPUT = OUTPUT_DIR + "jobhunt_results.html"
 ARCHIVE_DIR = OUTPUT_DIR + "archives"
+SCRIPT_TIMEOUT = 120  # 2 minutes in seconds
 
 def run_script(script_path):
-    print(f"[INFO] Running {script_path}...")
+    """Run script and capture output"""
     script_dir = os.path.dirname(script_path)
     script_file = os.path.basename(script_path)
-    subprocess.run([sys.executable, script_file], check=True, cwd=script_dir or None)
+    result = subprocess.run(
+        [sys.executable, script_file], 
+        check=True, 
+        cwd=script_dir or None,
+        capture_output=True,
+        text=True,
+        timeout=SCRIPT_TIMEOUT
+    )
+    return result.stdout, result.stderr
+
+def run_script_with_name(entry):
+    """Wrapper function to run script and return the entry for tracking"""
+    try:
+        stdout, stderr = run_script(entry["script"])
+        return entry, True, stdout, stderr, None
+    except subprocess.TimeoutExpired as e:
+        error_msg = f"Script timed out after {SCRIPT_TIMEOUT} seconds"
+        return entry, False, "", error_msg, "timeout"
+    except subprocess.CalledProcessError as e:
+        return entry, False, e.stdout or "", e.stderr or str(e), "error"
+    except Exception as e:
+        return entry, False, "", str(e), "error"
 
 def read_output_file(filepath):
     print(f"[INFO] Reading output file: {filepath}")
@@ -92,16 +116,61 @@ def archive_old_html():
 
 def main():
     print("[INFO] Starting job scripts and HTML generation...")
+    print(f"[INFO] Running {len(SCRIPTS)} scripts in parallel (timeout: {SCRIPT_TIMEOUT}s each)...")
+    
+    # Run all scripts in parallel and collect results
+    results = []
+    successful_scripts = set()
+    with ThreadPoolExecutor(max_workers=len(SCRIPTS)) as executor:
+        # Submit all scripts
+        futures = {executor.submit(run_script_with_name, entry): entry for entry in SCRIPTS}
+        
+        # Wait for all to complete
+        for future in as_completed(futures):
+            entry, success, stdout, stderr, failure_type = future.result()
+            results.append((entry, success, stdout, stderr, failure_type))
+            if success:
+                successful_scripts.add(entry["script"])
+                print(f"[SUCCESS] Completed {entry['name']}")
+            else:
+                if failure_type == "timeout":
+                    print(f"[TIMEOUT] {entry['name']} - Script exceeded {SCRIPT_TIMEOUT} seconds")
+                else:
+                    print(f"[ERROR] {entry['name']} - Script failed")
+    
+    print("\n" + "="*80)
+    print("DETAILED OUTPUT FROM EACH SCRIPT:")
+    print("="*80 + "\n")
+    
+    # Print outputs sequentially after all scripts complete
+    for entry, success, stdout, stderr, failure_type in results:
+        print(f"\n{'='*80}")
+        print(f"OUTPUT FROM: {entry['name']} ({entry['script']})")
+        print(f"STATUS: {'SUCCESS' if success else 'FAILED (' + (failure_type or 'unknown') + ')'}")
+        print(f"{'='*80}")
+        if stdout:
+            print(stdout)
+        if stderr:
+            print(f"[STDERR]\n{stderr}")
+        print(f"{'='*80}\n")
+    
+    print("[INFO] All scripts completed. Generating HTML...")
+    
+    # Now generate HTML sections in the original order, but only for successful scripts
     html_sections = []
     for entry in SCRIPTS:
-        print(f"\n[INFO] Processing company: {entry['name']}")
-        run_script(entry["script"])
+        if entry["script"] not in successful_scripts:
+            print(f"[SKIP] Skipping {entry['name']} - script did not complete successfully")
+            continue
+            
+        print(f"[INFO] Processing results for {entry['name']}")
         output = read_output_file(entry["output"])
         lines = [line for line in output.splitlines() if line.strip()]
         print(f"[INFO] Generating HTML table for {entry['name']} ({len(lines)} lines)")
         table_html = make_html_table(lines)
         section = f"<h2>{entry['name']}</h2>\n" + table_html
         html_sections.append(section)
+    
     print(f"[INFO] Archiving previous HTML file if it exists...")
     archive_old_html()
     print(f"[INFO] Writing results to {HTML_OUTPUT}")
@@ -112,6 +181,17 @@ def main():
         os.makedirs(OUTPUT_DIR, exist_ok=True)
     with open(HTML_OUTPUT, "w", encoding="utf-8") as f:
         f.write(html_content)
+    
+    # Summary
+    total = len(SCRIPTS)
+    successful = len(successful_scripts)
+    failed = total - successful
+    print(f"\n{'='*80}")
+    print(f"SUMMARY: {successful}/{total} scripts completed successfully")
+    if failed > 0:
+        print(f"WARNING: {failed} script(s) failed or timed out and were skipped")
+    print(f"{'='*80}\n")
+    
     print(f"[INFO] Results written to {HTML_OUTPUT}")
     # Open the generated HTML file in the default web browser
     import webbrowser
