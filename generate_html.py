@@ -18,6 +18,7 @@ SCRIPTS = [
     {"script": "src/crowdstrike/crowdstrike_jobs.py", "output": "src/crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
     {"script": "src/nvidia/nvidia_jobs.py", "output": "src/nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
     {"script": "src/hubspot/hubspot_jobs.py", "output": "src/hubspot/hubspot_last_results.txt", "name": "HubSpot"},
+    {"script": "src/databricks/databricks_california_jobs.py", "output": "src/databricks/databricks_california_last_results.txt", "name": "Databricks California"},
 ]
 
 STYLE_PATH = "static/style.css"
