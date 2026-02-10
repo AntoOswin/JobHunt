@@ -47,8 +47,8 @@ def is_california_job(job):
 
 
 def is_software_engineering_job(job):
-"""Check if the job title contains software engineer(ing) related keywords."""
-title = job.get("title", "").lower()
+    """Check if the job title contains software engineer(ing) related keywords."""
+    title = job.get("title", "").lower()
     return bool(re.search(r"software|engineer", title))
 
 
