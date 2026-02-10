@@ -18,8 +18,10 @@ SCRIPTS = [
     {"script": "src/crowdstrike/crowdstrike_jobs.py", "output": "src/crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
     {"script": "src/nvidia/nvidia_jobs.py", "output": "src/nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
     {"script": "src/hubspot/hubspot_jobs.py", "output": "src/hubspot/hubspot_last_results.txt", "name": "HubSpot"},
-    {"script": "src/databricks/databricks_california_jobs.py", "output": "src/databricks/databricks_california_last_results.txt", "name": "Databricks California"},
-    {"script": "src/paloalto/paloalto_california_jobs.py", "output": "src/paloalto/paloalto_california_last_results.txt", "name": "Palo Alto Networks California"},
+    {"script": "src/lyft/lyft_california_jobs.py", "output": "src/lyft/lyft_california_last_results.txt", "name": "Lyft"},
+    #{"script": "src/uber/uber_california_jobs.py", "output": "src/uber/uber_california_last_results.txt", "name": "Uber California"},
+    #{"script": "src/databricks/databricks_california_jobs.py", "output": "src/databricks/databricks_california_last_results.txt", "name": "Databricks California"},
+    #{"script": "src/paloalto/paloalto_california_jobs.py", "output": "src/paloalto/paloalto_california_last_results.txt", "name": "Palo Alto Networks California"},
 ]
 
 STYLE_PATH = "static/style.css"
