@@ -24,6 +24,7 @@ SCRIPTS = [
     # {"script": "src/uber/uber_california_jobs.py", "output": "src/uber/uber_california_last_results.txt", "name": "Uber California"},
     {"script": "src/databricks/databricks_california_jobs.py", "output": "src/databricks/databricks_california_last_results.txt", "name": "Databricks California"},
     {"script": "src/paloalto/paloalto_california_jobs.py", "output": "src/paloalto/paloalto_california_last_results.txt", "name": "Palo Alto Networks California"},
+    {"script": "src/stripe/stripe_california_jobs.py", "output": "src/stripe/stripe_california_last_results.txt", "name": "Stripe California"},
 ]
 
 STYLE_PATH = "static/style.css"

@@ -90,6 +90,8 @@ def main():
                 break
 
         new_jobs = [job for job in jobs if job.get("positionId") not in visited_ids]
+        for job in new_jobs:
+            visited_ids.add(job.get("positionId"))
         all_new_jobs.extend(new_jobs)
 
         if found_old_job:
