@@ -1,6 +1,7 @@
 import requests
 import json
 import os
+from datetime import datetime
 
 # Constants
 BASE_URL = "https://www.metacareers.com/graphql"
@@ -13,14 +14,15 @@ RESULTS_FILE = "./facebook_last_results.txt"
 # Util: Load visited job IDs
 def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
-        return set(json.load(f))
+        data = json.load(f)
+        return data if isinstance(data, dict) else {}
 
 # Util: Save visited job IDs
-def save_visited(filepath, job_ids):
+def save_visited(filepath, visited):
     with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(list(job_ids), f, indent=2)
+        json.dump(visited, f, indent=2)
 
 # Util: Fetch jobs from API
 def fetch_jobs():
@@ -113,7 +115,8 @@ def main():
     print(f"Fetched {len(jobs)} jobs from API.")
     
     # Filter out already visited jobs
-    new_jobs = [job for job in jobs if job.get("id") not in visited]
+    visited_ids = set(visited.keys())
+    new_jobs = [job for job in jobs if job.get("id") not in visited_ids]
     
     print(f"Found {len(new_jobs)} new jobs.")
     
@@ -147,7 +150,11 @@ def main():
 
     # Update visited file
     print(f"Updating visited jobs file with {len(new_jobs)} new job(s)...")
-    visited.update(job["id"] for job in new_jobs)
+    now = datetime.now().isoformat()
+    for job in new_jobs:
+        jid = job["id"]
+        if jid not in visited:
+            visited[jid] = {"visited": now}
     save_visited(VISITED_FILE, visited)
     print("Visited jobs file updated.")
     print("Done.")

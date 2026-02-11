@@ -2,6 +2,7 @@ import requests
 import json
 import os
 import re
+from datetime import datetime
 
 # Constants
 BASE_URL = "https://wtcfns.hubspot.com/careers/graphql"
@@ -15,12 +16,16 @@ PAYLOAD = {"operationName": "Jobs", "variables": {"departmentIds": [],
            "query": "query Jobs($departmentIds: [Int], $officeIds: [Int], $languages: [String], $roleTypes: [String], $searchQuery: String) {\n  jobs(departmentIds: $departmentIds, officeIds: $officeIds, languages: $languages, roleTypes: $roleTypes, searchQuery: $searchQuery) {\n    id\n    title\n    department {\n      name\n      id\n      __typename\n    }\n    office {\n      id\n      location\n      __typename\n    }\n    location {\n      name\n      __typename\n    }\n    __typename\n  }\n}\n"}
 JOB_URL = "https://www.hubspot.com/careers/jobs/{job_id}"
 
-def load_previous_jobs(filepath):
+def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
-        return set(data)
+        return data if isinstance(data, dict) else {}
+
+def save_visited(filepath, visited):
+    with open(filepath, "w", encoding="utf-8") as f:
+        json.dump(visited, f, indent=2)
 
 def fetch_jobs():
     resp = requests.post(BASE_URL, json=PAYLOAD)
@@ -35,7 +40,8 @@ def save_results_to_file(content, filepath):
         f.write(content)
 
 def main():
-    previous_job_ids = load_previous_jobs(VISITED_FILE)
+    visited = load_visited(VISITED_FILE)
+    visited_ids = set(visited.keys())
     response = fetch_jobs()
     jobs = response.get("data", {}).get("jobs", [])
     # Filter jobs by title and location
@@ -46,7 +52,7 @@ def main():
         if re.search(r"software|engineer|developer", title, re.IGNORECASE) and re.search(r"usa", location, re.IGNORECASE):
             filtered.append(job)
     current_job_ids = extract_job_ids(filtered)
-    new_job_ids = current_job_ids - previous_job_ids
+    new_job_ids = current_job_ids - visited_ids
     new_jobs = [job for job in filtered if str(job["id"]) in new_job_ids]
     output_lines = []
     if not new_jobs:
@@ -66,8 +72,11 @@ def main():
                 print(f"Skipping job due to error: {e}")
                 continue
     save_results_to_file("\n".join(output_lines), RESULTS_FILE)
-    with open(VISITED_FILE, "w", encoding="utf-8") as f:
-        json.dump(list(current_job_ids), f, indent=2)
+    now = datetime.now().isoformat()
+    for job_id in current_job_ids:
+        if job_id not in visited:
+            visited[job_id] = {"visited": now}
+    save_visited(VISITED_FILE, visited)
 
 if __name__ == "__main__":
     main()

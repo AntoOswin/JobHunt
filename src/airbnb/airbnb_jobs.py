@@ -3,6 +3,7 @@ import json
 import os
 import re
 import html
+from datetime import datetime
 from bs4 import BeautifulSoup
 
 # Constants
@@ -39,15 +40,16 @@ PAYLOAD = {
     }
 }
 
-def load_previous_jobs(filepath):
+def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
-        return set(json.load(f))
+        data = json.load(f)
+        return data if isinstance(data, dict) else {}
 
-def save_visited(filepath, job_ids):
+def save_visited(filepath, visited):
     with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(list(job_ids), f, indent=2)
+        json.dump(visited, f, indent=2)
 
 def fetch_jobs(page):
     payload = PAYLOAD.copy()
@@ -74,7 +76,8 @@ def extract_jobs_from_template(template_html):
     return jobs
 
 def main():
-    previous_job_ids = load_previous_jobs(VISITED_FILE)
+    visited = load_visited(VISITED_FILE)
+    visited_ids = set(visited.keys())
     all_jobs = []
     page = 1
 
@@ -92,7 +95,7 @@ def main():
 
     # Deduplicate by job id
     current_job_ids = {job["id"] for job in all_jobs}
-    new_job_ids = current_job_ids - previous_job_ids
+    new_job_ids = current_job_ids - visited_ids
     new_jobs = [job for job in all_jobs if job["id"] in new_job_ids]
 
     output_lines = []
@@ -106,8 +109,12 @@ def main():
     with open(RESULTS_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(output_lines))
 
-    # Save the latest visited job IDs
-    save_visited(VISITED_FILE, current_job_ids)
+    # Update visited with new job IDs
+    now = datetime.now().isoformat()
+    for job_id in current_job_ids:
+        if job_id not in visited:
+            visited[job_id] = {"visited": now}
+    save_visited(VISITED_FILE, visited)
 
 if __name__ == "__main__":
     main()

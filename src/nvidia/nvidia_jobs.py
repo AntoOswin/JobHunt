@@ -1,6 +1,7 @@
 import requests
 import json
 import os
+from datetime import datetime
 
 # Constants
 API_URL = "https://nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs"
@@ -12,12 +13,12 @@ PAGE_LIMIT = 20
 POST_BODY = {"appliedFacets":{"locationHierarchy1":["2fcb99c455831013ea52fb338f2932d8"],"locationHierarchy2":["0c3f5f117e9a0101f63dc469c3010000"]},"limit":PAGE_LIMIT,"offset":0,"searchText":"software"}
 
 # Load previous job IDs
-def load_previous_jobs(filepath):
+def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
-        return set(data)
+        return data if isinstance(data, dict) else {}
 
 # Fetch jobs from API
 def fetch_jobs(offset):
@@ -38,7 +39,8 @@ def save_results_to_file(content, filepath):
 
 def main():
     # Load previous job IDs
-    previous_job_ids = load_previous_jobs(VISITED_FILE)
+    visited = load_visited(VISITED_FILE)
+    visited_ids = set(visited.keys())
     all_job_postings = []
     offset = 0
     while True:
@@ -56,7 +58,7 @@ def main():
     current_job_ids = extract_job_ids(all_job_postings)
 
     # Find new jobs, only include jobs with required fields
-    new_job_ids = current_job_ids - previous_job_ids
+    new_job_ids = current_job_ids - visited_ids
     new_jobs = [job for job in all_job_postings if job.get("bulletFields") and job["bulletFields"][0] in new_job_ids and job.get("externalPath")]
 
     # Prepare output lines
@@ -75,15 +77,19 @@ def main():
             except Exception as e:
                 print(f"Skipping job due to error: {e}")
                 continue
-    
+
     save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
 
     # Save the latest response
     with open(RESPONSE_FILE, "w", encoding="utf-8") as f:
         json.dump({"jobPostings": all_job_postings}, f, indent=4, ensure_ascii=False)
-    # Save the latest visited job IDs
+    # Update visited with new job IDs
+    now = datetime.now().isoformat()
+    for job_id in current_job_ids:
+        if job_id not in visited:
+            visited[job_id] = {"visited": now}
     with open(VISITED_FILE, "w", encoding="utf-8") as f:
-        json.dump(list(current_job_ids), f, indent=2)
+        json.dump(visited, f, indent=2)
 
 if __name__ == "__main__":
     main()

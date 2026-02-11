@@ -1,6 +1,7 @@
 import requests
 import json
 import os
+from datetime import datetime
 
 # Constants
 URL = "https://intel.wd1.myworkdayjobs.com/wday/cxs/intel/External/jobs"
@@ -14,16 +15,17 @@ OUTPUT_FILE = "intel_folsom_last_results.txt"
 PAGE_LIMIT = 20
 
 # Load previous job IDs
-def load_previous_jobs(filepath):
+def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
-        return set(json.load(f))
+        data = json.load(f)
+        return data if isinstance(data, dict) else {}
 
 # Save visited job IDs
-def save_visited(filepath, job_ids):
+def save_visited(filepath, visited):
     with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(list(job_ids), f, indent=2)
+        json.dump(visited, f, indent=2)
 
 # Fetch jobs from API
 def fetch_jobs(offset):
@@ -50,7 +52,8 @@ def save_results_to_file(content, filepath):
 
 def main():
     # Load previous job IDs
-    previous_job_ids = load_previous_jobs(VISITED_FILE)
+    visited = load_visited(VISITED_FILE)
+    visited_ids = set(visited.keys())
     all_job_postings = []
     offset = 0
     while True:
@@ -68,7 +71,7 @@ def main():
     # Extract current job IDs
     current_job_ids = extract_job_ids(all_job_postings)
     # Determine new jobs
-    new_job_ids = current_job_ids - previous_job_ids
+    new_job_ids = current_job_ids - visited_ids
     # Only include jobs with required fields
     new_jobs = [job for job in all_job_postings if job.get("bulletFields") and job["bulletFields"][0] in new_job_ids and job.get("externalPath")]
 
@@ -88,14 +91,18 @@ def main():
             except Exception as e:
                 print(f"Skipping job due to error: {e}")
                 continue
-    
+
     save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
 
     # Save the latest response
     with open(RESPONSE_FILE, "w", encoding="utf-8") as f:
         json.dump({"jobPostings": all_job_postings}, f, indent=4, ensure_ascii=False)
-    # Save the latest visited job IDs
-    save_visited(VISITED_FILE, current_job_ids)
+    # Update visited with new job IDs
+    now = datetime.now().isoformat()
+    for job_id in current_job_ids:
+        if job_id not in visited:
+            visited[job_id] = {"visited": now}
+    save_visited(VISITED_FILE, visited)
 
 if __name__ == "__main__":
     main()

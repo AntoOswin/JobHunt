@@ -2,6 +2,7 @@ import requests
 import json
 import os
 import re
+from datetime import datetime
 
 # Constants
 BASE_URL = "https://careers.amd.com/api/jobs?country=United%20States&page=1&sortBy=posted_date&city=Folsom&descending=true&limit=100&internal=false"
@@ -10,15 +11,16 @@ RESULTS_FILE = "./amd_last_results.txt"
 PAGE_LIMIT = 100
 JOB_URL = "https://careers.amd.com/careers-home/jobs/{job_id}?lang=en-us"
 
-def load_previous_jobs(filepath):
+def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
-        return set(json.load(f))
+        data = json.load(f)
+        return data if isinstance(data, dict) else {}
 
-def save_visited(filepath, job_ids):
+def save_visited(filepath, visited):
     with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(list(job_ids), f, indent=2)
+        json.dump(visited, f, indent=2)
 
 def fetch_jobs(page):
     url = re.sub(r"page=\d+", f"page={page}", BASE_URL)
@@ -30,7 +32,8 @@ def extract_job_ids(jobs):
     return {job["data"]["req_id"] for job in jobs if "data" in job and job["data"].get("req_id")}
 
 def main():
-    previous_job_ids = load_previous_jobs(VISITED_FILE)
+    visited = load_visited(VISITED_FILE)
+    visited_ids = set(visited.keys())
     all_jobs = []
     page = 1
     while True:
@@ -44,7 +47,7 @@ def main():
         page += 1
 
     current_job_ids = extract_job_ids(all_jobs)
-    new_job_ids = current_job_ids - previous_job_ids
+    new_job_ids = current_job_ids - visited_ids
     new_jobs = [job for job in all_jobs if job["data"].get("req_id") in new_job_ids]
 
     output_lines = []
@@ -67,7 +70,11 @@ def main():
     with open(RESULTS_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(output_lines))
 
-    save_visited(VISITED_FILE, current_job_ids)
+    now = datetime.now().isoformat()
+    for job_id in current_job_ids:
+        if job_id not in visited:
+            visited[job_id] = {"visited": now}
+    save_visited(VISITED_FILE, visited)
 
 if __name__ == "__main__":
     main()

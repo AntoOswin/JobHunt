@@ -19,15 +19,16 @@ OUTPUT_FILE = "apple_jobs_last_results.txt"
 # Load visited job IDs
 def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
-        return set(json.load(f))
+        data = json.load(f)
+        return data if isinstance(data, dict) else {}
 
 
 # Save visited job IDs
-def save_visited(filepath, job_ids):
+def save_visited(filepath, visited):
     with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(list(job_ids), f, indent=2)
+        json.dump(visited, f, indent=2)
 
 
 # Fetch jobs from API
@@ -58,6 +59,7 @@ def is_older_than_days(post_date_gmt, days_limit):
 
 def main():
     visited = load_visited(VISITED_FILE)
+    visited_ids = set(visited.keys())
     output_lines = []
     page = 1
     found_old_job = False
@@ -87,7 +89,7 @@ def main():
                 found_old_job = True
                 break
 
-        new_jobs = [job for job in jobs if job.get("positionId") not in visited]
+        new_jobs = [job for job in jobs if job.get("positionId") not in visited_ids]
         all_new_jobs.extend(new_jobs)
 
         if found_old_job:
@@ -112,7 +114,11 @@ def main():
     save_results_to_file("\n".join(output_lines), OUTPUT_FILE)
 
     # Update visited file
-    visited.update(job["positionId"] for job in all_new_jobs)
+    now = datetime.now().isoformat()
+    for job in all_new_jobs:
+        pid = job["positionId"]
+        if pid not in visited:
+            visited[pid] = {"visited": now}
     save_visited(VISITED_FILE, visited)
 
 

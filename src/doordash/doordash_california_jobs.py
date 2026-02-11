@@ -72,6 +72,10 @@ def extract_jobs(html_content):
             continue
         title = a_tag.get_text(strip=True)
         job_url = a_tag["href"]
+        url_match = re.search(r"/(\d+)/?$", a_tag["href"])
+        if not url_match:
+            continue
+        job_url = f"https://job-boards.greenhouse.io/doordashusa/jobs/{url_match.group(1)}"
 
         # Extract job ID from the label div
         label_div = title_div.find("div", class_="label")

@@ -2,6 +2,7 @@ import requests
 import json
 import os
 import re
+from datetime import datetime
 
 # Constants
 BASE_URL = "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_45001,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS,limit=14,keyword=%22software%20engineer%22,locationId=300000000149325,sortBy=POSTING_DATES_DESC"
@@ -12,14 +13,15 @@ RESULTS_FILE = "./oracle_last_results.txt"
 # Util: Load visited job IDs
 def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
-        return set(json.load(f))
+        data = json.load(f)
+        return data if isinstance(data, dict) else {}
 
 # Util: Save visited job IDs
-def save_visited(filepath, job_ids):
+def save_visited(filepath, visited):
     with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(list(job_ids), f, indent=2)
+        json.dump(visited, f, indent=2)
 
 # Util: Fetch jobs from API
 def fetch_jobs(offset):
@@ -83,6 +85,7 @@ def save_results_to_file(content, filepath):
 def main():
     print("Loading visited job IDs...")
     visited = load_visited(VISITED_FILE)
+    visited_ids = set(visited.keys())
     new_jobs = []
     offset = 0
     while True:
@@ -93,13 +96,13 @@ def main():
             break
         print(f"Processing {len(jobs)} jobs from offset {offset}...")
         # Check if all jobs in this page are new
-        all_new = all(job.get("Id") not in visited for job in jobs)
+        all_new = all(str(job.get("Id")) not in visited_ids for job in jobs)
         if all_new:
-            new_jobs.extend(j for j in jobs if j.get("Id") not in visited)
+            new_jobs.extend(j for j in jobs if str(j.get("Id")) not in visited_ids)
             offset += 14
         else:
             # Only process jobs in this page that are not in visited, then stop
-            new_jobs.extend(j for j in jobs if j.get("Id") not in visited)
+            new_jobs.extend(j for j in jobs if str(j.get("Id")) not in visited_ids)
             print("Encountered previously visited job(s), stopping further fetches.")
             break
     # Print and classify new jobs
@@ -127,7 +130,11 @@ def main():
 
     # Update visited file
     print(f"Updating visited jobs file with {len(new_jobs)} new job(s)...")
-    visited.update(job["Id"] for job in new_jobs)
+    now = datetime.now().isoformat()
+    for job in new_jobs:
+        jid = str(job["Id"])
+        if jid not in visited:
+            visited[jid] = {"visited": now}
     save_visited(VISITED_FILE, visited)
     print("Visited jobs file updated.")
     print("Done.")

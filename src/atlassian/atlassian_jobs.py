@@ -11,12 +11,12 @@ RESULTS_FILE = "./atlassian_last_results.txt"
 RESPONSE_FILE = "atlassian_jobs_response.json"
 
 # Load previous job IDs
-def load_previous_jobs(filepath):
+def load_visited(filepath):
     if not os.path.exists(filepath):
-        return set()
+        return {}
     with open(filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
-        return set(data)
+        return data if isinstance(data, dict) else {}
 
 # Fetch jobs from API (no pagination needed)
 def fetch_jobs():
@@ -26,7 +26,7 @@ def fetch_jobs():
 
 # Extract job IDs
 def extract_job_ids(job_postings):
-    return {job["id"] for job in job_postings if "id" in job}
+    return {str(job["id"]) for job in job_postings if "id" in job}
 
 # Save results to file
 def save_results_to_file(content, filepath):
@@ -78,7 +78,8 @@ def extract_job_info(job):
 
 def main():
     # Load previous job IDs
-    previous_job_ids = load_previous_jobs(VISITED_FILE)
+    visited = load_visited(VISITED_FILE)
+    visited_ids = set(visited.keys())
     # Always fetch jobs from API
     jobs = fetch_jobs()
     # Save the latest response for logging/debugging
@@ -86,11 +87,11 @@ def main():
         json.dump(jobs, f, indent=4, ensure_ascii=False)
     filtered_jobs = filter_and_sort_jobs(jobs)
     current_job_ids = extract_job_ids(filtered_jobs)
-    new_job_ids = current_job_ids - previous_job_ids
-    # print(f"Previous job IDs: {len(previous_job_ids)}")
+    new_job_ids = current_job_ids - visited_ids
+    # print(f"Previous job IDs: {len(visited_ids)}")
     # print(f"Current job IDs after filter: {len(current_job_ids)}")
     # print(f"New job IDs: {len(new_job_ids)}")
-    new_jobs = [job for job in filtered_jobs if job.get("id") in new_job_ids]
+    new_jobs = [job for job in filtered_jobs if str(job.get("id")) in new_job_ids]
     output_lines = []
     if not new_jobs:
         print("No new jobs found.")
@@ -106,11 +107,15 @@ def main():
             except Exception as e:
                 print(f"Skipping job due to error: {e}")
                 continue
-    
+
     save_results_to_file("\n".join(output_lines), RESULTS_FILE)
-    # Save the latest visited job IDs
+    # Update visited with new job IDs
+    now = datetime.now().isoformat()
+    for job_id in current_job_ids:
+        if str(job_id) not in visited:
+            visited[str(job_id)] = {"visited": now}
     with open(VISITED_FILE, "w", encoding="utf-8") as f:
-        json.dump(list(current_job_ids), f, indent=2)
+        json.dump(visited, f, indent=2)
 
 if __name__ == "__main__":
     main()
