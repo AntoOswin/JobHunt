@@ -18,6 +18,7 @@ SCRIPTS = [
     {"script": "src/crowdstrike/crowdstrike_jobs.py", "output": "src/crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
     {"script": "src/nvidia/nvidia_jobs.py", "output": "src/nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
     {"script": "src/hubspot/hubspot_jobs.py", "output": "src/hubspot/hubspot_last_results.txt", "name": "HubSpot"},
+    #{"script": "src/doordash/doordash_california_jobs.py", "output": "src/doordash/doordash_california_last_results.txt", "name": "DoorDash California"},
     #{"script": "src/snowflake/snowflake_california_jobs.py", "output": "src/snowflake/snowflake_california_last_results.txt", "name": "Snowflake California"},
     #{"script": "src/lyft/lyft_california_jobs.py", "output": "src/lyft/lyft_california_last_results.txt", "name": "Lyft California"},
     #{"script": "src/uber/uber_california_jobs.py", "output": "src/uber/uber_california_last_results.txt", "name": "Uber California"},
