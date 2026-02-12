@@ -25,8 +25,8 @@ SCRIPTS = [
     {"script": "src/databricks/databricks_california_jobs.py", "output": "src/databricks/databricks_california_last_results.txt", "name": "Databricks California"},
     {"script": "src/paloalto/paloalto_california_jobs.py", "output": "src/paloalto/paloalto_california_last_results.txt", "name": "Palo Alto Networks California"},
     {"script": "src/stripe/stripe_california_jobs.py", "output": "src/stripe/stripe_california_last_results.txt", "name": "Stripe California"},
-    # {"script": "src/rubrik/rubrik_california_jobs.py", "output": "src/rubrik/rubrik_california_last_results.txt", "name": "Rubrik California"},
-    # {"script": "src/salesforce/salesforce_california_jobs.py", "output": "src/salesforce/salesforce_california_jobs_last_results.txt", "name": "Salesforce California"},
+    {"script": "src/rubrik/rubrik_california_jobs.py", "output": "src/rubrik/rubrik_california_last_results.txt", "name": "Rubrik California"},
+    {"script": "src/salesforce/salesforce_california_jobs.py", "output": "src/salesforce/salesforce_california_jobs_last_results.txt", "name": "Salesforce California"},
     {"script": "src/palantir/palantir_california_jobs.py", "output": "src/palantir/palantir_california_last_results.txt", "name": "Palantir"},
 ]
 

@@ -1,4 +1,4 @@
-import cloudscraper
+import curl_cffi.requests
 import json
 import os
 import re
@@ -10,20 +10,6 @@ BASE_URL = "https://careersatdoordash.com/wp-content/themes/external-job-board/t
 VISITED_FILE = "doordash_california_jobs_visited.json"
 OUTPUT_FILE = "doordash_california_last_results.txt"
 TITLE_KEYWORDS = ["software", "developer", "engineer"]
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0",
-    "Accept": "*/*",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "https://careersatdoordash.com/job-search/?function=Software%20Engineering%7C&spage=1",
-    "sec-ch-ua": '"Not(A:Brand";v="8", "Chromium";v="144", "Microsoft Edge";v="144"',
-    "sec-ch-ua-mobile": "?0",
-    "sec-ch-ua-platform": '"Windows"',
-    "sec-fetch-dest": "empty",
-    "sec-fetch-mode": "cors",
-    "sec-fetch-site": "same-origin",
-}
-
-
 def load_visited(filepath):
     if not os.path.exists(filepath):
         return {}
@@ -37,21 +23,10 @@ def save_visited(filepath, visited):
         json.dump(visited, f, indent=2)
 
 
-SCRAPER = None
-
-def get_scraper():
-    global SCRAPER
-    if SCRAPER is None:
-        SCRAPER = cloudscraper.create_scraper()
-        SCRAPER.headers.update(HEADERS)
-    return SCRAPER
-
-
 def fetch_jobs_page(page):
     print(f"Fetching page {page}...")
     url = BASE_URL.format(page=page)
-    scraper = get_scraper()
-    resp = scraper.get(url)
+    resp = curl_cffi.requests.get(url, impersonate="chrome")
     resp.raise_for_status()
     return resp.json()
 

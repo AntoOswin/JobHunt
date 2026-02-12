@@ -89,10 +89,11 @@ def main():
                 found_old_job = True
                 break
 
-        new_jobs = [job for job in jobs if job.get("positionId") not in visited_ids]
-        for job in new_jobs:
-            visited_ids.add(job.get("positionId"))
-        all_new_jobs.extend(new_jobs)
+        for job in jobs:
+            pid = job.get("positionId")
+            if pid not in visited_ids:
+                visited_ids.add(pid)
+                all_new_jobs.append(job)
 
         if found_old_job:
             print(f"Found job older than {DAYS_LIMIT} days on page {page}. Stopping.")

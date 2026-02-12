@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Application Auto-Fill Bookmarklet v2</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+      color: #333;
+    }
+    h1 { color: #1a1a1a; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+    h2 { color: #444; margin-top: 30px; }
+    .bookmarklet-link {
+      display: inline-block;
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: white;
+      padding: 15px 30px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: grab;
+    }
+    .bookmarklet-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,123,255,0.4);
+    }
+    .instructions {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 4px solid #007bff;
+    }
+    .instructions ol { padding-left: 20px; }
+    .instructions li { margin: 10px 0; line-height: 1.6; }
+    .config-section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .field-group {
+      margin-bottom: 15px;
+    }
+    .field-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #555;
+    }
+    .field-group input, .field-group textarea, .field-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .field-group input:focus, .field-group textarea:focus, .field-group select:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+    }
+    .row { display: flex; gap: 15px; flex-wrap: wrap; }
+    .row .field-group { flex: 1; min-width: 120px; }
+    .experience-block, .education-block {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      border: 1px solid #eee;
+    }
+    .experience-block h4, .education-block h4 {
+      margin: 0 0 15px 0;
+      color: #007bff;
+    }
+    button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover { background: #218838; }
+    button.secondary {
+      background: #6c757d;
+    }
+    button.secondary:hover { background: #5a6268; }
+    .warning {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      padding: 15px;
+      border-radius: 6px;
+      margin: 15px 0;
+    }
+    code {
+      background: #e9ecef;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Consolas', monospace;
+    }
+    #bookmarklet-container {
+      text-align: center;
+      padding: 30px;
+      background: white;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .small-input { max-width: 100px !important; }
+    .date-row { display: flex; gap: 10px; align-items: flex-end; }
+    .date-row .field-group { flex: 1; }
+  </style>
+</head>
+<body>
+  <h1>🚀 Job Application Auto-Fill Bookmarklet v2</h1>
+  
+  <div class="instructions">
+    <h3>How to Use:</h3>
+    <ol>
+      <li><strong>Fill in your profile</strong> in the form below</li>
+      <li><strong>Click "Generate Bookmarklet"</strong> to create your personalized auto-fill link</li>
+      <li><strong>Drag the blue button</strong> to your bookmarks bar</li>
+      <li><strong>Navigate to a job application</strong> (like Uber Careers)</li>
+      <li><strong>Click the bookmarklet</strong> in your bookmarks bar to auto-fill!</li>
+    </ol>
+  </div>
+
+  <div class="warning">
+    ⚠️ <strong>Privacy Note:</strong> Your data is stored only in the bookmarklet link itself - nothing is sent to any server. However, anyone with access to your bookmarks can see this data.
+  </div>
+
+  <h2>📝 Your Profile</h2>
+  
+  <div class="config-section">
+    <h3>Basic Information</h3>
+    <div class="row">
+      <div class="field-group">
+        <label>First Name</label>
+        <input type="text" id="firstName" value="John">
+      </div>
+      <div class="field-group">
+        <label>Last Name</label>
+        <input type="text" id="lastName" value="Doe">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field-group">
+        <label>Email</label>
+        <input type="email" id="email" value="john.doe@email.com" placeholder="email@gmail.com">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field-group">
+        <label>Phone Number (digits only, no country code)</label>
+        <input type="text" id="mobileNumber" value="5551234567" placeholder="5551234567">
+      </div>
+      <div class="field-group">
+        <label>Zip Code</label>
+        <input type="text" id="zipCode" value="94102" placeholder="12345">
+      </div>
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h3>Links</h3>
+    <div class="field-group">
+      <label>LinkedIn URL</label>
+      <input type="url" id="linkedInURL" value="https://linkedin.com/in/johndoe">
+    </div>
+    <div class="field-group">
+      <label>GitHub URL</label>
+      <input type="url" id="githubURL" value="https://github.com/johndoe">
+    </div>
+    <div class="field-group">
+      <label>Portfolio URL</label>
+      <input type="url" id="otherURL" value="https://johndoe.dev">
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h3>Work Experience (6 entries)</h3>
+    <div id="experiences-container">
+      <!-- Experience 1 -->
+      <div class="experience-block" data-index="0">
+        <h4>Experience #1 (Most Recent)</h4>
+        <div class="row">
+          <div class="field-group">
+            <label>Company</label>
+            <input type="text" class="exp-company" value="Tech Corp">
+          </div>
+          <div class="field-group">
+            <label>Title</label>
+            <input type="text" class="exp-title" value="Senior Software Engineer">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field-group">
+            <label>Start Month</label>
+            <select class="exp-start-month">
+              <option value="">--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11" selected>November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Start Year</label>
+            <input type="text" class="exp-start-year" value="2020" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>End Month</label>
+            <select class="exp-end-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>End Year</label>
+            <input type="text" class="exp-end-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>Current?</label>
+            <select class="exp-current">
+              <option value="true" selected>Yes</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea class="exp-desc" rows="2">Led development of cloud-native applications using microservices architecture</textarea>
+        </div>
+      </div>
+
+      <!-- Experience 2 -->
+      <div class="experience-block" data-index="1">
+        <h4>Experience #2</h4>
+        <div class="row">
+          <div class="field-group">
+            <label>Company</label>
+            <input type="text" class="exp-company" value="Startup Inc">
+          </div>
+          <div class="field-group">
+            <label>Title</label>
+            <input type="text" class="exp-title" value="Software Engineer">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field-group">
+            <label>Start Month</label>
+            <select class="exp-start-month">
+              <option value="">--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6" selected>June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Start Year</label>
+            <input type="text" class="exp-start-year" value="2018" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>End Month</label>
+            <select class="exp-end-month">
+              <option value="">--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11" selected>November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>End Year</label>
+            <input type="text" class="exp-end-year" value="2020" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>Current?</label>
+            <select class="exp-current">
+              <option value="true">Yes</option>
+              <option value="false" selected>No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea class="exp-desc" rows="2">Built scalable microservices and REST APIs</textarea>
+        </div>
+      </div>
+
+      <!-- Experience 3 -->
+      <div class="experience-block" data-index="2">
+        <h4>Experience #3</h4>
+        <div class="row">
+          <div class="field-group">
+            <label>Company</label>
+            <input type="text" class="exp-company" value="">
+          </div>
+          <div class="field-group">
+            <label>Title</label>
+            <input type="text" class="exp-title" value="">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field-group">
+            <label>Start Month</label>
+            <select class="exp-start-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Start Year</label>
+            <input type="text" class="exp-start-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>End Month</label>
+            <select class="exp-end-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>End Year</label>
+            <input type="text" class="exp-end-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>Current?</label>
+            <select class="exp-current">
+              <option value="true">Yes</option>
+              <option value="false" selected>No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea class="exp-desc" rows="2"></textarea>
+        </div>
+      </div>
+
+      <!-- Experience 4 -->
+      <div class="experience-block" data-index="3">
+        <h4>Experience #4</h4>
+        <div class="row">
+          <div class="field-group">
+            <label>Company</label>
+            <input type="text" class="exp-company" value="">
+          </div>
+          <div class="field-group">
+            <label>Title</label>
+            <input type="text" class="exp-title" value="">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field-group">
+            <label>Start Month</label>
+            <select class="exp-start-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Start Year</label>
+            <input type="text" class="exp-start-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>End Month</label>
+            <select class="exp-end-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>End Year</label>
+            <input type="text" class="exp-end-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>Current?</label>
+            <select class="exp-current">
+              <option value="true">Yes</option>
+              <option value="false" selected>No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea class="exp-desc" rows="2"></textarea>
+        </div>
+      </div>
+
+      <!-- Experience 5 -->
+      <div class="experience-block" data-index="4">
+        <h4>Experience #5</h4>
+        <div class="row">
+          <div class="field-group">
+            <label>Company</label>
+            <input type="text" class="exp-company" value="">
+          </div>
+          <div class="field-group">
+            <label>Title</label>
+            <input type="text" class="exp-title" value="">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field-group">
+            <label>Start Month</label>
+            <select class="exp-start-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Start Year</label>
+            <input type="text" class="exp-start-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>End Month</label>
+            <select class="exp-end-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>End Year</label>
+            <input type="text" class="exp-end-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>Current?</label>
+            <select class="exp-current">
+              <option value="true">Yes</option>
+              <option value="false" selected>No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea class="exp-desc" rows="2"></textarea>
+        </div>
+      </div>
+
+      <!-- Experience 6 -->
+      <div class="experience-block" data-index="5">
+        <h4>Experience #6</h4>
+        <div class="row">
+          <div class="field-group">
+            <label>Company</label>
+            <input type="text" class="exp-company" value="">
+          </div>
+          <div class="field-group">
+            <label>Title</label>
+            <input type="text" class="exp-title" value="">
+          </div>
+        </div>
+        <div class="row">
+          <div class="field-group">
+            <label>Start Month</label>
+            <select class="exp-start-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Start Year</label>
+            <input type="text" class="exp-start-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>End Month</label>
+            <select class="exp-end-month">
+              <option value="" selected>--</option>
+              <option value="1">January</option>
+              <option value="2">February</option>
+              <option value="3">March</option>
+              <option value="4">April</option>
+              <option value="5">May</option>
+              <option value="6">June</option>
+              <option value="7">July</option>
+              <option value="8">August</option>
+              <option value="9">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>End Year</label>
+            <input type="text" class="exp-end-year" value="" placeholder="YYYY">
+          </div>
+          <div class="field-group">
+            <label>Current?</label>
+            <select class="exp-current">
+              <option value="true">Yes</option>
+              <option value="false" selected>No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea class="exp-desc" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h3>Education (2 entries)</h3>
+    <!-- Education 1 -->
+    <div class="education-block" data-index="0">
+      <h4>Education #1</h4>
+      <div class="row">
+        <div class="field-group">
+          <label>School Name</label>
+          <input type="text" class="edu-school" value="State University">
+        </div>
+        <div class="field-group">
+          <label>Degree</label>
+          <input type="text" class="edu-degree" value="Bachelor of Science">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Field of Study / Major</label>
+        <input type="text" class="edu-field" value="Computer Science">
+      </div>
+      <div class="row">
+        <div class="field-group">
+          <label>Start Month</label>
+          <select class="edu-start-month">
+            <option value="" selected>--</option>
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9" selected>September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Start Year</label>
+          <input type="text" class="edu-start-year" value="2012" placeholder="YYYY">
+        </div>
+        <div class="field-group">
+          <label>End Month</label>
+          <select class="edu-end-month">
+            <option value="">--</option>
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5" selected>May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>End Year</label>
+          <input type="text" class="edu-end-year" value="2016" placeholder="YYYY">
+        </div>
+        <div class="field-group">
+          <label>Current?</label>
+          <select class="edu-current">
+            <option value="true">Yes</option>
+            <option value="false" selected>No</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education 2 -->
+    <div class="education-block" data-index="1">
+      <h4>Education #2</h4>
+      <div class="row">
+        <div class="field-group">
+          <label>School Name</label>
+          <input type="text" class="edu-school" value="">
+        </div>
+        <div class="field-group">
+          <label>Degree</label>
+          <input type="text" class="edu-degree" value="">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Field of Study / Major</label>
+        <input type="text" class="edu-field" value="">
+      </div>
+      <div class="row">
+        <div class="field-group">
+          <label>Start Month</label>
+          <select class="edu-start-month">
+            <option value="" selected>--</option>
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Start Year</label>
+          <input type="text" class="edu-start-year" value="" placeholder="YYYY">
+        </div>
+        <div class="field-group">
+          <label>End Month</label>
+          <select class="edu-end-month">
+            <option value="" selected>--</option>
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>End Year</label>
+          <input type="text" class="edu-end-year" value="" placeholder="YYYY">
+        </div>
+        <div class="field-group">
+          <label>Current?</label>
+          <select class="edu-current">
+            <option value="true">Yes</option>
+            <option value="false" selected>No</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h3>Employment Questions</h3>
+    <div class="row">
+      <div class="field-group">
+        <label>Uber Driver/Eats Partner?</label>
+        <select id="driverPartnerQuestion">
+          <option value="Yes">Yes</option>
+          <option value="No" selected>No</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Open to Other Roles?</label>
+        <select id="openRolesQuestion">
+          <option value="Yes" selected>Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Employed by Uber Subsidiary?</label>
+        <select id="subsidiaryQuestion">
+          <option value="No" selected>No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h3>Work Authorization</h3>
+    <div class="row">
+      <div class="field-group">
+        <label>Reside in USA?</label>
+        <select id="inUSA">
+          <option value="Yes" selected>Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Legal Right to Work in US?</label>
+        <select id="legalRightToWork">
+          <option value="Yes" selected>Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Require Visa Sponsorship?</label>
+        <select id="requireVisaSponsorship">
+          <option value="Yes">Yes</option>
+          <option value="No" selected>No</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h3>Accommodations</h3>
+    <div class="field-group">
+      <label>Need accommodations during recruiting due to disability?</label>
+      <select id="accommodationRequest">
+        <option value="No" selected>No</option>
+        <option value="Yes">Yes</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h3>Demographic Information (Optional)</h3>
+    <div class="row">
+      <div class="field-group">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="Male" selected>Male</option>
+          <option value="Female">Female</option>
+          <option value="Non-Binary / Other">Non-Binary / Other</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Race/Ethnicity</label>
+        <select id="race">
+          <option value="Hispanic or Latino">Hispanic or Latino</option>
+          <option value="Asian (Not Hispanic or Latino)" selected>Asian</option>
+          <option value="Black or African American (Not Hispanic or Latino)">Black or African American</option>
+          <option value="Native Hawaiian or Pacific Islander (Not Hispanic or Latino)">Native Hawaiian or Pacific Islander</option>
+          <option value="White (Not Hispanic or Latino)">White</option>
+          <option value="Native American or Alaska Native (Not Hispanic or Latino)">Native American or Alaska Native</option>
+          <option value="Two or More Races (Not Hispanic or Latino)">Two or More Races</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field-group">
+        <label>Disability Status</label>
+        <select id="disability">
+          <option value="Yes, I have a disability">Yes, I have a disability</option>
+          <option value="No, I do not have a disability" selected>No, I do not have a disability</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Veteran Status</label>
+        <select id="veteran">
+          <option value="I identify as one or more of the classifications of Protected Veterans linked above">Protected Veteran</option>
+          <option value="I identify as a Veteran, just not a Protected Veteran">Veteran (not protected)</option>
+          <option value="I identify as a military spouse or partner">Military spouse/partner</option>
+          <option value="I am not a Protected Veteran, Veteran, military spouse or partner" selected>Not a Veteran</option>
+          <option value="I prefer not to say">Prefer not to say</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Sexual Orientation</label>
+      <select id="sexualOrientation">
+        <option value="Heterosexual / Straight" selected>Heterosexual / Straight</option>
+        <option value="Asexual / Aromantic">Asexual / Aromantic</option>
+        <option value="Bisexual">Bisexual</option>
+        <option value="Gay / Lesbian">Gay / Lesbian</option>
+        <option value="Pansexual, Demisexual, or Omnisexual">Pansexual, Demisexual, or Omnisexual</option>
+        <option value="Queer">Queer</option>
+        <option value="Other">Other</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="config-section">
+    <h3>Agreement</h3>
+    <div class="field-group">
+      <label>Arbitration Agreement</label>
+      <select id="arbitrationAgreement">
+        <option value="Yes, I agree to the terms of the Arbitration Agreement." selected>Yes, I agree</option>
+        <option value="No, I do not agree to the terms of the Arbitration Agreement.">No, I do not agree</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin: 30px 0;">
+    <button onclick="generateBookmarklet()">🔧 Generate Bookmarklet</button>
+    <button class="secondary" onclick="resetForm()">Reset to Defaults</button>
+  </div>
+
+  <div id="bookmarklet-container" style="display: none;">
+    <h3>✅ Your Bookmarklet is Ready!</h3>
+    <p>Drag this button to your bookmarks bar:</p>
+    <p style="margin: 20px 0;">
+      <a id="bookmarklet-link" class="bookmarklet-link" href="#">📋 Auto-Fill Form</a>
+    </p>
+    <p style="color: #666; font-size: 14px;">
+      Can't drag? Right-click → "Add to Bookmarks" or copy the link address.
+    </p>
+  </div>
+
+  <script>
+    function getFormData() {
+      const expBlocks = document.querySelectorAll('.experience-block');
+      const experiences = [];
+      expBlocks.forEach((block) => {
+        const company = block.querySelector('.exp-company').value;
+        experiences.push({
+          companyName: company,
+          title: block.querySelector('.exp-title').value,
+          startMonth: block.querySelector('.exp-start-month').value,
+          startYear: block.querySelector('.exp-start-year').value,
+          endMonth: block.querySelector('.exp-end-month').value,
+          endYear: block.querySelector('.exp-end-year').value,
+          isCurrent: block.querySelector('.exp-current').value === 'true',
+          description: block.querySelector('.exp-desc').value
+        });
+      });
+
+      const eduBlocks = document.querySelectorAll('.education-block');
+      const educations = [];
+      eduBlocks.forEach((block) => {
+        educations.push({
+          schoolName: block.querySelector('.edu-school').value,
+          degree: block.querySelector('.edu-degree').value,
+          fieldOfStudy: block.querySelector('.edu-field').value,
+          startMonth: block.querySelector('.edu-start-month').value,
+          startYear: block.querySelector('.edu-start-year').value,
+          endMonth: block.querySelector('.edu-end-month').value,
+          endYear: block.querySelector('.edu-end-year').value,
+          isCurrent: block.querySelector('.edu-current').value === 'true'
+        });
+      });
+
+      return {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        email: document.getElementById('email').value,
+        mobileNumber: document.getElementById('mobileNumber').value,
+        zipCode: document.getElementById('zipCode').value,
+        linkedInURL: document.getElementById('linkedInURL').value,
+        githubURL: document.getElementById('githubURL').value,
+        otherURL: document.getElementById('otherURL').value,
+        experiences: experiences,
+        educations: educations,
+        driverPartnerQuestion: document.getElementById('driverPartnerQuestion').value,
+        openRolesQuestion: document.getElementById('openRolesQuestion').value,
+        subsidiaryQuestion: document.getElementById('subsidiaryQuestion').value,
+        inUSA: document.getElementById('inUSA').value,
+        legalRightToWork: document.getElementById('legalRightToWork').value,
+        requireVisaSponsorship: document.getElementById('requireVisaSponsorship').value,
+        accommodationRequest: document.getElementById('accommodationRequest').value,
+        gender: document.getElementById('gender').value,
+        race: document.getElementById('race').value,
+        disability: document.getElementById('disability').value,
+        veteran: document.getElementById('veteran').value,
+        sexualOrientation: document.getElementById('sexualOrientation').value,
+        arbitrationAgreement: document.getElementById('arbitrationAgreement').value
+      };
+    }
+
+    function generateBookmarklet() {
+      const profile = getFormData();
+      
+      // Minified bookmarklet script - uses React-compatible value setting
+      const script = `(function(){
+var p=${JSON.stringify(profile)};
+
+// React-compatible value setter using native prototype
+var nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+var nativeTextareaValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+
+function sv(s,v){
+  if(!v)return false;
+  var e=document.querySelector(s);
+  if(e){
+    e.focus();
+    nativeInputValueSetter.call(e, v);
+    e.dispatchEvent(new Event('input', {bubbles:true}));
+    e.dispatchEvent(new Event('change', {bubbles:true}));
+    e.dispatchEvent(new Event('blur', {bubbles:true}));
+    return true;
+  }
+  return false;
+}
+
+function sr(n,v){
+  var r=document.querySelectorAll('input[name="'+n+'"]');
+  for(var i=0;i<r.length;i++){
+    if(r[i].value===v){
+      r[i].click();
+      return true;
+    }
+  }
+  return false;
+}
+
+function sc(n,c){
+  var cb=document.querySelector('input[name="'+n+'"]');
+  if(cb&&cb.checked!==c){
+    cb.click();
+    return true;
+  }
+  return false;
+}
+
+function st(n,v){
+  if(!v)return false;
+  var ta=document.querySelector('textarea[name="'+n+'"]');
+  if(ta){
+    ta.focus();
+    nativeTextareaValueSetter.call(ta, v);
+    ta.dispatchEvent(new Event('input', {bubbles:true}));
+    ta.dispatchEvent(new Event('change', {bubbles:true}));
+    ta.dispatchEvent(new Event('blur', {bubbles:true}));
+    return true;
+  }
+  return false;
+}
+
+function selectComboOption(comboInput, optionText){
+  if(!comboInput || !optionText) return;
+  comboInput.click();
+  setTimeout(function(){
+    var opts = document.querySelectorAll('li[role="option"]');
+    for(var i=0; i<opts.length; i++){
+      if(opts[i].textContent.trim() === optionText || opts[i].textContent.trim() === String(optionText)){
+        opts[i].click();
+        return;
+      }
+    }
+  }, 150);
+}
+
+var f=0;
+sv('input[name="firstName"]',p.firstName)&&f++;
+sv('input[name="lastName"]',p.lastName)&&f++;
+sv('input[name="email"]',p.email)&&f++;
+sv('input[name="mobileNumber"]',p.mobileNumber)&&f++;
+sv('input[name="linkedInURL"]',p.linkedInURL)&&f++;
+sv('input[name="githubURL"]',p.githubURL)&&f++;
+sv('input[name="otherURL"]',p.otherURL)&&f++;
+
+// zipCode may be loaded later in form, retry with delay
+setTimeout(function(){
+  sv('input[name="zipCode"]',p.zipCode);
+  sv('input[name="postalCode"]',p.zipCode);
+}, 200);
+
+// Fill experience fields (except dates - those will be done sequentially)
+p.experiences.forEach(function(exp,i){
+  if(exp.companyName){
+    sv('input[name="experiences.'+i+'.companyName"]',exp.companyName)&&f++;
+    sv('input[name="experiences.'+i+'.title"]',exp.title)&&f++;
+    if(exp.isCurrent)sc('experiences.'+i+'.isCurrent',true);
+    st('experiences.'+i+'.description',exp.description)&&f++;
+  }
+});
+
+// Fill education fields (except dates - those will be done sequentially)
+p.educations.forEach(function(edu,i){
+  if(edu.schoolName){
+    sv('input[name="educations.'+i+'.schoolName"]',edu.schoolName)&&f++;
+    sv('input[name="educations.'+i+'.degree"]',edu.degree)&&f++;
+    sv('input[name="educations.'+i+'.fieldOfStudy"]',edu.fieldOfStudy)&&f++;
+    if(edu.isCurrent)sc('educations.'+i+'.isCurrent',true);
+  }
+});
+
+sr('driverPartnerQuestion',p.driverPartnerQuestion);
+sr('openRolesQuestion',p.openRolesQuestion);
+sr('inUSA',p.inUSA);
+sr('legalRightToWork',p.legalRightToWork);
+sr('requireVisaSponsorship',p.requireVisaSponsorship);
+sr('accommodationRequest',p.accommodationRequest);
+sr('gender',p.gender);
+sr('race',p.race);
+sr('disability',p.disability);
+sr('veteran',p.veteran);
+sr('sexualOrientation',p.sexualOrientation);
+sr('arbitrationAgreement',p.arbitrationAgreement);
+
+// Handle subsidiary dropdown (combobox) - select "No" with delay and retry
+setTimeout(function(){
+  var subSel = document.getElementById('subsidiaryQuestion');
+  if(subSel){
+    // Scroll into view first
+    subSel.scrollIntoView({behavior:'instant', block:'center'});
+    setTimeout(function(){
+      // Click to open dropdown
+      subSel.focus();
+      subSel.click();
+      setTimeout(function(){
+        // Find and click "No" option
+        var opts = document.querySelectorAll('li[role="option"]');
+        var found = false;
+        for(var j=0; j<opts.length; j++){
+          var optText = opts[j].textContent.trim();
+          if(optText === 'No'){
+            opts[j].click();
+            found = true;
+            break;
+          }
+        }
+        // If not found in li, try divs inside li
+        if(!found){
+          var divs = document.querySelectorAll('li[role="option"] div');
+          for(var k=0; k<divs.length; k++){
+            if(divs[k].textContent.trim() === 'No'){
+              divs[k].click();
+              break;
+            }
+          }
+        }
+      }, 300);
+    }, 100);
+  }
+}, 400);
+
+// Handle date fields sequentially
+// Pattern: start month -> start year -> end month -> end year for each entry
+var allStartMonths = document.querySelectorAll('input#start-date-month');
+var allEndMonths = document.querySelectorAll('input#end-date-month');
+
+function padMonth(m){
+  if(!m) return null;
+  var n = parseInt(m);
+  return n < 10 ? '0' + n : String(n);
+}
+
+// Build a queue of operations: dropdown selections AND year inputs
+// type: 'dropdown' for combobox, 'input' for text field
+var dateQueue = [];
+
+// Add experience date operations to queue
+p.experiences.forEach(function(exp, i){
+  if(exp.companyName){
+    // Start month (dropdown)
+    if(exp.startMonth && allStartMonths[i]){
+      dateQueue.push({type:'dropdown', element: allStartMonths[i], value: padMonth(exp.startMonth)});
+    }
+    // Start year (input)
+    if(exp.startYear){
+      dateQueue.push({type:'input', selector: 'input[name="experiences.'+i+'.startDate.year"]', value: exp.startYear});
+    }
+    // End month (dropdown)
+    if(exp.endMonth && allEndMonths[i]){
+      dateQueue.push({type:'dropdown', element: allEndMonths[i], value: padMonth(exp.endMonth)});
+    }
+    // End year (input)
+    if(exp.endYear){
+      dateQueue.push({type:'input', selector: 'input[name="experiences.'+i+'.endDate.year"]', value: exp.endYear});
+    }
+  }
+});
+
+// Add education date operations to queue (after 6 experience entries)
+var eduStartIdx = 6;
+p.educations.forEach(function(edu, i){
+  if(edu.schoolName){
+    // Start month (dropdown)
+    if(edu.startMonth && allStartMonths[eduStartIdx + i]){
+      dateQueue.push({type:'dropdown', element: allStartMonths[eduStartIdx + i], value: padMonth(edu.startMonth)});
+    }
+    // Start year (input)
+    if(edu.startYear){
+      dateQueue.push({type:'input', selector: 'input[name="educations.'+i+'.startDate.year"]', value: edu.startYear});
+    }
+    // End month (dropdown)
+    if(edu.endMonth && allEndMonths[eduStartIdx + i]){
+      dateQueue.push({type:'dropdown', element: allEndMonths[eduStartIdx + i], value: padMonth(edu.endMonth)});
+    }
+    // End year (input)
+    if(edu.endYear){
+      dateQueue.push({type:'input', selector: 'input[name="educations.'+i+'.endDate.year"]', value: edu.endYear});
+    }
+  }
+});
+
+// Process queue one at a time with delays
+function processDateQueue(index){
+  if(index >= dateQueue.length){
+    // All done, optionally click submit
+    setTimeout(function(){
+      var submitBtn = document.querySelector('button[data-baseweb="button"] span');
+      // Uncomment to auto-submit:
+      // if(submitBtn && submitBtn.textContent.trim() === 'Submit application'){
+      //   submitBtn.closest('button').click();
+      // }
+    }, 500);
+    return;
+  }
+  
+  var item = dateQueue[index];
+  
+  if(item.type === 'dropdown' && item.element && item.value){
+    // Handle dropdown selection
+    item.element.click();
+    setTimeout(function(){
+      var opts = document.querySelectorAll('li[role="option"]');
+      for(var j=0; j<opts.length; j++){
+        if(opts[j].textContent.trim() === item.value){
+          opts[j].click();
+          break;
+        }
+      }
+      setTimeout(function(){
+        processDateQueue(index + 1);
+      }, 300);
+    }, 200);
+  } else if(item.type === 'input' && item.selector && item.value){
+    // Handle text input
+    sv(item.selector, item.value);
+    setTimeout(function(){
+      processDateQueue(index + 1);
+    }, 150);
+  } else {
+    // Skip this item, process next
+    processDateQueue(index + 1);
+  }
+}
+
+// Start processing date fields after subsidiary dropdown is done
+setTimeout(function(){
+  processDateQueue(0);
+}, 1000);
+
+alert('Auto-fill complete! Filled '+f+' text fields.\\n\\nDate fields and dropdowns will populate one by one.');
+})();`;
+      
+      const bookmarkletUrl = 'javascript:' + encodeURIComponent(script);
+      
+      document.getElementById('bookmarklet-link').href = bookmarkletUrl;
+      document.getElementById('bookmarklet-container').style.display = 'block';
+      document.getElementById('bookmarklet-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      if (confirm('Reset all fields to default values?')) {
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>

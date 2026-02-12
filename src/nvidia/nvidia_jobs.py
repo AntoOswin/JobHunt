@@ -1,11 +1,11 @@
-import requests
+import curl_cffi.requests
 import json
 import os
 from datetime import datetime
 
 # Constants
+SITE_URL = "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite"
 API_URL = "https://nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs"
-HEADERS = {"Content-Type": "application/json"}
 RESPONSE_FILE = "nvidia_jobs_response.json"
 VISITED_FILE = "nvidia_jobs_visited.json"
 OUTPUT_FILE = "nvidia_jobs_last_results.txt"
@@ -20,11 +20,26 @@ def load_visited(filepath):
         data = json.load(f)
         return data if isinstance(data, dict) else {}
 
+# Create a session that mimics a browser and obtains Workday session cookies
+def create_session():
+    session = curl_cffi.requests.Session(impersonate="chrome")
+    session.get(SITE_URL, timeout=30)
+    csrf_token = session.cookies.get("CALYPSO_CSRF_TOKEN", "")
+    session.headers.update({
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Referer": SITE_URL,
+        "Origin": "https://nvidia.wd5.myworkdayjobs.com",
+        "x-calypso-csrf-token": csrf_token,
+    })
+    return session
+
+
 # Fetch jobs from API
-def fetch_jobs(offset):
+def fetch_jobs(session, offset):
     post_body = POST_BODY.copy()
     post_body["offset"] = offset
-    response = requests.post(API_URL, headers=HEADERS, json=post_body)
+    response = session.post(API_URL, json=post_body, timeout=20)
     response.raise_for_status()
     return response.json()
 
@@ -43,9 +58,16 @@ def main():
     visited_ids = set(visited.keys())
     all_job_postings = []
     offset = 0
+    page = 1
+    total_pages = None
+    session = create_session()
     while True:
         # Fetch jobs with pagination
-        response = fetch_jobs(offset)
+        response = fetch_jobs(session, offset)
+        if total_pages is None:
+            total = response.get("total", 0)
+            total_pages = (total + PAGE_LIMIT - 1) // PAGE_LIMIT if total else "?"
+        print(f"Fetching page {page} of {total_pages}...")
         job_postings = response.get("jobPostings", [])
         if not job_postings:
             break
@@ -53,6 +75,7 @@ def main():
         if len(job_postings) < PAGE_LIMIT:
             break
         offset += PAGE_LIMIT
+        page += 1
 
     # Extract current job IDs
     current_job_ids = extract_job_ids(all_job_postings)
