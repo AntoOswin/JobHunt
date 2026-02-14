@@ -57,6 +57,7 @@ def main():
     visited = load_visited(VISITED_FILE)
     visited_ids = set(visited.keys())
     all_job_postings = []
+    existing_ids = set()
     offset = 0
     page = 1
     total_pages = None
@@ -71,8 +72,17 @@ def main():
         job_postings = response.get("jobPostings", [])
         if not job_postings:
             break
-        all_job_postings.extend(job_postings)
-        if len(job_postings) < PAGE_LIMIT:
+        added = 0
+        for job in job_postings:
+            bf = job.get("bulletFields")
+            if not bf:
+                continue
+            job_id = bf[0]
+            if job_id not in existing_ids:
+                all_job_postings.append(job)
+                existing_ids.add(job_id)
+                added += 1
+        if added == 0 or len(job_postings) < PAGE_LIMIT:
             break
         offset += PAGE_LIMIT
         page += 1
