@@ -3,6 +3,7 @@ import os
 import re
 import sys
 import shutil
+import threading
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError
 
@@ -36,6 +37,7 @@ OUTPUT_DIR = "output/"
 HTML_OUTPUT = OUTPUT_DIR + "jobhunt_results.html"
 ARCHIVE_DIR = OUTPUT_DIR + "archives"
 SCRIPT_TIMEOUT = 120  # 2 minutes in seconds
+MAX_RETRIES = 3  # Total attempts for non-timeout failures
 
 def run_script(script_path):
     """Run script and capture output"""
@@ -52,17 +54,27 @@ def run_script(script_path):
     return result.stdout, result.stderr
 
 def run_script_with_name(entry):
-    """Wrapper function to run script and return the entry for tracking"""
-    try:
-        stdout, stderr = run_script(entry["script"])
-        return entry, True, stdout, stderr, None
-    except subprocess.TimeoutExpired as e:
-        error_msg = f"Script timed out after {SCRIPT_TIMEOUT} seconds"
-        return entry, False, "", error_msg, "timeout"
-    except subprocess.CalledProcessError as e:
-        return entry, False, e.stdout or "", e.stderr or str(e), "error"
-    except Exception as e:
-        return entry, False, "", str(e), "error"
+    """Wrapper function to run script and return the entry for tracking.
+    Retries up to MAX_RETRIES times for non-timeout failures."""
+    last_stdout, last_stderr, last_failure_type = "", "", None
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            stdout, stderr = run_script(entry["script"])
+            return entry, True, stdout, stderr, None
+        except subprocess.TimeoutExpired:
+            error_msg = f"Script timed out after {SCRIPT_TIMEOUT} seconds"
+            return entry, False, "", error_msg, "timeout"
+        except subprocess.CalledProcessError as e:
+            last_stdout = e.stdout or ""
+            last_stderr = e.stderr or str(e)
+            last_failure_type = "error"
+        except Exception as e:
+            last_stdout = ""
+            last_stderr = str(e)
+            last_failure_type = "error"
+        if attempt < MAX_RETRIES:
+            print(f"[RETRY] {entry['name']} - Attempt {attempt}/{MAX_RETRIES} failed, retrying...")
+    return entry, False, last_stdout, last_stderr, last_failure_type
 
 def read_output_file(filepath):
     print(f"[INFO] Reading output file: {filepath}")
@@ -124,21 +136,44 @@ def archive_old_html():
         print(f"[INFO] Archiving old HTML to {archive_path}")
         shutil.move(HTML_OUTPUT, archive_path)
 
+def print_progress_bar(completed, total, bar_length=40):
+    """Print a progress bar to the console, overwriting the current line."""
+    fraction = completed / total
+    filled = int(bar_length * fraction)
+    bar = '█' * filled + '░' * (bar_length - filled)
+    percent = fraction * 100
+    sys.stdout.write(f'\r[PROGRESS] |{bar}| {completed}/{total} ({percent:.0f}%)')
+    sys.stdout.flush()
+    if completed == total:
+        sys.stdout.write('\n')
+
 def main():
     print("[INFO] Starting job scripts and HTML generation...")
-    print(f"[INFO] Running {len(SCRIPTS)} scripts in parallel (timeout: {SCRIPT_TIMEOUT}s each)...")
-    
+    print(f"[INFO] Running {len(SCRIPTS)} scripts in parallel (timeout: {SCRIPT_TIMEOUT}s each, max retries: {MAX_RETRIES})...")
+
+    total = len(SCRIPTS)
+    completed_count = 0
+    progress_lock = threading.Lock()
+
+    # Show initial progress bar
+    print_progress_bar(0, total)
+
     # Run all scripts in parallel and collect results
     results = []
     successful_scripts = set()
-    with ThreadPoolExecutor(max_workers=len(SCRIPTS)) as executor:
+    with ThreadPoolExecutor(max_workers=total) as executor:
         # Submit all scripts
         futures = {executor.submit(run_script_with_name, entry): entry for entry in SCRIPTS}
-        
+
         # Wait for all to complete
         for future in as_completed(futures):
             entry, success, stdout, stderr, failure_type = future.result()
             results.append((entry, success, stdout, stderr, failure_type))
+
+            with progress_lock:
+                completed_count += 1
+                print_progress_bar(completed_count, total)
+
             if success:
                 successful_scripts.add(entry["script"])
                 print(f"[SUCCESS] Completed {entry['name']}")
@@ -146,7 +181,7 @@ def main():
                 if failure_type == "timeout":
                     print(f"[TIMEOUT] {entry['name']} - Script exceeded {SCRIPT_TIMEOUT} seconds")
                 else:
-                    print(f"[ERROR] {entry['name']} - Script failed")
+                    print(f"[ERROR] {entry['name']} - Script failed after {MAX_RETRIES} attempt(s)")
     
     print("\n" + "="*80)
     print("DETAILED OUTPUT FROM EACH SCRIPT:")
@@ -199,7 +234,7 @@ def main():
     print(f"\n{'='*80}")
     print(f"SUMMARY: {successful}/{total} scripts completed successfully")
     if failed > 0:
-        print(f"WARNING: {failed} script(s) failed or timed out and were skipped")
+        print(f"WARNING: {failed} script(s) failed or timed out and were skipped (non-timeout failures retried up to {MAX_RETRIES} times)")
     print(f"{'='*80}\n")
     
     print(f"[INFO] Results written to {HTML_OUTPUT}")
