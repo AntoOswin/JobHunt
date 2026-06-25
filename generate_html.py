@@ -231,8 +231,9 @@ def main():
     total = len(SCRIPTS)
     successful = len(successful_scripts)
     failed = total - successful
+    time = datetime.now()
     print(f"\n{'='*80}")
-    print(f"SUMMARY: {successful}/{total} scripts completed successfully")
+    print(f"SUMMARY: {successful}/{total} scripts completed successfully at {time}")
     if failed > 0:
         print(f"WARNING: {failed} script(s) failed or timed out and were skipped (non-timeout failures retried up to {MAX_RETRIES} times)")
     print(f"{'='*80}\n")

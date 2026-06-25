@@ -1,0 +1,809 @@
+{
+  "res": {
+    "searchResults": [
+      {
+        "id": "200667641-0836",
+        "jobSummary": "At Apple, we work every single day to craft products that enrich people’s lives. Do you love working on challenges that no one has solved yet? Do you like changing the game? We have an opportunity for a visionary and uncommonly talented IC Designer. As a member of our dynamic group, you will have the rare and rewarding opportunity to craft upcoming products that will delight and inspire millions of Apple’s customers every single day.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-CUP",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Cupertino",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667641",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Analog IC Design Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T20:41:01.814Z",
+        "transformedPostingTitle": "analog-ic-design-engineer",
+        "reqId": "200667641-0836",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667641",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667643-0836",
+        "jobSummary": "At Apple, we work every single day to craft products that enrich people’s lives. Do you love working on challenges that no one has solved yet? Do you like changing the game? We have an opportunity for a visionary and uncommonly talented IC Designer. As a member of our dynamic group, you will have the rare and rewarding opportunity to craft upcoming products that will delight and inspire millions of Apple’s customers every single day.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-CUP",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Cupertino",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667643",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Analog Circuit Design Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T19:26:55.142Z",
+        "transformedPostingTitle": "analog-circuit-design-engineer",
+        "reqId": "200667643-0836",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667643",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667643-3956",
+        "jobSummary": "At Apple, we work every single day to craft products that enrich people’s lives. Do you love working on challenges that no one has solved yet? Do you like changing the game? We have an opportunity for a visionary and uncommonly talented IC Designer. As a member of our dynamic group, you will have the rare and rewarding opportunity to craft upcoming products that will delight and inspire millions of Apple’s customers every single day.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SVL",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Sunnyvale",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667643",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Analog Circuit Design Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T19:26:55.142Z",
+        "transformedPostingTitle": "analog-circuit-design-engineer",
+        "reqId": "200667643-3956",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667643",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667687-3956",
+        "jobSummary": "“Be the change you want to see in the world.” The brand new, Apple designed Wireless/Bluetooth chips are at the heart of Networking in the newest iPhones. As part of the Wireless SOC team, you will have the opportunity to verify complex SOCs. Our team integrates multiple sophisticated IP level DV environments, craft highly reusable best-in-class UVM Testbenches, implement effective coverage driven and directed test cases, deploy new AI tools, and implement methodologies to improve quality of tape-out readiness. By collaborating with other product development groups across Apple, you can push the industry boundaries of what wireless systems can do and improve the product experience for our customers across the world!",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SVL",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Sunnyvale",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667687",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Wireless SOC Verification Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T18:47:11.740Z",
+        "transformedPostingTitle": "wireless-soc-verification-engineer",
+        "reqId": "200667687-3956",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667687",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667687-3543",
+        "jobSummary": "“Be the change you want to see in the world.” The brand new, Apple designed Wireless/Bluetooth chips are at the heart of Networking in the newest iPhones. As part of the Wireless SOC team, you will have the opportunity to verify complex SOCs. Our team integrates multiple sophisticated IP level DV environments, craft highly reusable best-in-class UVM Testbenches, implement effective coverage driven and directed test cases, deploy new AI tools, and implement methodologies to improve quality of tape-out readiness. By collaborating with other product development groups across Apple, you can push the industry boundaries of what wireless systems can do and improve the product experience for our customers across the world!",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SDO",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "San Diego",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667687",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Wireless SOC Verification Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T18:47:11.740Z",
+        "transformedPostingTitle": "wireless-soc-verification-engineer",
+        "reqId": "200667687-3543",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667687",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667687-1697",
+        "jobSummary": "“Be the change you want to see in the world.” The brand new, Apple designed Wireless/Bluetooth chips are at the heart of Networking in the newest iPhones. As part of the Wireless SOC team, you will have the opportunity to verify complex SOCs. Our team integrates multiple sophisticated IP level DV environments, craft highly reusable best-in-class UVM Testbenches, implement effective coverage driven and directed test cases, deploy new AI tools, and implement methodologies to improve quality of tape-out readiness. By collaborating with other product development groups across Apple, you can push the industry boundaries of what wireless systems can do and improve the product experience for our customers across the world!",
+        "locations": [
+          {
+            "postLocationId": "postLocation-IRV",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Irvine",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667687",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Wireless SOC Verification Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T18:47:11.740Z",
+        "transformedPostingTitle": "wireless-soc-verification-engineer",
+        "reqId": "200667687-1697",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667687",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200665948-0836",
+        "jobSummary": "Imagine what you could do here. At Apple, new ideas have a way of becoming great products, services, and customer experiences very quickly. Bring passion and curiosity to your job and there's no telling what you could accomplish. Do you love thinking analytically? Just as our customers find value in Apple products, the Finance group finds value for both Apple and its shareholders. \n\nAs a senior machine learning engineer in Finance, you’ll play an integral and global role in building the platform, data foundations, and services used for transforming Finance’s organization.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-CUP",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Cupertino",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200665948",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": " Finance Digital Transformation - Senior Software Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T18:00:05.579Z",
+        "transformedPostingTitle": "%EF%A3%BF-finance-digital-transformation-senior-software-engineer",
+        "reqId": "200665948-0836",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Corporate Functions",
+          "teamID": "teamsAndSubTeams-CORSV",
+          "teamCode": "CORSV"
+        },
+        "type": "REQ",
+        "homeOffice": false,
+        "jobPositionId": "REQ-200665948",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200644466-0836",
+        "jobSummary": "At Apple, we focus deeply on our customers’ experience. Apple Ads brings this same approach to advertising, helping people find exactly what they’re looking for and helping advertisers grow their businesses! Our technology powers ads and sponsorships across Apple Services, including the App Store, Apple News, and MLS Season Pass. Everything we do is designed for trust, connection, and impact: We respect user privacy, integrate advertising thoughtfully into the experience, and deliver value for advertisers of all sizes—from small app developers to big, global brands. Because when advertising is done right, it benefits everyone! ",
+        "locations": [
+          {
+            "postLocationId": "postLocation-CUP",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Cupertino",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200644466",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Staff Machine Learning Engineer – Ads Signals Intelligence & Information Retrieval",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T17:42:43.681Z",
+        "transformedPostingTitle": "staff-machine-learning-engineer-ads-signals-intelligence-information-retrieval",
+        "reqId": "200644466-0836",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 5,
+        "team": {
+          "teamName": "Machine Learning and AI",
+          "teamID": "teamsAndSubTeams-MLAI",
+          "teamCode": "MLAI"
+        },
+        "type": "REQ",
+        "homeOffice": false,
+        "jobPositionId": "REQ-200644466",
+        "isMultiLocation": false,
+        "postExternal": true
+      },
+      {
+        "id": "200653252-3956",
+        "jobSummary": "Join us, the team that serves as Apple’s nerve center: Apple Information Systems and Technology group! We are looking for Java Software Engineers, who will work closely with other Software Engineers, Project & Product Managers, Product Designers, and other internal & external partners.   \n\nThere are countless ways you can contribute here, from working on apple.com to software for digital & physical Apple Stores, from software for Apple Care to Apple-wide systems for identity, operations, recruiting, and people management, from software for Apple data centers to Apple-wide data processing & AI/ML systems.     \n\nWhen you join IS&T, you’ll help design and manage systems, frameworks, and apps that countless Apple customers and employees rely on every day. Together, we’ll explore all the ways to improve how Apple operates, freeing our employees to do what they do best, and crafting magical experiences for our customers.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SVL",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Sunnyvale",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200653252",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Software Engineer, Information Systems & Technology",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T16:54:41.610Z",
+        "transformedPostingTitle": "software-engineer-information-systems-technology",
+        "reqId": "200653252-3956",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Software and Services",
+          "teamID": "teamsAndSubTeams-SFTWR",
+          "teamCode": "SFTWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200653252",
+        "isMultiLocation": false,
+        "postExternal": true
+      },
+      {
+        "id": "200667532-0836",
+        "jobSummary": "Imagine what you could do here! The people here at Apple don’t just create products — they build the kind of wonder that’s revolutionized entire industries. It’s the diversity of those people and their ideas that inspires the innovation that runs through everything we do, from amazing technology to industry-leading environmental efforts. At Apple, inclusion is a shared responsibility, and we work together to foster a culture where everyone belongs and is inspired to do their best work.\n\nHere on the Apple Store Online team, we are responsible for Apple’s largest store. Our main goal is to deliver a magical, personal digital experience where customers can shop, buy and learn everything Apple, wherever they are. Each customer should feel like they are our only customer and our job is to set the bar for the experience they receive. To run such an extraordinary store, it takes extraordinary people, and we are looking for someone to help us do extraordinary things.\n\nApple is looking for an experienced Product Manager to join the Apple Store Online Product Team to lead some of Apple Retail’s most significant growth initiatives. This team is responsible for building seamless, personalized, and innovative digital commerce experiences and capabilities for all our online customers. This is a technical role that links between business, design, and engineering to bring to life incredible products for our customers.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-CUP",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Cupertino",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667532",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Product Manager, Shopping Experience",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T15:38:33.586Z",
+        "transformedPostingTitle": "product-manager-shopping-experience",
+        "reqId": "200667532-0836",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Corporate Functions",
+          "teamID": "teamsAndSubTeams-CORSV",
+          "teamCode": "CORSV"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667532",
+        "isMultiLocation": false,
+        "postExternal": true
+      },
+      {
+        "id": "200667456-3543",
+        "jobSummary": "You will have a once-in-a-lifetime opportunity to deliver outstanding performance for wireless products. As a member of the Product RF Design team, you will be at the forefront of wireless technology as we push the boundaries of achievable performance in wireless for innovative products. You will become part of a hands-on product development team that develops and influences current and future generations of Apple products.   \n\nWe’re looking for dedicated and motivated engineers with good fundamentals in one or more areas of RF/wireless and electromagnetic theory, antenna design, system integration, & wireless communications.  \n",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SDO",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "San Diego",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667456",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Product RF Design Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T06:35:27.941Z",
+        "transformedPostingTitle": "product-rf-design-engineer",
+        "reqId": "200667456-3543",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "REQ",
+        "homeOffice": false,
+        "jobPositionId": "REQ-200667456",
+        "isMultiLocation": false,
+        "postExternal": true
+      },
+      {
+        "id": "200667447-0836",
+        "jobSummary": "Join our Wireless Technologies & Ecosystems team and drive innovation that matters! We craft and seamlessly integrate technologies that enrich people's lives and deliver the best user experience. The Wi-Fi engineering team is looking for a talented and detail-oriented Software Development Engineer - Test to help ensure the highest quality wireless experience across Apple's ecosystem of devices. You will work at the intersection of software development, protocol validation, test automation, and AI-driven quality engineering partnering closely with firmware, software, and hardware teams to ship world-class WiFi experiences to millions of tvOS and iOS users.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-CUP",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Cupertino",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667447",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "SDET Wi-Fi Engineering - Wireless Technologies & Ecosystems",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T04:45:23.874Z",
+        "transformedPostingTitle": "sdet-wi-fi-engineering-wireless-technologies-ecosystems",
+        "reqId": "200667447-0836",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Software and Services",
+          "teamID": "teamsAndSubTeams-SFTWR",
+          "teamCode": "SFTWR"
+        },
+        "type": "REQ",
+        "homeOffice": false,
+        "jobPositionId": "REQ-200667447",
+        "isMultiLocation": false,
+        "postExternal": true
+      },
+      {
+        "id": "200667495-3543",
+        "jobSummary": "Apple is where individual imaginations gather together, committing to the values that lead to great work. Every new product we build, service we create, or Apple Store experience we deliver is the result of us making each other’s ideas stronger. That happens because every one of us shares a belief that we can make something wonderful and share it with the world, changing lives for the better. It’s the diversity of our people and their thinking that inspires the innovation that runs through everything we do. When we bring everybody in, we can do the best work of our lives. Here, you’ll do more than join something — you’ll add something. \n\nAs a Wireless Embedded Physical Layer Data Path Signal Processing Firmware Engineer on this team, you will be at the center of the embedded 4G/5G/6G multimode cellular firmware effort within a silicon design group responsible for crafting and productizing powerful cellular SoCs. This position requires someone comfortable with all aspects of embedded software development, has experience writing firmware, which is tightly coupled to hardware, is not afraid to debate ideas openly, and is flexible enough to shift on constantly evolving requirements.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SDO",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "San Diego",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667495",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Embedded 5G/4G Cellular Physical Layer Data Path Signal Processing Firmware Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T02:11:25.056Z",
+        "transformedPostingTitle": "embedded-5g-4g-cellular-physical-layer-data-path-signal-processing-firmware-engineer",
+        "reqId": "200667495-3543",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667495",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667495-3956",
+        "jobSummary": "Apple is where individual imaginations gather together, committing to the values that lead to great work. Every new product we build, service we create, or Apple Store experience we deliver is the result of us making each other’s ideas stronger. That happens because every one of us shares a belief that we can make something wonderful and share it with the world, changing lives for the better. It’s the diversity of our people and their thinking that inspires the innovation that runs through everything we do. When we bring everybody in, we can do the best work of our lives. Here, you’ll do more than join something — you’ll add something. \n\nAs a Wireless Embedded Physical Layer Data Path Signal Processing Firmware Engineer on this team, you will be at the center of the embedded 4G/5G/6G multimode cellular firmware effort within a silicon design group responsible for crafting and productizing powerful cellular SoCs. This position requires someone comfortable with all aspects of embedded software development, has experience writing firmware, which is tightly coupled to hardware, is not afraid to debate ideas openly, and is flexible enough to shift on constantly evolving requirements.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SVL",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Sunnyvale",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667495",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Embedded 5G/4G Cellular Physical Layer Data Path Signal Processing Firmware Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T02:11:25.056Z",
+        "transformedPostingTitle": "embedded-5g-4g-cellular-physical-layer-data-path-signal-processing-firmware-engineer",
+        "reqId": "200667495-3956",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667495",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667514-3956",
+        "jobSummary": "Apple is where individual imaginations gather together, committing to the values that lead to great work. Every new product we build, service we create, or Apple Store experience we deliver is the result of us making each other’s ideas stronger. That happens because every one of us shares a belief that we can make something wonderful and share it with the world, changing lives for the better. It’s the diversity of our people and their thinking that inspires the innovation that runs through everything we do. When we bring everybody in, we can do the best work of our lives. Here, you’ll do more than join something — you’ll add something.   \n\nAs a Wireless Embedded Physical Layer Data Path Signal Processing Firmware Engineer on this team, you will be at the center of the embedded 4G/5G/6G multimode cellular firmware effort within a silicon design group responsible for crafting and productizing powerful cellular SoCs. This position requires someone comfortable with all aspects of embedded software development, has experience writing firmware, which is tightly coupled to hardware, is not afraid to debate ideas openly, and is flexible enough to shift on constantly evolving requirements.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SVL",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Sunnyvale",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667514",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Embedded 5G/4G Cellular Physical Layer Data Path Signal Processing Firmware Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T02:10:56.019Z",
+        "transformedPostingTitle": "embedded-5g-4g-cellular-physical-layer-data-path-signal-processing-firmware-engineer",
+        "reqId": "200667514-3956",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667514",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667514-3543",
+        "jobSummary": "Apple is where individual imaginations gather together, committing to the values that lead to great work. Every new product we build, service we create, or Apple Store experience we deliver is the result of us making each other’s ideas stronger. That happens because every one of us shares a belief that we can make something wonderful and share it with the world, changing lives for the better. It’s the diversity of our people and their thinking that inspires the innovation that runs through everything we do. When we bring everybody in, we can do the best work of our lives. Here, you’ll do more than join something — you’ll add something.   \n\nAs a Wireless Embedded Physical Layer Data Path Signal Processing Firmware Engineer on this team, you will be at the center of the embedded 4G/5G/6G multimode cellular firmware effort within a silicon design group responsible for crafting and productizing powerful cellular SoCs. This position requires someone comfortable with all aspects of embedded software development, has experience writing firmware, which is tightly coupled to hardware, is not afraid to debate ideas openly, and is flexible enough to shift on constantly evolving requirements.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SDO",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "San Diego",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667514",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Embedded 5G/4G Cellular Physical Layer Data Path Signal Processing Firmware Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T02:10:56.019Z",
+        "transformedPostingTitle": "embedded-5g-4g-cellular-physical-layer-data-path-signal-processing-firmware-engineer",
+        "reqId": "200667514-3543",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667514",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200625835-3956",
+        "jobSummary": "Apple is where individual imaginations gather together, committing to the values that lead to great work. Every new product we build, service we create, or Apple Store experience we deliver is the result of us making each other’s ideas stronger. That happens because every one of us shares a belief that we can make something wonderful and share it with the world, changing lives for the better. It’s the diversity of our people and their thinking that inspires the innovation that runs through everything we do. When we bring everybody in, we can do the best work of our lives. Here, you’ll do more than join something — you’ll add something. \n\nAs an Embedded Firmware Engineer passionate about real time critical control on this team, you will be at the center of the embedded 5G/4G/multimode cellular firmware effort within a silicon design group responsible for crafting and productizing powerful cellular SoCs. This position requires someone comfortable with all aspects of embedded firm development, that thrives in a multifaceted multi-functional organization, is not afraid to debate ideas openly, and is flexible enough to shift on constantly evolving requirements.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SVL",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Sunnyvale",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200625835",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Embedded Real Time Critical Control Firmware Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T01:58:59.005Z",
+        "transformedPostingTitle": "embedded-real-time-critical-control-firmware-engineer",
+        "reqId": "200625835-3956",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200625835",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200625835-3543",
+        "jobSummary": "Apple is where individual imaginations gather together, committing to the values that lead to great work. Every new product we build, service we create, or Apple Store experience we deliver is the result of us making each other’s ideas stronger. That happens because every one of us shares a belief that we can make something wonderful and share it with the world, changing lives for the better. It’s the diversity of our people and their thinking that inspires the innovation that runs through everything we do. When we bring everybody in, we can do the best work of our lives. Here, you’ll do more than join something — you’ll add something. \n\nAs an Embedded Firmware Engineer passionate about real time critical control on this team, you will be at the center of the embedded 5G/4G/multimode cellular firmware effort within a silicon design group responsible for crafting and productizing powerful cellular SoCs. This position requires someone comfortable with all aspects of embedded firm development, that thrives in a multifaceted multi-functional organization, is not afraid to debate ideas openly, and is flexible enough to shift on constantly evolving requirements.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SDO",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "San Diego",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200625835",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Embedded Real Time Critical Control Firmware Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T01:58:59.005Z",
+        "transformedPostingTitle": "embedded-real-time-critical-control-firmware-engineer",
+        "reqId": "200625835-3543",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200625835",
+        "isMultiLocation": true,
+        "postExternal": true
+      },
+      {
+        "id": "200667578-0836",
+        "jobSummary": "Apple is where individual imaginations gather together, committing to the values that lead to great work. Every new product we build, service we create, or Apple Store experience we deliver is the result of us making each other’s ideas stronger. That happens because every one of us shares a belief that we can make something wonderful and share it with the world, changing lives for the better. It’s the diversity of our people and their thinking that inspires the innovation that runs through everything we do. When we bring everybody in, we can do the best work of our lives. Here, you’ll do more than join something — you’ll add something.\n\nJoin our Accessories Product Design team and drive the future of wired data and power transmission across multiple systems and stand-alone products.  We are a dynamic group that leads new product introduction from the architectural phase through production ramping.  We work collaboratively with many groups from Industrial Design to Reliability to Technical Program Management and Hardware engineering.  Leave your mark on future Apple products.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-CUP",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Cupertino",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200667578",
+        "postingDate": "Jun 10, 2026",
+        "postingTitle": "Product Design Engineer-Accessories",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-10T01:51:43.670Z",
+        "transformedPostingTitle": "product-design-engineer-accessories",
+        "reqId": "200667578-0836",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Hardware",
+          "teamID": "teamsAndSubTeams-HRDWR",
+          "teamCode": "HRDWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200667578",
+        "isMultiLocation": false,
+        "postExternal": true
+      },
+      {
+        "id": "200666853-3956",
+        "jobSummary": "Imagine building software that millions of people rely on every day, software that pushes the limits of what Apple hardware and platforms can do. Our team works at the intersection of elegant user experiences and deep systems engineering, shipping products that set the standard for quality, performance, and reliability. \n\nWe build software that spans multiple Apple platforms, iOS, macOS, watchOS, visionOS, and tvOS, delivering seamless experiences through real-time device coordination, robust data pipelines, and powerful developer tooling. Every line of code we write is held to the highest bar because our users expect nothing less.\n\nWe're looking for an iOS Software Engineer who wants to own hard problems end-to-end, from low-level frameworks and real-time networking to polished SwiftUI interfaces and cloud infrastructure. You'll join a small, high-impact team where every engineer shapes the product directly.",
+        "locations": [
+          {
+            "postLocationId": "postLocation-SVL",
+            "city": "",
+            "stateProvince": "",
+            "countryName": "United States of America",
+            "metro": "",
+            "region": "",
+            "name": "Sunnyvale",
+            "countryID": "iso-country-USA",
+            "level": 5
+          }
+        ],
+        "positionId": "200666853",
+        "postingDate": "Jun 09, 2026",
+        "postingTitle": "Senior iOS Engineer",
+        "localeInfo": {
+          "languageCode": "en_US",
+          "dateFormat": "MMM D, YYYY",
+          "defaultLocaleCode": "en-us"
+        },
+        "postDateInGMT": "2026-06-09T23:34:20.232Z",
+        "transformedPostingTitle": "senior-ios-engineer",
+        "reqId": "200666853-3956",
+        "managedPipelineRole": false,
+        "standardWeeklyHours": 40,
+        "team": {
+          "teamName": "Software and Services",
+          "teamID": "teamsAndSubTeams-SFTWR",
+          "teamCode": "SFTWR"
+        },
+        "type": "PIPE",
+        "homeOffice": false,
+        "jobPositionId": "PIPE-200666853",
+        "isMultiLocation": false,
+        "postExternal": true
+      }
+    ],
+    "totalRecords": 3143,
+    "talentLimitDetails": {},
+    "talentRolesInfoById": {}
+  }
+}

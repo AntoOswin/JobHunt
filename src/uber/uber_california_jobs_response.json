@@ -1,0 +1,454 @@
+{
+    "status": "success",
+    "data": {
+        "results": [
+            {
+                "id": 154447,
+                "title": "Senior Machine Learning Engineer – Ranking & Recommendations (Generative AI)",
+                "description": "**About the Role**\n\nThe Shopping Ranking Team mission is enabling eaters to effortlessly make shopping decisions and find what they need. We pursue this mission via an ML-driven algorithmic approach, applying state-of-the-art Machine Learning (ML), Optimization techniques to learn from massive datasets Uber has, and build a scalable and reliable shopping intelligence ranking and recommendation systems.\n\nWe are actively seeking individuals who excel in problem-solving and critical thinking, are proficient in coding, with proven track records of learning and growth, and have a deep interest in ML model, feature and infrastructure development. Candidates will have the opportunity to work across various lines, from infrastructure development to ML model development, productionalization, offering a diverse and enriching experience. Join us in our pursuit of excellence as we are building the next generation of Generative AI - shopping ranking and recommendation systems.\n\n**\\-\\-\\-\\- What the Candidate Will Do ----**\n\n1. Design and build Machine Learning models in Ranking and Recommendation domain.\n2. Productionize and deploy these models for real-world application.\n3. Review code and designs of teammates, providing constructive feedback.\n4. Collaborate with Product and cross-functional teams to brainstorm new solutions and iterate on the product.\n\n**\\-\\-\\-\\- Basic Qualifications ----**\n\n1. Bachelor’s degree or equivalent in Computer Science, Engineering, Mathematics or related field, with 4+ years of full-time engineering experience.\n2. 4+ years of ML experience and building ML models\n3. Experience working with multiple multi-functional teams(product, science, product ops etc).\n4. Expertise in one or more object-oriented programming languages (e.g. Python, Go, Java, C++).\n5. Experience with big-data architecture, ETL frameworks and platforms, such as HDFS, Hive, MapReduce, Spark, , etc.\n6. Working knowledge of latest ML technologies, and libraries, such as PyTorch, TensorFlow, Ray, etc.\n7. Proven track records of being a fast learner and go-getter, with willingness to get out of the comfort zone.\n\n**\\-\\-\\-\\- Preferred Qualifications ----**\n\n1. Experience with building ranking and recommendation systems in production, making practical tradeoffs among algorithm sophistication, compute complexity, maintainability, and extensibility in production environments.\n2. Experience with taking on vague business problems, translating them into ML + Optimization formulation, identifying the right features, model structure and optimization constraints, and delivering business impact.\n3. Experience with design and architecture of ML systems and workflows.\n4. Experience owning and delivering a technically challenging, multi-quarter project end to end.\n\nFor New York, NY-based roles: The base salary range for this role is USD$202,000 per year - USD$224,000 per year.\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$202,000 per year - USD$224,000 per year.\n\nFor Seattle, WA-based roles: The base salary range for this role is USD$202,000 per year - USD$224,000 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$202,000 per year - USD$224,000 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber's cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "California",
+                    "city": "San Francisco",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "5",
+                "creationDate": "2026-01-26T22:58:00.000Z",
+                "otherLevels": null,
+                "team": "Machine Learning",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-06T18:11:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "New York",
+                        "city": "New York",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "Washington",
+                        "city": "Seattle",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 154689,
+                "title": "Application Developer – Atlassian",
+                "description": "**About the Role**\n\nAt Uber, we don’t just use tools; we build the engines that power global movement. As an Application Developer for Work Management, you are at the heart of our productivity. You’ll design and build the Atlassian-based systems that keep thousands of Uber employees aligned and moving fast.\n\nThis isn't just about managing Jira tickets—it's about engineering intelligent, integrated ecosystems. The pace here is intense, and the systems are massive. You will face high stakes and complex technical debt, and you’ll often need to build solutions for problems that don’t have a playbook. We need someone with the grit to dive into the messiness of enterprise-scale configurations and the curiosity to leverage GenAI and Rovo Agents to redefine what’s possible. If you are a systems thinker who stays calm under pressure and cares about building tools that actually work at scale, this is where you’ll grow.\n\n**What You’ll Do**\n\n- **Build and Scale:** Design and optimize Jira and Confluence environments that support how our teams move in the real world—where performance and scale are non-negotiable.\n- **Navigate Complexity:** Solve messy, high-impact problems across the Atlassian toolchain (Structure, JEMH, EazyBI, ScriptRunner), often without a clear starting point.\n- **Automate the Future:** Build and maintain AI-powered applications and Atlassian Rovo Agents to automate workflows and turn manual friction into seamless productivity.\n- **Integrate Deeply:** Develop robust integrations using Atlassian REST and GraphQL APIs, ensuring data flows smoothly across our global tech stack.\n- **Own the Outcome:** Own your work end-to-end, from the first requirement gathering session with stakeholders to debugging production issues when the stakes are high.\n- **Unblock Teams:** Work through technical debt and shifting priorities to champion engineering best practices, even when time is tight.\n- **Collaborate and Influence:** Partner across disciplines—Product, Engineering, and Operations—to navigate tension, influence without authority, and ship practical solutions at speed.\n\n**Basic Qualifications**\n\n- 5+ years of hands-on experience administering and developing solutions on Atlassian platforms (Jira and Confluence Cloud/Data Center).\n- Proficiency in Jira workflows, custom fields, schemes, permissions, and advanced configurations.\n- Experience with ScriptRunner for automation and workflow enhancement.\n- Experience working with Atlassian REST and GraphQL APIs for third-party integrations.\n- Experience with Atlassian marketplace apps (Structure, JEMH, EazyBI).\n- Demonstrated use of AI-powered developer tools in a daily engineering workflow (e.g., AI-assisted coding or debugging).\n\n**Preferred Qualifications**\n\n- Experience developing AI-enabled solutions using Atlassian Rovo Agents and LLM integrations.\n- Expertise in prompt engineering and agent actions within enterprise workflows.\n- Proven ability to design enterprise-scale dashboards and analytics using EazyBI.\n- Experience supporting large, complex organizations with rigorous governance requirements.\n- Strong systems thinking and the ability to thrive in high-ambiguity environments.\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$153,000 per year - USD$170,000 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$153,000 per year - USD$170,000 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber's cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "California",
+                    "city": "San Francisco",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "4",
+                "creationDate": "2026-01-29T07:35:00.000Z",
+                "otherLevels": null,
+                "team": "Engineering",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-06T14:27:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 150627,
+                "title": "Staff Software Engineer - Mobility Simulation & Planning",
+                "description": "**About the Role**\n\nThe role will be within the pricing and incentives domain in Uber's marketplace team. The team charter spans incentive allocation and optimization to balance the market and optimize revenue, and dynamic trip pricing based on marketplace conditions.\n\nThe role will provide an opportunity to work on some of the most strategic marketplace problems at Uber scale that directly impact Uber's global business.\n\n**What You Will Do:**\n\n- Lead the design and architecture of a high-performance infrastructure, prioritizing scalability, reliability, and efficiency.\n- Collaborate with several cross-functional teams to define requirements and translate them into technical specifications.\n- Optimize existing tech stack for efficiency, speed, and accuracy.\n- Mentor junior engineers, fostering a culture of knowledge exchange and continuous improvement\n\n**Basic Qualifications:**\n\n- BS or MS in Computer Science or a related technical discipline, or equivalent experience.\n- 8+ years of full-time engineering experience\n- Highly proficient in one of the following programming languages: Python, Java, Go, C/C++ and ability to pick up new ones.\n- Systematic problem-solving approach and knowledge of algorithms, data structures and complexity analysis.\n\n**Preferred Qualifications:**\n\n- 5+ years of experience building and managing distributed systems.\n- Experience building an Observability or Metrics system.\n- Experience integrating end-to-end ML models at scale.\n\nFor New York, NY-based roles: The base salary range for this role is USD$232,000 per year - USD$258,000 per year.\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$232,000 per year - USD$258,000 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$232,000 per year - USD$258,000 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber's cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "California",
+                    "city": "San Francisco",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "5B",
+                "creationDate": "2025-11-03T18:36:00.000Z",
+                "otherLevels": null,
+                "team": "Backend",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-04T15:49:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "New York",
+                        "city": "New York",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 152808,
+                "title": "Sr Software Engineer",
+                "description": "**About the Role**\n\nThe Mobility Simulation & Planning (MSP) Orchestration group transforms business strategies into actionable, optimized plans for Ops to effectively manage incentives and pricing. This group implements the core optimization algorithms behind each planning product, develops how Ops interacts with these products, manages the API between planning and real-time systems and makes sure the planning products run reliably and produce high-quality results.\n\nWhat you will do:\n\n1. Design and build next-generation tools that power and visualize investment decisions, enabling smarter, data-driven strategies across the business.\n2. Lead cross-functionally with Engineering, Product, and Operations teams to deliver scalable systems and intuitive user experiences that drive business impact.\n3. Solve complex technical challenges in distributed systems, ensuring performance, reliability, and scalability at global scale.\n\nBasic Qualifications\n\n1. Bachelor’s degree (or equivalent experience) in Computer Science, Engineering, Mathematics, or a related field\n2. 4+ years of hands-on software engineering experience\n3. Proficiency in Python, Go, or a general-purpose language such as Java\n4. Familiarity with microservices and API design\n5. Passion for building performant and scalable systems\n\nPreferred Qualifications\n\n1. Proven ability to build scalable, reliable, and distributed systems\n2. Strong understanding of HTTP/REST/GraphQL, and experience with gRPC or Protobuf\n3. Experience working w/ large datasets and data pipeline orchestrations\n4. Proficiency in Python\n\nFor New York, NY-based roles: The base salary range for this role is USD$202,000 per year - USD$224,000 per year.\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$202,000 per year - USD$224,000 per year.\n\nFor Seattle, WA-based roles: The base salary range for this role is USD$202,000 per year - USD$224,000 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$202,000 per year - USD$224,000 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber's cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "New York",
+                    "city": "New York",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "5",
+                "creationDate": "2025-12-23T00:22:00.000Z",
+                "otherLevels": null,
+                "team": "Backend",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-09T23:33:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "New York",
+                        "city": "New York",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "Washington",
+                        "city": "Seattle",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 146267,
+                "title": "Sr Program Manager Tech - Gen AI",
+                "description": "**About the Role**\n\nAt Uber, we reimagine the way the world moves for the better. There are several operations and technologies that enable this mission and Uber AI Solutions (aka Global Scaled Solutions) organization leads many of those capabilities such as data annotation for AI/ML innovation, app testing, localization/internationalization, map editing, data analytics, engineering and more. We combine technology and human intelligence optimally to run scaled programs.\n\nAt Uber AI Solutions, we deliver high quality scaled programs in operations, technology and data analytics for various Uber businesses, leveraging our deep vendor partner network capabilities to carry out the program execution. We are also extending our impact and reach beyond Uber - our tech+ops solutions coupled with Uber’s strength of building a platform for flexible work will enable enterprises world-wide to accelerate their data, AI and product journeys. While we do this, we look forward to creating flexible earnings opportunities through online tasks for millions of people across the world. Together, our tech, operations expertise and platform for knowledge work are uniquely positioned to be the best-in-class human in the loop solution for the industry.\n\nWe are looking for an exceptional candidate to lead program delivery and client engagement in the domain of AI training and evaluations - specifically for coding/engineering, agentic AI, data analytics and related fields - in the Engineering Services team of Uber AI Solutions. This is an opportunity for the candidate to build and scale the customer mindshare and impact for coding and data use cases in AI training (for foundational LLMs, agentic AI etc) at Uber AI Solutions, and establish us as a leader in the data annotation and AI training marketplace.\n\n**What the Candidate Will Do:**\n\n1. **Client engagement for presales support** \\- partner with Sales to interact with prospective clients (AI labs, foundation LLM companies, agentic AI companies, others) to shape the project scope, evangelise our capabilities, design the delivery solution, and governance approach. Demonstration of a deep understanding of this space during client engagement is a key requirement\n2. **Client engagement for program delivery** \\- represent the service delivery organization (located globally with a predominant India/offshore footprint) and collaborate with them in order to drive ongoing governance, enable troubleshooting, find up/cross sell opportunities, bring thought leadership with client teams\n3. **Program delivery** \\- help to manage US/onshore based delivery of annotation / training/ evaluation of AI/LLM/ML for coding and data areas, where required\n4. **Innovation and thought leadership** \\- demonstrate deep understanding and expertise of coding and data analytics related AI training/evals including agentic AI (e.g., opportunity identification, model performance benchmarking) with prospective clients; leverage this expertise to drive talent supply strategy, tech platform and tooling, and any other relevant new capabilities to advance the capability and maturity of this area\n5. **Sourcing strategy and implementation inputs** \\- collaborate with our Supply team to help source and develop worker pools in the US/onshore with technical expertise for coding and data related training/evals\n6. **Tech platform capability and roadmap inputs** \\- collaborate with our Product and Engineering teams to help develop a roadmap for tech and tooling required specific to coding and data analytics related tasking\n7. **Stakeholder management** \\- represent the coding and data AI capabilities at senior leadership level interactions and forums, evangelise our capabilities, drive sponsorship and backing for initiatives\n8. **Best practices** \\- continually improve ways of work, enhance delivery maturity, elevate governance and impact\n\n**Basic Qualifications:**\n\n1. 7+ years of overall experience, with specific familiarity in software engineering, ML engineering, ML ops domains\n2. Familiarity and experience in leading or managing client interactions (i.e., AI labs, foundation LLM companies, agentic AI companies) for data annotation, training, evaluation, performance benchmarking in the area of coding and development for foundational AI/LLM/ML is required. Familiarity with the same for data analytics, ML, agentic AI disciplines additionally is a plus\n3. Experience in client facing service delivery management, solutioning, governance - with external client stakeholders at senior levels and/or their AI teams\n4. Familiarity with strategies for delivery and QC processes in this domain is required\n5. Track record of driving innovation and thought leadership in AI/ML/LLM training and evaluation services - e.g., via model benchmarking, opportunity identification based on emerging AI industry trends\n6. Strong ability to communicate, bring clarity of thought in messaging for senior management as well as broader teams\n7. Strong collaboration skills and abilities - working across silos and team structures to drive impact effectively\n8. Ability to work in a global organization across locations and time zones\n\n**Preferred Qualifications:**\n\n1. Education in technical domains like engineering, STEM, business management\n2. Deep knowledge of AI domain - generative AI, agentic AI, LLMs, ML ops - with a curious bent of mind to keep updated on, and participate in, latest developments and research\n3. Strong business acumen, willingness to take smart risks and grow\n4. Ability to get hands-on and go deep and be very detail oriented where needed, and zoom out to see and manage the big picture\n5. Sense of ownership - self starter who can take a charter and define goals, execute plans\n6. Good prioritization and time management skills\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$190,000 per year - USD$211,000 per year.\n\nYou will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber’s cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "California",
+                    "city": "San Francisco",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "5",
+                "creationDate": "2025-07-15T13:53:00.000Z",
+                "otherLevels": null,
+                "team": "Program Manager",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-04T15:49:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "New York",
+                        "city": "New York",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 154905,
+                "title": "Staff Machine Learning Engineer, Delivery Marketplace (Sunnyvale/San Francisco/NYC)",
+                "description": "**About the Role**\n\nUber’s Delivery Marketplace is at the heart of Uber’s Delivery business and the Logistics Prediction & Optimization team develops the ML models, OR algorithms, signals, and large-scale distributed systems that power real-time Eater Experience and real-time matching decisions for billions of trips. Engineers on the team work on cutting-edge marketplace ML problems and real-time multi-objective optimizations. The team regularly delivers $1B+ to Uber’s revenue growth and $XX M in profits.\n\nWe are looking for exceptional Staff ML engineers with a track record of extraordinary impact and with a passion for building large-scale systems that optimize multi-sided real-time marketplaces. In this role, you will lead the design, development, and productionization of advanced ML models and matching algorithms, covering deep learning, causal modeling, and reinforcement learning. You will work with talented ML and BE engineers, product managers, and scientists to set the team’s technical direction and solve some of Uber’s most challenging and most complex business problems in order to deliver a magical experience to users improving reliability of Uber Delivery trips.\n\n**What You Will Do**\n\n1. Drive technical strategy and roadmap ownership over a 1+ year horizon and own the implementation, including platform-level architecture decisions, executive communication and alignment, technical mentorship, and cross-team technical influence\n2. Lead the design, development, and productionization of end-to-end ML solutions for large-scale distributed systems serving billions of trips\n3. Develop novel products for online marketplaces combining machine learning for prediction and forecasting, and optimization to to improve business efficiency and the user experience.\n4. Lead and mentor a team of MLEs, providing technical leadership, setting the vision, and guiding the team through the end-to-end development process — from ideation to model deployment and scaling.\n5. Balance business objectives and user experience by developing objective functions that optimize both business performance and user satisfaction.\n\n\\-\\-\\-\\- Basic Qualifications ----\n\n1. Ph.D., M.S. or Bachelor in Computer Science, Mathematics with focus on Machine Learning, or equivalent technical background with exceptional demonstrated impact\n2. 6+ years experience leading the development and deployment of ML models in large-scale production environments at top-tier ML companies (e.g. 1M+ predictions/sec or 100M+ users). Track record of delivering outstanding business impact over multiple quarters.\n3. Proficiency in programming languages such as Python, Scala, Java, or Go\n4. Proficiency with large-scale data systems (e.g. Spark, Ray)/real-time processing (e.g. Flink)/microservices architectures\n5. Proficiency in the development, training, productionization and monitoring of ML solutions at scale, ranging from offline pipelines to online serving and MLOps\n6. Deep understanding of modern ML algorithms (e.g. DNNs, multi-task models, transformers) and mathematical optimization (e.g. multi-objective, LP, convex optimization)\n\n\\-\\-\\-\\- Preferred Qualifications ----\n\n1. Experience developing multi-quarters technical strategies and proficiency owning technical roadmap and leading complex technical projects while substantially influencing the scope and output of others\n2. Experience in developing and deploying ML models for multi-sided real-time marketplaces\n3. Track record of translating complex business problems into technical solutions and driving multi-functional projects in collaboration with multiple teams\n4. Excellent communication skills to lead initiatives across multiple product areas and collaborate effectively with cross-functional teams\n5. Proficiency in causal machine learning/ reinforcement learning\n\nFor New York, NY-based roles: The base salary range for this role is USD$232,000 per year - USD$258,000 per year.\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$232,000 per year - USD$258,000 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$232,000 per year - USD$258,000 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber's cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "New York",
+                    "city": "New York",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "5B",
+                "creationDate": "2026-01-31T19:31:00.000Z",
+                "otherLevels": null,
+                "team": "Machine Learning",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-09T18:40:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "New York",
+                        "city": "New York",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 154996,
+                "title": "Software Engineer - Fulfillment Shopping & Ordering",
+                "description": "**About the Role**\n\nThe Fulfillment platform is the foundation powering the logistics behind fulfilling user orders from any Uber app. It operates life cycles of orders, trips, drivers, eaters, and other user sessions when they interact with Uber. These interactions are real-time and high-scale when millions of concurrent riders, drivers, and eaters are using Uber. We support both Uber Rider businesses (pool, airports, hourly rentals, intercity trips, reservations, package delivery, uber health) and Uber Delivery businesses (groceries, uber eats, delivery API).\n\nOur tech challenges are in both the business layer (data modeling of complex products, building reusable higher order business APIs to share across products) and the Infrastructure layer (storing high write & transient data, language framework, search & ranking, events & data streaming systems)\n\nWe are looking for a Software Engineer for the Fulfillment Shopping team to help build our next generation of product discovery, planning, and order checkout platforms. Over the next few years, this team will be innovating with new offerings like car rentals, third-party drivers, package deliveries, and reenvisioning the entire shopping and checkout flow for Uber. This is a high-impact role where you will partner with Engineering, Product, and Ops leaders across the company to launch new products as well as improve the overall efficiency of the marketplace.\n\nYou can get a glimpse of the work we do in Fulfillment\n\n1. [https://eng.uber.com/fulfillment-platform-rearchitecture/](https://eng.uber.com/fulfillment-platform-rearchitecture/)\n2. [https://eng.uber.com/building-ubers-fulfillment-platform/](https://eng.uber.com/building-ubers-fulfillment-platform/)\n\n\\-\\-\\-\\- What the Candidate Will Do ----\n\n1. Collaborate in a team environment with significant ownership and autonomy over projects.\n2. Work on the next phase of fulfillment and product lines for our 1P, 3P, and SaaS customers, addressing significant organizational-level challenges that impact Uber's operations.\n3. Design, develop and deliver high-quality features promptly with accountability.\n4. Partner with engineering managers, product managers, and other engineering teams to define project requirements and execution plans.\n5. Ensure that system designs, including APIs, architecture, and dependency selection, result in scalable, resilient solutions that minimize support costs and enhance the partner experience.\n\n\\-\\-\\-\\- Basic Qualifications ----\n\n1. A Bachelor's Degree in Computer Science or a related field (or equivalent experience).\n2. At least 3+ years of professional experience in software development.\n3. Strong understanding of computer science fundamentals, including object-oriented design, data structures, algorithm design, problem-solving, and complexity analysis.\n4. Proficient in at least one programming language, such as Golang, Java, C#, or C++.\n5. Experience working with distributed systems.\n6. Effective communication skills to interact with engineers, technical teams, and senior management to gather requirements, and describe software product features, technical designs, and product strategy.\n\n\\-\\-\\-\\- Preferred Qualifications ----\n\n1. MS / Ph.D. in Computer Science or related field.\n2. Experience managing production systems with a strong availability SLA.\n3. Knowledgeable in software engineering best practices throughout the entire software development life cycle, including coding standards, code reviews, source control management, build processes, testing, and operations.\n4. Experience working with large-scale distributed systems\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$171,000 per year - USD$190,000 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$171,000 per year - USD$190,000 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber's cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "California",
+                    "city": "San Francisco",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "4",
+                "creationDate": "2026-02-03T03:07:00.000Z",
+                "otherLevels": null,
+                "team": "Backend",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-06T14:27:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 154759,
+                "title": "Application Developer – Atlassian",
+                "description": "**About the Role**\n\nAt Uber, we don’t just use tools; we build the engines that power global movement. As an Application Developer for Work Management, you are at the heart of our productivity. You’ll design and build the Atlassian-based systems that keep thousands of Uber employees aligned and moving fast.\n\nThis isn't just about managing Jira tickets—it's about engineering intelligent, integrated ecosystems. The pace here is intense, and the systems are massive. You will face high stakes and complex technical debt, and you’ll often need to build solutions for problems that don’t have a playbook. We need someone with the grit to dive into the messiness of enterprise-scale configurations and the curiosity to leverage GenAI and Rovo Agents to redefine what’s possible. If you are a systems thinker who stays calm under pressure and cares about building tools that actually work at scale, this is where you’ll grow.\n\n**What You’ll Do**\n\n- **Build and Scale:** Design and optimize Jira and Confluence environments that support how our teams move in the real world—where performance and scale are non-negotiable.\n- **Navigate Complexity:** Solve messy, high-impact problems across the Atlassian toolchain (Structure, JEMH, EazyBI, ScriptRunner), often without a clear starting point.\n- **Automate the Future:** Build and maintain AI-powered applications and Atlassian Rovo Agents to automate workflows and turn manual friction into seamless productivity.\n- **Integrate Deeply:** Develop robust integrations using Atlassian REST and GraphQL APIs, ensuring data flows smoothly across our global tech stack.\n- **Own the Outcome:** Own your work end-to-end, from the first requirement gathering session with stakeholders to debugging production issues when the stakes are high.\n- **Unblock Teams:** Work through technical debt and shifting priorities to champion engineering best practices, even when time is tight.\n- **Collaborate and Influence:** Partner across disciplines—Product, Engineering, and Operations—to navigate tension, influence without authority, and ship practical solutions at speed.\n\n**Basic Qualifications**\n\n- 5+ years of hands-on experience administering and developing solutions on Atlassian platforms (Jira and Confluence Cloud/Data Center).\n- Proficiency in Jira workflows, custom fields, schemes, permissions, and advanced configurations.\n- Experience with ScriptRunner for automation and workflow enhancement.\n- Experience working with Atlassian REST and GraphQL APIs for third-party integrations.\n- Experience with Atlassian marketplace apps (Structure, JEMH, EazyBI).\n- Demonstrated use of AI-powered developer tools in a daily engineering workflow (e.g., AI-assisted coding or debugging).\n\n**Preferred Qualifications**\n\n- Experience developing AI-enabled solutions using Atlassian Rovo Agents and LLM integrations.\n- Expertise in prompt engineering and agent actions within enterprise workflows.\n- Proven ability to design enterprise-scale dashboards and analytics using EazyBI.\n- Experience supporting large, complex organizations with rigorous governance requirements.\n- Strong systems thinking and the ability to thrive in high-ambiguity environments.\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$153,000 per year - USD$170,000 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$153,000 per year - USD$170,000 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber's cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "California",
+                    "city": "San Francisco",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "4",
+                "creationDate": "2026-01-29T19:08:00.000Z",
+                "otherLevels": null,
+                "team": "Engineering",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-06T14:27:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 143849,
+                "title": "Sr. Engineering Manager - Grocery Fulfillment & Optimization",
+                "description": "**About the Role**\n\nGrocery is Uber’s newest and fast growing business line, delighting customers with next-hour delivery of household essentials from their favorite local stores. The Grocery Fulfillment team is focused on building best-in-class products and technology to support consumers and shoppers in fulfilling grocery orders correctly and efficiently.\n\nThe Grocery Fulfillment team is looking for a strong engineering leader to execute on the team’s ambitious and fast-paced product strategy. This is a very important and visible role with a potential for significant impact on the fast growing grocery business. The Senior Engineering Manager will lead an area focused on optimizing grocery fulfillment in close collaboration with product and data science teams within and outside the organization, including Marketplace, Courier and Pricing teams. This role will oversee both product experience and optimization problem areas. For an engineering leader with strong execution muscle, technical depth and business/product sense, this will be an excellent opportunity to learn, succeed and grow at Uber.\n\n**What the Candidate Will Do:**\n\n- Lead a product area to deliver best in class shopping and optimization tools\n- Work with stakeholders and multi-functional teams to lead planning and execution through a full product cycle\n- Partner with engineering teams, help see opportunities, gather requirements, and help shape the technology roadmap and vision for the team\n- Lean on technical experience to facilitate technical decision making and raise the bar on the team’s engineering craft\n- Hire high-quality engineering talent, lead and develop your team\n- Develop an operational model to achieve operational excellence for engineering and product metrics\n\n**Basic Qualifications:**\n\n- 15+ years of software engineering experience, with 7+ years as an engineering manager and people leader\n- Experience executing against high-stakes business goals and extensive engineering priorities.\n- Experience partnering across functions and organizational boundaries to effectively advocate for team, business, and company priorities.\n- Experience with analytical or optimization problem spaces and strong collaboration with data science and machine learning functions.\n- A strong ability to shepherd the design and implementation of robust, high-scale systems and to challenge engineers to develop extensible and reusable solutions.\n\n**Preferred Qualifications:**\n\n- A strong business sense and ability to challenge and partner with product managers and business stakeholders.\n- A track record of delivering results in fast-paced and highly ambiguous environments.\n- Excellent communication and analytical ability to understand the business value of engineering decisions and articulate a narrative about their importance.\n- Experience in marketplace, pricing, e-commerce, fullfillment or complex backend systems.\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$267,000 per year - USD$297,000 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$267,000 per year - USD$297,000 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber’s cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "",
+                "location": {
+                    "country": "USA",
+                    "region": "California",
+                    "city": "San Francisco",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "6",
+                "creationDate": "2025-05-10T21:06:00.000Z",
+                "otherLevels": null,
+                "team": "Backend",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-10T00:28:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            },
+            {
+                "id": 153936,
+                "title": "Sr Program Manager, Tech",
+                "description": "**About the Role**\n\nA Sr Program Manager Tech plays a pivotal role in driving the efficiency and effectiveness of ongoing engineering processes. This role focuses on continuous improvement, innovation, and streamlining complex cross-organizational interactions. This person will work to enhance organizational efficiency, manage critical processes, and ensure smooth operations within the engineering organization. We are looking for someone who is an owner, organized, and excited about making large organizations and functions efficient and effective in execution.\n\nWe’re also looking for an individual who can bring clarity to complexity, operational magic to ambiguity, and energy to every interaction. You’ll be the connective tissue between engineering, product, and cross-functional stakeholders—driving alignment, scaling excellence, and unlocking velocity.\n\nThis isn’t just about managing timelines. It’s about creating the systems and rituals that keep engineering running like a well-oiled machine. It’s about seeing around corners, solving for scale, and making great teams even better.\n\nIf you're highly organized, deeply curious, and excited to build impact from the inside out, we want to hear from you.\n\n**What the Candidate Will Do:**\n\n- Manage Engineering excellence processes, including: Key Engineering health, Reliability initiatives, Launch gating and approvals, Critical projects leadership reviews and Support planning processes.\n- Manage the operational cadence of the business including: facilitating leadership meetings, all hands, and strategic planning sessions\n- Improve execution velocity and efficiency including: developing a list of critical challenges that need to be resolved and assembling the right data and most relevant metrics and information to analyze and enable nimble decision-makings.\n- Support Infra Capacity management processes.\n- Streamline complex areas of continuous cross-organizational interactions.\n- Ensure information flows clearly and efficiently to enable teams to deliver high quality results\n- Drive leadership towards clear, efficient, and accountable decision making\n- Manage key stakeholder relationships, including consolidated reviews and updates.\n\n**Basic Qualifications:**\n\n- Bachelor's degree in Engineering or a related field.\n- 5+ years of experience in program management or a similar role.\n- Proven project management skills, including planning, scheduling, and budgeting.\n- Excellent communication in English and interpersonal skills.\n- Experience with process management and improvement methodologies.\n\n**Preferred Qualifications:**\n\n- Degree in Engineering or Business Administration.\n- Experience in the relevant engineering industry or domain.\n- Experience leading process improvement initiatives.\n- Strong analytical and problem-solving skills.\n- Technical background and understanding of engineering processes.\n\nFor San Francisco, CA-based roles: The base salary range for this role is USD$167,000 per year - USD$185,500 per year.\n\nFor Sunnyvale, CA-based roles: The base salary range for this role is USD$167,000 per year - USD$185,500 per year.\n\nFor all US locations, you will be eligible to participate in Uber's bonus program, and may be offered an equity award & other types of comp. All full-time employees are eligible to participate in a 401(k) plan. You will also be eligible for various benefits. More details can be found at the following link [https://jobs.uber.com/en/benefits](https://jobs.uber.com/en/benefits).\n\nUber's mission is to reimagine the way the world moves for the better. Here, bold ideas create real-world impact, challenges drive growth, and speed fuels progress. What moves us, moves the world - let's move it forward, together.\n\nUber is proud to be an Equal Opportunity employer. All qualified applicants will receive consideration for employment without regard to sex, gender identity, sexual orientation, race, color, religion, national origin, disability, protected Veteran status, age, or any other characteristic protected by law. We also consider qualified applicants regardless of criminal histories, consistent with legal requirements. If you have a disability or special need that requires accommodation, please let us know by completing [this form](https://forms.gle/aDWTk9k6xtMU25Y5A).\n\nOffices continue to be central to collaboration and Uber's cultural identity. Unless formally approved to work fully remotely, Uber expects employees to spend at least half of their work time in their assigned office. For certain roles, such as those based at green-light hubs, employees are expected to be in-office for 100% of their time. Please speak with your recruiter to better understand in-office expectations for this role.",
+                "department": "Engineering",
+                "type": "",
+                "programAndPlatform": "Infrastructure Admin",
+                "location": {
+                    "country": "USA",
+                    "region": "California",
+                    "city": "San Francisco",
+                    "countryName": "United States"
+                },
+                "featured": false,
+                "level": "5",
+                "creationDate": "2026-01-16T18:57:00.000Z",
+                "otherLevels": null,
+                "team": "Program Manager",
+                "portalID": "EXTERNAL",
+                "isPipeline": false,
+                "statusID": "D31001",
+                "statusName": "Approved",
+                "updatedDate": "2026-02-05T00:04:00.000Z",
+                "uniqueSkills": "",
+                "timeType": "Full-Time",
+                "allLocations": [
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "San Francisco",
+                        "countryName": "United States"
+                    },
+                    {
+                        "country": "USA",
+                        "region": "California",
+                        "city": "Sunnyvale",
+                        "countryName": "United States"
+                    }
+                ]
+            }
+        ],
+        "totalResults": {
+            "low": 163,
+            "high": 0,
+            "unsigned": false
+        }
+    }
+}
