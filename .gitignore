@@ -9,7 +9,7 @@ geckodriver.exe
 output/
 
 # Ignore company-specific job data files
-# src/**/*_jobs_response.json
-# src/**/*_jobs_response.html
+src/**/*_jobs_response.json
+src/**/*_jobs_response.html
 # src/**/*_jobs_visited.json
-# src/**/*_last_results.txt
+src/**/*_last_results.txt

@@ -1,1 +1,12 @@
-No new jobs found.
+
+Potential matches:
+Software Developer 2 : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338732/
+Software Developer 3 : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338726/
+Principal Systems Software Engineer : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338731/
+Principal Platform Software Engineer : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338725/
+Principal Software Engineer – Oracle Labs & Experiences (Oracle Labs) : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338717/
+Lead Consulting Developer- Python, AI/ML, Distributed System, Microservices : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/322033/
+
+Potential Non SDE:
+Data Platform Evangelist : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338713/
+Senior Human Factors Researcher : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/337956/
