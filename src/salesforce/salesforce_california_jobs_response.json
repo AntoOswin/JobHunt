@@ -1,3 +1,625 @@
 {
-    "jobPostings": []
+    "jobPostings": [
+        {
+            "title": "Senior/Lead Distributed Systems Software Engineer(Cloud Infra)",
+            "externalPath": "/job/California---San-Francisco/Sr-Lead-Backend-Software-Engineer--Infrastructure_JR303819",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 2 Days Ago",
+            "bulletFields": [
+                "JR303819"
+            ]
+        },
+        {
+            "title": "Workday Solution Architect",
+            "externalPath": "/job/California---San-Francisco/Lead-Software-Engineer--ES---Finance-Platform_JR343613",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 3 Days Ago",
+            "bulletFields": [
+                "JR343613"
+            ]
+        },
+        {
+            "title": "Software Engineering SMTS",
+            "externalPath": "/job/California---San-Francisco/Software-Engineering-SMTS_JR349952",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 3 Days Ago",
+            "bulletFields": [
+                "JR349952"
+            ]
+        },
+        {
+            "title": "Principal Applied Scientist, Agentforce Operations",
+            "externalPath": "/job/Washington---Seattle-Metro---Remote/Lead-Applied-Scientist--Agentforce-Operations_JR349246",
+            "locationsText": "5 Locations",
+            "postedOn": "Posted 4 Days Ago",
+            "bulletFields": [
+                "JR349246"
+            ]
+        },
+        {
+            "title": "Infrastructure/Service Mesh Software Engineer",
+            "externalPath": "/job/California---San-Francisco/Infrastructure-Service-Mesh-Software-Engineer_JR345252",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 5 Days Ago",
+            "bulletFields": [
+                "JR345252"
+            ]
+        },
+        {
+            "title": "Software Engineering SMTS - LLM Gateway",
+            "externalPath": "/job/California---San-Francisco/Software-Engineering-SMTS_JR340791",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 5 Days Ago",
+            "bulletFields": [
+                "JR340791"
+            ]
+        },
+        {
+            "title": "Architect Engineer, Data Platform Services",
+            "externalPath": "/job/California---San-Francisco/Architect-Engineer--Data-Platform-Services_JR343939",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 6 Days Ago",
+            "bulletFields": [
+                "JR343939"
+            ]
+        },
+        {
+            "title": "Lead / Senior Data Modeler",
+            "externalPath": "/job/California---San-Francisco/Lead-Data-Modeler_JR344517",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 9 Days Ago",
+            "bulletFields": [
+                "JR344517"
+            ]
+        },
+        {
+            "title": "Lead/Principal Performance Engineer",
+            "externalPath": "/job/California---San-Francisco/Lead-Principal-Performance-Engineer_JR344955",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 10 Days Ago",
+            "bulletFields": [
+                "JR344955"
+            ]
+        },
+        {
+            "title": "Lead Quality Software Engineer",
+            "externalPath": "/job/California---San-Francisco/Lead-Quality-Software-Engineer_JR344954",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 10 Days Ago",
+            "bulletFields": [
+                "JR344954"
+            ]
+        },
+        {
+            "title": "Principal Software Engineer, Salesforce & Data",
+            "externalPath": "/job/California---San-Francisco/Principal-Software-Engineer--Salesforce---Data_JR346100",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 10 Days Ago",
+            "bulletFields": [
+                "JR346100"
+            ]
+        },
+        {
+            "title": "Software Engineering Architect",
+            "externalPath": "/job/California---San-Francisco/Software-Engineering-Architect_JR347319",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 11 Days Ago",
+            "bulletFields": [
+                "JR347319"
+            ]
+        },
+        {
+            "title": "Senior Manager, Software Engineering - Agentforce Voice",
+            "externalPath": "/job/California---San-Francisco/Senior-Manager--Software-Engineering---Agentforce-Voice_JR341563",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 11 Days Ago",
+            "bulletFields": [
+                "JR341563"
+            ]
+        },
+        {
+            "title": "Senior Manager, Software Engineering - Agentforce",
+            "externalPath": "/job/California---San-Francisco/Senior-Manager--Software-Engineering_JR344261",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 11 Days Ago",
+            "bulletFields": [
+                "JR344261"
+            ]
+        },
+        {
+            "title": "Software Engineering SMTS",
+            "externalPath": "/job/Washington---Bellevue/Software-Engineering-SMTS_JR339822",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 11 Days Ago",
+            "bulletFields": [
+                "JR339822"
+            ]
+        },
+        {
+            "title": "Staff Software Engineer, Electron & Browser Infrastructure - Slack Desktop",
+            "externalPath": "/job/Georgia---Atlanta/Staff-Software-Engineer--Electron---Browser-Infrastructure---Slack-Desktop_JR345720-1",
+            "locationsText": "5 Locations",
+            "postedOn": "Posted 13 Days Ago",
+            "bulletFields": [
+                "JR345720"
+            ]
+        },
+        {
+            "title": "SMTS Back End Software Engineer, Agentforce",
+            "externalPath": "/job/California---San-Francisco/Software-Engineering-SMTS_JR344278",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 13 Days Ago",
+            "bulletFields": [
+                "JR344278"
+            ]
+        },
+        {
+            "title": "Principal Knowledge Engineer",
+            "externalPath": "/job/California---San-Francisco/Principal-Data-Engineer--PMTS----MDM_JR345860",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 13 Days Ago",
+            "bulletFields": [
+                "JR345860"
+            ]
+        },
+        {
+            "title": "Data Engineer (SMTS/LMTS) - Knowledge Graph & AI",
+            "externalPath": "/job/California---San-Francisco/Data-Engineer--SMTS-LMTS----Knowledge-Graph---AI_JR347480",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 16 Days Ago",
+            "bulletFields": [
+                "JR347480"
+            ]
+        },
+        {
+            "title": "Software Engineering SMTS",
+            "externalPath": "/job/California---San-Francisco/Software-Engineering-SMTS_JR347007",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 16 Days Ago",
+            "bulletFields": [
+                "JR347007"
+            ]
+        },
+        {
+            "title": "Lead Android Software Engineer, Field Services",
+            "externalPath": "/job/California---San-Francisco/Lead-Android-Software-Engineer--Field-Services_JR344263",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 16 Days Ago",
+            "bulletFields": [
+                "JR344263"
+            ]
+        },
+        {
+            "title": "Data Engineer (SMTS / LMTS) - MDM",
+            "externalPath": "/job/California---San-Francisco/Data-Engineer--SMTS---LMTS----MDM_JR347388",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 16 Days Ago",
+            "bulletFields": [
+                "JR347388"
+            ]
+        },
+        {
+            "title": "Lead Machine Learning Engineer - LMTS",
+            "externalPath": "/job/California---San-Francisco/Lead-Machine-Learning-Engineer---LMTS_JR343487",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 17 Days Ago",
+            "bulletFields": [
+                "JR343487"
+            ]
+        },
+        {
+            "title": "Staff Software Engineer, Android - Slack Productivity Mobile",
+            "externalPath": "/job/Georgia---Atlanta/Staff-Software-Engineer--Android---Slack-Productivity-Mobile_JR345950-1",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 18 Days Ago",
+            "bulletFields": [
+                "JR345950"
+            ]
+        },
+        {
+            "title": "Senior/Lead/Principal Software Engineer, Agentforce Operations",
+            "externalPath": "/job/Washington---Seattle/Senior-Lead-Principal-Software-Engineer--Agentforce-for-Supply-Chain_JR340462",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 18 Days Ago",
+            "bulletFields": [
+                "JR340462"
+            ]
+        },
+        {
+            "title": "Software Engineering AMTS (College Grad)",
+            "externalPath": "/job/California---San-Francisco/Software-Engineering-AMTS-MTS--College-Grad-_JR330400-1",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 19 Days Ago",
+            "bulletFields": [
+                "JR330400"
+            ]
+        },
+        {
+            "title": "Senior / Lead / Principal Software Engineer - Foundations Team (Infrastructure/Platform)",
+            "externalPath": "/job/California---Remote/Senior---Lead---Principal-Software-Engineer---Foundations-Team--Infrastructure-Platform-_JR343618",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 19 Days Ago",
+            "bulletFields": [
+                "JR343618"
+            ]
+        },
+        {
+            "title": "Senior/Lead AI Software Engineer, Agentforce for Supply Chain",
+            "externalPath": "/job/Washington---Seattle/Senior-Lead-AI-Software-Engineer--Agentforce-for-Supply-Chain_JR323328",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 19 Days Ago",
+            "bulletFields": [
+                "JR323328"
+            ]
+        },
+        {
+            "title": "Backend Software Development Engineer - Mid/Senior/Lead/Principal",
+            "externalPath": "/job/California---San-Francisco/Backend-Software-Development-Engineer---Senior-Lead-Principal_JR249832",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 19 Days Ago",
+            "bulletFields": [
+                "JR249832"
+            ]
+        },
+        {
+            "title": "Lead Workday Finance Engineer (LMTS)",
+            "externalPath": "/job/California---San-Francisco/Lead-Member-of-Technical-Staff--LMTS----Workday-Finance_JR334544",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 19 Days Ago",
+            "bulletFields": [
+                "JR334544"
+            ]
+        },
+        {
+            "title": "Staff Software Engineer, Data Infrastructure",
+            "externalPath": "/job/California---San-Francisco/Staff-Software-Engineer--Data-Infrastructure_JR339840-1",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 19 Days Ago",
+            "bulletFields": [
+                "JR339840"
+            ]
+        },
+        {
+            "title": "SMTS/LMTS Full Stack Software Engineer, Tableau Next",
+            "externalPath": "/job/California---San-Francisco/SMTS-LMTS-Full-Stack-Software-Engineer--Tableau-Next_JR342389",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 20 Days Ago",
+            "bulletFields": [
+                "JR342389"
+            ]
+        },
+        {
+            "title": "Principal Software Engineer, Full Stack, Event Technology",
+            "externalPath": "/job/California---San-Francisco/Principal-Software-Engineer--Full-Stack--Event-Technology_JR345835",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 23 Days Ago",
+            "bulletFields": [
+                "JR345835"
+            ]
+        },
+        {
+            "title": "Senior Data Scientist (SMTS)",
+            "externalPath": "/job/Washington---Bellevue/Senior-Data-Scientist--SMTS-_JR344060",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 24 Days Ago",
+            "bulletFields": [
+                "JR344060"
+            ]
+        },
+        {
+            "title": "Lead Release Engineering, Agentic Platform",
+            "externalPath": "/job/California---Palo-Alto/Lead-Release-Engineering--Agentic-Platform_JR345063",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 24 Days Ago",
+            "bulletFields": [
+                "JR345063"
+            ]
+        },
+        {
+            "title": "Software Engineering LMTS",
+            "externalPath": "/job/California---San-Francisco/Software-Engineering-LMTS_JR343226",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 24 Days Ago",
+            "bulletFields": [
+                "JR343226"
+            ]
+        },
+        {
+            "title": "Senior Tax Systems Engineer (Vertex)",
+            "externalPath": "/job/California---San-Francisco/Senior-Tax-Systems-Engineer--Vertex-_JR339073",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 24 Days Ago",
+            "bulletFields": [
+                "JR339073"
+            ]
+        },
+        {
+            "title": "Senior Technical Product Marketing Manager",
+            "externalPath": "/job/California---San-Francisco/Senior-Technical-Product-Marketing-Manager--Internal-Only-_JR343162-1",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 25 Days Ago",
+            "bulletFields": [
+                "JR343162"
+            ]
+        },
+        {
+            "title": "Software Engineering SMTS - Cloud Reliability",
+            "externalPath": "/job/New-York---New-York/Software-Engineering-SMTS---Cloud-Reliability_JR328096",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 25 Days Ago",
+            "bulletFields": [
+                "JR328096"
+            ]
+        },
+        {
+            "title": "Research Scientist - Salesforce AI Research",
+            "externalPath": "/job/California---Palo-Alto/Research-Scientist---Salesforce-AI-Research_JR214107-1",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 26 Days Ago",
+            "bulletFields": [
+                "JR214107"
+            ]
+        },
+        {
+            "title": "Applied Research Engineer",
+            "externalPath": "/job/California---San-Francisco/Applied-Research-Engineer_JR345672-1",
+            "locationsText": "8 Locations",
+            "postedOn": "Posted 26 Days Ago",
+            "bulletFields": [
+                "JR345672"
+            ]
+        },
+        {
+            "title": "Principal Architect",
+            "externalPath": "/job/California---San-Francisco-Metro---Remote/Principal-Architect_JR345384",
+            "locationsText": "21 Locations",
+            "postedOn": "Posted 27 Days Ago",
+            "bulletFields": [
+                "JR345384"
+            ]
+        },
+        {
+            "title": "AI Architect - Software Engineering",
+            "externalPath": "/job/California---Palo-Alto/Software-Engineering-Architect_JR341229",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR341229"
+            ]
+        },
+        {
+            "title": "Flink Lead Software Engineer",
+            "externalPath": "/job/California---San-Francisco/Flink-Lead-Software-Engineer_JR343322",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR343322"
+            ]
+        },
+        {
+            "title": "Senior Manager, Software Engineering - Agent Authoring",
+            "externalPath": "/job/California---San-Francisco/Senior-Manager--Software-Engineering---Agent-Authoring_JR343859",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR343859"
+            ]
+        },
+        {
+            "title": "Director, Data Management Tooling",
+            "externalPath": "/job/California---San-Francisco/Director--Data-Management-Tooling_JR343369",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR343369"
+            ]
+        },
+        {
+            "title": "Principal Software Engineer, Platform Security",
+            "externalPath": "/job/California---San-Francisco/Principal-Software-Engineer--Platform-Security_JR343560",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR343560"
+            ]
+        },
+        {
+            "title": "DevOps Engineer, GovCloud Mid/Senior",
+            "externalPath": "/job/New-York---New-York/DevOps-Engineer--GovCloud-Mid-Senior_JR333947",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR333947"
+            ]
+        },
+        {
+            "title": "Lead Engineer - AI Trust & Governance",
+            "externalPath": "/job/California---San-Francisco/Lead-Engineer---AI-Trust---Governance_JR344097-1",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR344097"
+            ]
+        },
+        {
+            "title": "Principal AI Engineer",
+            "externalPath": "/job/California---San-Francisco/Principal-AI-Engineer_JR344074",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR344074"
+            ]
+        },
+        {
+            "title": "Lead AI Engineer, Data Solutions",
+            "externalPath": "/job/California---San-Francisco/Lead-AI-Engineer--Data-Solutions_JR341433",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR341433"
+            ]
+        },
+        {
+            "title": "Senior Member of Technical Staff - AI Research",
+            "externalPath": "/job/California---Palo-Alto/Senior-Member-of-Technical-Staff---AI-Research_JR339261",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR339261"
+            ]
+        },
+        {
+            "title": "Principal AI Engineer",
+            "externalPath": "/job/New-York---New-York/Architect-Marketing-Agent-Engineer_JR339380",
+            "locationsText": "5 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR339380"
+            ]
+        },
+        {
+            "title": "Lead Software Engineer (AI/ML)",
+            "externalPath": "/job/California---San-Francisco/Lead-Software-Engineer--AI-ML-_JR343498",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR343498"
+            ]
+        },
+        {
+            "title": "Sr. Manager - Software Engineering - Test Infrastructure Automation",
+            "externalPath": "/job/California---San-Francisco/Sr-Manager---Software-Engineering---Infrastructure-Automation_JR342043",
+            "locationsText": "California - San Francisco",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR342043"
+            ]
+        },
+        {
+            "title": "Senior / Lead Software Engineer, Full Stack (Product)",
+            "externalPath": "/job/California---Remote/Senior---Lead-Software-Engineer--Full-Stack--Product-_JR343623",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR343623"
+            ]
+        },
+        {
+            "title": "Lead Software Engineer - Platform Services",
+            "externalPath": "/job/California---San-Francisco/Lead-Software-Engineer---Platform-Services_JR342897",
+            "locationsText": "6 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR342897"
+            ]
+        },
+        {
+            "title": "Architect, Data Platform — AgentExchange",
+            "externalPath": "/job/California---San-Francisco/Architect--Data-Platform---AgentExchange_JR342027",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR342027"
+            ]
+        },
+        {
+            "title": "Full-Stack Software Engineer: Mid, Senior, and Lead",
+            "externalPath": "/job/California---San-Francisco/Full-Stack-Software-Engineer---MTS---SMTS_JR253369",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR253369"
+            ]
+        },
+        {
+            "title": "Distributed Systems Software Engineer, GovCloud - Senior/Lead",
+            "externalPath": "/job/California---San-Francisco/Distributed-Systems-Software-Engineer--GovCloud---Senior-Lead_JR333480",
+            "locationsText": "4 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR333480"
+            ]
+        },
+        {
+            "title": "Software Engineering Architect",
+            "externalPath": "/job/California---San-Francisco/Software-Engineering-Architect_JR341264",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR341264"
+            ]
+        },
+        {
+            "title": "Sr./Lead Software Engineer, Enterprise PKI",
+            "externalPath": "/job/California---San-Francisco/Senior-Software-Engineer--Enterprise-PKI_JR335150",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR335150"
+            ]
+        },
+        {
+            "title": "Cloud Security Architect",
+            "externalPath": "/job/California---San-Francisco/Cloud-Security-Architect_JR288974",
+            "locationsText": "7 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR288974"
+            ]
+        },
+        {
+            "title": "Director of Production Support Engineering",
+            "externalPath": "/job/California---San-Francisco/Director-of-Production-Support-Engineering_JR340168-1",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR340168"
+            ]
+        },
+        {
+            "title": "Production Support Engineering LMTS",
+            "externalPath": "/job/California---San-Francisco/Production-Support-Engineering-LMTS_JR340158",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR340158"
+            ]
+        },
+        {
+            "title": "Senior Member of Technical Staff, AI Research",
+            "externalPath": "/job/California---Palo-Alto/Senior-Member-of-Technical-Staff--AI-Reasearch_JR333832",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR333832"
+            ]
+        },
+        {
+            "title": "Distributed Systems Software Engineer - Public Cloud (Mid/Senior/Lead/Principal)",
+            "externalPath": "/job/California---San-Francisco/Distributed-Systems-Software-Engineer---Public-Cloud--Senior-Lead-Principal-_JR249834",
+            "locationsText": "3 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR249834"
+            ]
+        },
+        {
+            "title": "Senior / Lead Software Engineer - Database/Distributed Storage Engineering",
+            "externalPath": "/job/California---San-Francisco/Senior---Lead-Software-Engineer---Database-Distributed-Storage-Engineering_JR328544",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR328544"
+            ]
+        },
+        {
+            "title": "Senior Manager, Software Engineering - Cloud Platform",
+            "externalPath": "/job/New-York---New-York/Senior-Manager--Software-Engineering---Cloud-Platform_JR328105",
+            "locationsText": "2 Locations",
+            "postedOn": "Posted 30+ Days Ago",
+            "bulletFields": [
+                "JR328105"
+            ]
+        }
+    ]
 }

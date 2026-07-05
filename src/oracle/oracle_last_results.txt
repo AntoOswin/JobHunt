@@ -1,12 +1,11 @@
 
 Potential matches:
-Software Developer 2 : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338732/
-Software Developer 3 : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338726/
-Principal Systems Software Engineer : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338731/
-Principal Platform Software Engineer : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338725/
-Principal Software Engineer – Oracle Labs & Experiences (Oracle Labs) : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338717/
-Lead Consulting Developer- Python, AI/ML, Distributed System, Microservices : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/322033/
+Oracle NetSuite Senior Solution Consultant Software Industry : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/339038/
+Senior Application Software Engineer : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/339025/
 
 Potential Non SDE:
-Data Platform Evangelist : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338713/
-Senior Human Factors Researcher : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/337956/
+Oracle NetSuite Senior Solution Consultant Construction & Energy Industry : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/339040/
+Oracle NetSuite Senior Solution Consultant Business Services Industry : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/339037/
+Oracle NetSuite Senior Solution Consultant Health & Hospitality Industry : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/339030/
+Architect, OCI Chief Technical Architect Office : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/319383/
+Customer Success Director – Core Banking Cloud Transformation : https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/338920/
