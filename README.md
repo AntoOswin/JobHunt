@@ -4,7 +4,7 @@
 This project automates the process of collecting, filtering, and presenting job postings from multiple major tech companies. It is designed to help job seekers quickly view and compare new job opportunities from various sources in a single, styled HTML report.
 
 ## How It Works
-- Each company has a dedicated Python script that fetches job postings from their respective career APIs or web endpoints.
+- Company collectors fetch job postings from career APIs or public job boards.
 - The main script, `generate_html.py`, runs all these job scripts, collects their results, and generates a unified HTML report.
 - The HTML report is styled and archived automatically, so you always have a history of previous results.
 
@@ -31,8 +31,12 @@ Vikram's report records seen jobs under `output/washington/collectors/` and arch
 | AMD, Apple, HubSpot and Palo Alto Networks | Search the broader feed, then select Washington or eligible remote listings from the response. |
 | Atlassian, Databricks, DoorDash, Lyft, Palantir, Rubrik, Snowflake, Stripe and Uber | Read the published listings and match Washington and eligible remote locations. |
 | Oracle | Searches nationwide. On a fresh history, it starts with postings from the past seven days. |
+| CoreWeave, Flexe, GitLab, Grafana Labs | Read their Greenhouse boards and match Washington or explicitly U.S. remote technical roles. |
+| Crusoe, Spring Health, Temporal | Read their Ashby boards, including secondary job locations. |
+| Expedia Group, T-Mobile | Use live Workday location facets before filtering technical job titles. |
+| Microsoft | Searches the public careers API for Washington and eligible remote software engineering postings, newest first. |
 
-The three standalone Microsoft scripts use Microsoft's current careers API and target Washington and eligible U.S. remote roles. Microsoft now exposes experience categories, so its former numeric level filters have no exact equivalent in these scripts.
+The added engineering collectors focus on individual-contributor roles in software, cloud infrastructure, compute, networking, platform, automation, and reliability. The three standalone Microsoft scripts also use Microsoft's current careers API and target Washington and eligible U.S. remote roles. Microsoft's current experience categories have no exact equivalent to the former numeric levels.
 
 ## Script Overview
 

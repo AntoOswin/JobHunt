@@ -7,7 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from job_locations import is_washington, matches_location
 
 SEARCH_URL = "https://apply.careers.microsoft.com/api/pcsx/search"
-US_LOCATIONS = ("united states", "usa", "us")
+US_LOCATIONS = (
+    "united states", "usa", "us",
+    "united states, multiple locations, multiple locations",
+)
 
 
 def is_relevant_location(job):
@@ -20,18 +23,24 @@ def is_relevant_location(job):
     )
 
 
-def search_jobs(session, query):
+def search_jobs(session, query, *, profession=None, sort_by=None):
+    params = {
+        "domain": "microsoft.com",
+        "query": query.lower(),
+        "location": "Washington, United States",
+        "start": 0,
+    }
+    if profession:
+        params["filter_profession"] = profession
+    if sort_by:
+        params["sort_by"] = sort_by
+
     start = 0
     seen = set()
     while True:
         response = session.get(
             SEARCH_URL,
-            params={
-                "domain": "microsoft.com",
-                "query": query.lower(),
-                "location": "Washington, United States",
-                "start": start,
-            },
+            params={**params, "start": start},
             timeout=20,
         )
         response.raise_for_status()

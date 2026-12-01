@@ -33,6 +33,27 @@ SCRIPTS = [
     {"script": "src/palantir/palantir_california_jobs.py", "output": "src/palantir/palantir_california_last_results.txt", "name": "Palantir"},
 ]
 
+SCRIPTS += [
+    {
+        "script": "src/engineering_jobs.py",
+        "board": board,
+        "output": f"{board}_engineering_last_results.txt",
+        "name": name,
+    }
+    for board, name in (
+        ("coreweave", "CoreWeave"),
+        ("crusoe", "Crusoe"),
+        ("temporal", "Temporal"),
+        ("grafana", "Grafana Labs"),
+        ("flexe", "Flexe"),
+        ("springhealth", "Spring Health"),
+        ("tmobile", "T-Mobile"),
+        ("expedia", "Expedia Group"),
+        ("gitlab", "GitLab"),
+        ("microsoft", "Microsoft"),
+    )
+]
+
 STYLE_PATH = "static/style.css"
 TEMPLATE_PATH = "templates/jobhunt_template.html"
 OUTPUT_DIR = "output/"
@@ -42,16 +63,19 @@ COLLECTOR_DIR = Path(OUTPUT_DIR, "washington", "collectors")
 SCRIPT_TIMEOUT = 120  # 2 minutes in seconds
 MAX_RETRIES = 3  # Total attempts for non-timeout failures
 
-def collector_dir(script_path):
-    return COLLECTOR_DIR / Path(script_path).parent.name
+def collector_dir(script_path, board=None):
+    return COLLECTOR_DIR / (board or Path(script_path).parent.name)
 
 
-def run_script(script_path):
+def run_script(script_path, board=None):
     """Run script and capture output"""
-    work_dir = collector_dir(script_path)
+    work_dir = collector_dir(script_path, board)
     work_dir.mkdir(parents=True, exist_ok=True)
+    command = [sys.executable, str(Path(script_path).resolve())]
+    if board:
+        command.append(board)
     result = subprocess.run(
-        [sys.executable, str(Path(script_path).resolve())],
+        command,
         check=True,
         cwd=work_dir,
         capture_output=True,
@@ -68,7 +92,7 @@ def run_script_with_name(entry):
     last_stdout, last_stderr, last_failure_type = "", "", None
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            stdout, stderr = run_script(entry["script"])
+            stdout, stderr = run_script(entry["script"], entry.get("board"))
             return entry, True, stdout, stderr, None
         except subprocess.TimeoutExpired:
             error_msg = f"Script timed out after {SCRIPT_TIMEOUT} seconds"
@@ -203,6 +227,29 @@ def print_progress_bar(completed, total, bar_length=40):
     if completed == total:
         sys.stdout.write('\n')
 
+
+def write_report(successful_collectors, *, archive_previous=True):
+    html_sections = []
+    for entry in SCRIPTS:
+        name = entry["name"]
+        if name in successful_collectors:
+            work_dir = collector_dir(entry["script"], entry.get("board"))
+            output = read_output_file(work_dir / Path(entry["output"]).name)
+            lines = [line for line in output.splitlines() if line.strip()]
+        else:
+            lines = ["The job board could not be checked on this run."]
+        html_sections.append(f"<h2>{escape(name)}</h2>\n{make_html_table(lines)}")
+
+    html_content = read_template().format(
+        style_block=read_style_block(), content="".join(html_sections)
+    )
+    if archive_previous:
+        archive_old_html()
+    output_file = Path(HTML_OUTPUT)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    output_file.write_text(html_content, encoding="utf-8")
+
+
 def main():
     print("[INFO] Starting job scripts and HTML generation...")
     print(f"[INFO] Running {len(SCRIPTS)} scripts in parallel (timeout: {SCRIPT_TIMEOUT}s each, max retries: {MAX_RETRIES})...")
@@ -216,7 +263,7 @@ def main():
 
     # Run all scripts in parallel and collect results
     results = []
-    successful_scripts = set()
+    successful_collectors = set()
     with ThreadPoolExecutor(max_workers=total) as executor:
         # Submit all scripts
         futures = {executor.submit(run_script_with_name, entry): entry for entry in SCRIPTS}
@@ -231,7 +278,7 @@ def main():
                 print_progress_bar(completed_count, total)
 
             if success:
-                successful_scripts.add(entry["script"])
+                successful_collectors.add(entry["name"])
                 print(f"[SUCCESS] Completed {entry['name']}")
             else:
                 if failure_type == "timeout":
@@ -256,42 +303,17 @@ def main():
         print(f"{'='*80}\n")
     
     print("[INFO] All scripts completed. Generating HTML...")
-    
-    # Now generate HTML sections in the original order, but only for successful scripts
-    html_sections = []
-    for entry in SCRIPTS:
-        if entry["script"] not in successful_scripts:
-            print(f"[SKIP] Skipping {entry['name']} - script did not complete successfully")
-            continue
-            
-        print(f"[INFO] Processing results for {entry['name']}")
-        output = read_output_file(collector_dir(entry["script"]) / Path(entry["output"]).name)
-        lines = [line for line in output.splitlines() if line.strip()]
-        print(f"[INFO] Generating HTML table for {entry['name']} ({len(lines)} lines)")
-        table_html = make_html_table(lines)
-        section = f"<h2>{entry['name']}</h2>\n" + table_html
-        html_sections.append(section)
-    
-    print(f"[INFO] Archiving previous HTML file if it exists...")
-    archive_old_html()
-    print(f"[INFO] Writing results to {HTML_OUTPUT}")
-    style_block = read_style_block()
-    template = read_template()
-    html_content = template.format(style_block=style_block, content=''.join(html_sections))
-    if not os.path.exists(OUTPUT_DIR):
-        os.makedirs(OUTPUT_DIR, exist_ok=True)
-    with open(HTML_OUTPUT, "w", encoding="utf-8") as f:
-        f.write(html_content)
-    
+    write_report(successful_collectors)
+
     # Summary
     total = len(SCRIPTS)
-    successful = len(successful_scripts)
+    successful = len(successful_collectors)
     failed = total - successful
     time = datetime.now()
     print(f"\n{'='*80}")
     print(f"SUMMARY: {successful}/{total} scripts completed successfully at {time}")
     if failed > 0:
-        print(f"WARNING: {failed} script(s) failed or timed out and were skipped (non-timeout failures retried up to {MAX_RETRIES} times)")
+        print(f"WARNING: {failed} collector(s) could not be checked. See their status in the report.")
     print(f"{'='*80}\n")
     
     print(f"[INFO] Results written to {HTML_OUTPUT}")

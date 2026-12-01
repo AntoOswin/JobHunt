@@ -1,9 +1,10 @@
 import re
 
 
-WASHINGTON = re.compile(
-    r"\b(?:washington|seattle|bellevue|redmond|kirkland|tacoma|spokane|"
-    r"everett|issaquah|renton|bothell|sammamish|bremerton)\b|\bwa\b",
+WASHINGTON_STATE = re.compile(r"(?:^|[,(/–—-])\s*(?:washington|wa)\b", re.IGNORECASE)
+WASHINGTON_CITIES = re.compile(
+    r"\b(?:seattle|bellevue|redmond|kirkland|tacoma|spokane|everett|"
+    r"issaquah|renton|bothell|sammamish|bremerton)\b",
     re.IGNORECASE,
 )
 WASHINGTON_DC = re.compile(
@@ -27,7 +28,7 @@ def is_washington(location):
         and "australia" not in location.lower()
         and not re.search(r"\bwest virginia\b", location, re.IGNORECASE)
         and not WASHINGTON_DC.search(location)
-        and WASHINGTON.search(location)
+        and (WASHINGTON_STATE.search(location) or WASHINGTON_CITIES.search(location))
     )
 
 
