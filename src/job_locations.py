@@ -15,9 +15,10 @@ REMOTE = re.compile(r"\bremote\b", re.IGNORECASE)
 US_REMOTE_WORDS = re.compile(
     r"\b(?:u\.?s\.?a?\.?|united states(?: of america)?|anywhere|nationwide|"
     r"global|worldwide|north america|americas|west coast|western|pacific(?: time)?|fully|"
-    r"only|within|in|based|work from home|remote)\b",
+    r"only|based|work from home|remote)\b",
     re.IGNORECASE,
 )
+REMOTE_PREPOSITION = re.compile(r"\b(?:remote|based)\s+(?:in|within)\s+(?:the\s+)?", re.IGNORECASE)
 
 
 def is_washington(location):
@@ -33,7 +34,7 @@ def is_washington(location):
 def is_us_remote(location):
     if not location or not REMOTE.search(location):
         return False
-    remainder = US_REMOTE_WORDS.sub("", location)
+    remainder = US_REMOTE_WORDS.sub("", REMOTE_PREPOSITION.sub(" ", location))
     return not any(character.isalnum() for character in remainder)
 
 
@@ -41,7 +42,8 @@ def matches_location(*locations):
     for location in locations:
         if not isinstance(location, str):
             continue
-        for place in re.split(r"\s*(?:;|\||\n|\bor\b|\s/\s)\s*", location, flags=re.IGNORECASE):
+        # Lowercase "or" separates alternatives. Uppercase OR is Oregon.
+        for place in re.split(r"\s*(?:;|\||\n)\s*|\s+or\s+", location):
             if is_washington(place) or is_us_remote(place):
                 return True
     return False

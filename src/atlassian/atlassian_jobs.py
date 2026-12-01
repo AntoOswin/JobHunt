@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from job_locations import matches_location
+from job_locations import is_us_remote, is_washington
 
 # Constants
 BASE_URL = "https://www.atlassian.com/endpoint/careers/listings"
@@ -38,14 +38,20 @@ def save_results_to_file(content, filepath):
     with open(filepath, "w", encoding="utf-8") as f:
         f.write(content)
 
+def is_relevant_location(locations):
+    locations = [location.strip().lower() for location in locations]
+    if any(is_washington(location) or "united states or remote" in location for location in locations):
+        return True
+
+    # Atlassian uses this placeholder alongside local postings in multiple countries.
+    unspecified_remote = "remote - remote"
+    if any(is_us_remote(location) for location in locations if location != unspecified_remote):
+        return True
+    return unspecified_remote in locations and any("united states" in location for location in locations)
+
+
 def filter_and_sort_jobs(jobs):
-    filtered = [
-        job for job in jobs
-        if any(
-            matches_location(location) or "United States or Remote" in location
-            for location in job.get("locations", [])
-        )
-    ]
+    filtered = [job for job in jobs if is_relevant_location(job.get("locations") or [])]
     # 2. Only keep jobs with 'software engineer' in overview OR title (case-insensitive)
     filtered2 = []
     for job in filtered:
