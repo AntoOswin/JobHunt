@@ -3,6 +3,11 @@ import json
 import os
 import re
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Constants
 URL = "https://careers.snowflake.com/widgets"
@@ -10,7 +15,6 @@ BODY = {"lang":"en_us","deviceType":"desktop","country":"us","pageName":"search-
 VISITED_FILE = "snowflake_california_jobs_visited.json"
 OUTPUT_FILE = "snowflake_california_last_results.txt"
 TITLE_PATTERN = re.compile(r"software|engineer|developer", re.IGNORECASE)
-LOCATION_PATTERN = re.compile(r"\bcalifornia\b|\bremote\b", re.IGNORECASE)
 
 
 def load_visited(filepath):
@@ -57,14 +61,14 @@ def extract_job_id(apply_url):
 
 
 def filter_jobs(jobs):
-    """Filter jobs by title (software/engineer/developer) and location (california/remote)."""
+    """Filter jobs by title (software/engineer/developer) and Washington or U.S. remote location."""
     filtered = []
     for job in jobs:
         title = job.get("title", "")
         if not TITLE_PATTERN.search(title):
             continue
-        multi_location = job.get("multi_location", [])
-        if any(LOCATION_PATTERN.search(loc) for loc in multi_location):
+        multi_location = job.get("multi_location") or []
+        if matches_location(job.get("location"), *multi_location):
             filtered.append(job)
     return filtered
 

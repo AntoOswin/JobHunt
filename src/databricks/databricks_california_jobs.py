@@ -3,9 +3,14 @@ import json
 import os
 import re
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Constants
-URL = "https://www.databricks.com/careers-assets/page-data/company/careers/open-positions/page-data.json?department=Engineering&location=California"
+URL = "https://www.databricks.com/careers-assets/page-data/company/careers/open-positions/page-data.json"
 RESPONSE_FILE = "databricks_california_jobs_response.json"
 VISITED_FILE = "databricks_california_jobs_visited.json"
 OUTPUT_FILE = "databricks_california_last_results.txt"
@@ -27,23 +32,14 @@ def save_visited(filepath, visited):
 
 
 def fetch_jobs_data():
-    print("Fetching Databricks California Engineering jobs...")
+    print("Fetching Databricks career listings...")
     resp = requests.get(URL)
     resp.raise_for_status()
     return resp.json()
 
 
-def is_california_job(job):
-    """Check if the job has California mentioned in offices or location."""
-    offices = job.get("offices", [])
-    for office in offices:
-        name = office.get("name", "")
-        if "california" in name.lower():
-            return True
-    location = job.get("location", {})
-    if location and "california" in location.get("name", "").lower():
-        return True
-    return False
+def is_relevant_location(job):
+    return matches_location((job.get("location") or {}).get("name"))
 
 
 def is_software_engineering_job(job):
@@ -116,12 +112,12 @@ def main():
     all_jobs = extract_jobs_from_response(data)
     print(f"Total jobs extracted from response: {len(all_jobs)}")
 
-    # Filter: California + Software Engineering
+    # Filter: Washington or U.S. remote + Software Engineering
     filtered_jobs = []
     for job in all_jobs:
-        if is_california_job(job) and is_software_engineering_job(job):
+        if is_relevant_location(job) and is_software_engineering_job(job):
             filtered_jobs.append(job)
-    print(f"Jobs matching California + Software Engineering: {len(filtered_jobs)}")
+    print(f"Jobs matching Washington or U.S. remote + Software Engineering: {len(filtered_jobs)}")
 
     # Deduplicate by internal_job_id
     seen = set()

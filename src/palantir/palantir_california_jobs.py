@@ -3,6 +3,11 @@ import json
 import os
 import re
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Constants
 BASE_URL = "https://www.palantir.com/api/lever/v1/postings?state=published"
@@ -25,15 +30,16 @@ def save_visited(filepath, visited):
         json.dump(visited, f, indent=4)
 
 
-def fetch_jobs():
-    resp = requests.get(BASE_URL)
+def fetch_jobs(cursor=None):
+    url = f"{BASE_URL}&offset={cursor}" if cursor else BASE_URL
+    resp = requests.get(url, timeout=20)
     resp.raise_for_status()
     return resp.json()
 
 
 def is_relevant_location(job):
     all_locations = job.get("categories", {}).get("allLocations", [])
-    return any(", CA" in loc or re.search(r"remote", loc, re.IGNORECASE) for loc in all_locations)
+    return matches_location(job.get("categories", {}).get("location"), *all_locations)
 
 
 def filter_jobs(jobs):
@@ -44,9 +50,19 @@ def main():
     visited = load_visited(VISITED_FILE)
     visited_ids = set(visited.keys())
 
-    response = fetch_jobs()
-    jobs = response.get("data", [])
-    filtered = filter_jobs(jobs)
+    jobs = {}
+    cursor = None
+    seen_cursors = set()
+    while True:
+        response = fetch_jobs(cursor)
+        jobs.update((job["id"], job) for job in response["data"])
+        if not response.get("hasNext"):
+            break
+        cursor = response["next"]
+        if not cursor or cursor in seen_cursors:
+            raise ValueError("Palantir returned an invalid pagination cursor")
+        seen_cursors.add(cursor)
+    filtered = filter_jobs(jobs.values())
 
     new_jobs = [job for job in filtered if job["id"] not in visited_ids]
 

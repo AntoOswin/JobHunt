@@ -3,6 +3,11 @@ import json
 import os
 import re
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Constants
 BASE_URL = "https://www.atlassian.com/endpoint/careers/listings"
@@ -34,18 +39,13 @@ def save_results_to_file(content, filepath):
         f.write(content)
 
 def filter_and_sort_jobs(jobs):
-    # print(f"Total jobs loaded: {len(jobs)}")
-    # 1. Only process jobs where 'Remote' and 'United States' exist in any location string
-    filtered = []
-    for job in jobs:
-        locations = job.get("locations", [])
-        has_remote = any("Remote" in loc for loc in locations)
-        has_us = any("United States" in loc for loc in locations)
-        if has_remote and has_us:
-            filtered.append(job)
-    #     else:
-    #         print(f"Filtered out (location): {job.get('id')} {job.get('title')} {locations}")
-    # print(f"Jobs after location filter: {len(filtered)}")
+    filtered = [
+        job for job in jobs
+        if any(
+            matches_location(location) or "United States or Remote" in location
+            for location in job.get("locations", [])
+        )
+    ]
     # 2. Only keep jobs with 'software engineer' in overview OR title (case-insensitive)
     filtered2 = []
     for job in filtered:

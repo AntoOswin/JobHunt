@@ -2,6 +2,11 @@ import curl_cffi.requests
 import json
 import os
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import workday_location_ids
 
 # Constants
 SITE_URL = "https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers"
@@ -39,9 +44,11 @@ def create_session():
     return session
 
 # Fetch jobs from API
-def fetch_jobs(session, offset):
+def fetch_jobs(session, offset, location_ids=None):
     post_body = POST_BODY.copy()
     post_body["offset"] = offset
+    if location_ids:
+        post_body["appliedFacets"] = {**POST_BODY["appliedFacets"], "locations": location_ids}
     response = session.post(API_URL, json=post_body, timeout=30)
     response.raise_for_status()
     return response.json()
@@ -65,9 +72,10 @@ def main():
     page = 1
     total_pages = None
     session = create_session()
-    while True:
+    location_ids = workday_location_ids(fetch_jobs(session, 0))
+    while location_ids:
         # Fetch jobs with pagination
-        response = fetch_jobs(session, offset)
+        response = fetch_jobs(session, offset, location_ids)
         if total_pages is None:
             total = response.get("total", 0)
             total_pages = (total + PAGE_LIMIT - 1) // PAGE_LIMIT if total else "?"

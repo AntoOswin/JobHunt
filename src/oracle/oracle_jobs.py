@@ -3,6 +3,7 @@ import json
 import os
 import re
 from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
 
 # Constants
 BASE_URL = "https://eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_45001,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS,limit=14,keyword=%22software%20engineer%22,locationId=300000000149325,sortBy=POSTING_DATES_DESC"
@@ -24,10 +25,11 @@ def save_visited(filepath, visited):
         json.dump(visited, f, indent=2)
 
 # Util: Fetch jobs from API
-def fetch_jobs(offset):
+def fetch_jobs(offset, recent_only=False):
     print(f"Fetching jobs from API with offset {offset}...")
-    url = f"{BASE_URL},offset={offset}"
-    resp = requests.get(url)
+    recent = ",selectedPostingDatesFacet=7" if recent_only else ""
+    url = f"{BASE_URL}{recent},offset={offset}"
+    resp = requests.get(url, timeout=15)
     resp.raise_for_status()
     return resp.json()
 
@@ -42,7 +44,7 @@ def extract_jobs(response):
 def fetch_job_details(job_id):
     print(f"Fetching job details for job ID {job_id}...")
     url = DETAILS_URL.format(job_id=job_id)
-    resp = requests.get(url)
+    resp = requests.get(url, timeout=15)
     resp.raise_for_status()
     data = resp.json()
     items = data.get("items", [])
@@ -58,21 +60,23 @@ def insensitive_search(pattern, text):
 # Util: Classify jobs (with details API)
 def classify_jobs(jobs):
     print(f"Classifying {len(jobs)} new jobs (fetching details for each)...")
-    potential_matches = []
-    inperson_hybrid = []
+    engineering = []
     non_sde = []
     for job in jobs:
-        title = job.get("Title", "")
-        job_id = job.get("Id")
-        if ("software" in title.lower() or "engineer" in title.lower() or "developer" in title.lower()):
-            # Fetch details and check ExternalDescriptionStr for hybrid/in-person
-            ext_desc = fetch_job_details(job_id)
-            if insensitive_search(r"5\s*days|no\s*exceptions", ext_desc):
+        title = job["Title"].lower()
+        if any(keyword in title for keyword in ("software", "engineer", "developer")):
+            engineering.append(job)
+        else:
+            non_sde.append(job)
+    potential_matches = []
+    inperson_hybrid = []
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        descriptions = executor.map(fetch_job_details, (job["Id"] for job in engineering))
+        for job, description in zip(engineering, descriptions):
+            if insensitive_search(r"5\s*days|no\s*exceptions", description):
                 inperson_hybrid.append(job)
             else:
                 potential_matches.append(job)
-        else:
-            non_sde.append(job)
     print("Classification complete.")
     return potential_matches, inperson_hybrid, non_sde
 
@@ -89,7 +93,7 @@ def main():
     new_jobs = []
     offset = 0
     while True:
-        response = fetch_jobs(offset)
+        response = fetch_jobs(offset, recent_only=not visited_ids)
         jobs = extract_jobs(response)
         if not jobs:
             print("No more jobs returned from API.")

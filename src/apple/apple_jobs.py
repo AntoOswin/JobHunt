@@ -1,14 +1,19 @@
 import requests
 import json
 import os
-from datetime import datetime, timedelta, UTC
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Configurable variables
 DAYS_LIMIT = 15
 
 # Constants
 API_URL = "https://jobs.apple.com/api/v1/search"
-POST_BODY = {"query": "Software Engineer", "filters": {"locations": ["postLocation-state953"]}, "page": 1,
+POST_BODY = {"query": "Software Engineer", "filters": {"locations": ["postLocation-USA"]}, "page": 1,
              "locale": "en-us", "sort": "newest", "format": {"longDate": "MMMM D, YYYY", "mediumDate": "MMM D, YYYY"}}
 HEADERS = {"Content-Type": "application/json"}
 RESPONSE_FILE = "apple_jobs_response.json"
@@ -33,7 +38,7 @@ def save_visited(filepath, visited):
 
 # Fetch jobs from API
 def fetch_jobs(post_body):
-    resp = requests.post(API_URL, headers=HEADERS, json=post_body)
+    resp = requests.post(API_URL, headers=HEADERS, json=post_body, timeout=20)
     resp.raise_for_status()
     return resp.json()
 
@@ -51,8 +56,8 @@ def save_results_to_file(content, filepath):
 
 def is_older_than_days(post_date_gmt, days_limit):
     try:
-        post_date = datetime.strptime(post_date_gmt[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC)
-        return post_date < (datetime.now(UTC) - timedelta(days=days_limit))
+        post_date = datetime.strptime(post_date_gmt[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        return post_date < (datetime.now(timezone.utc) - timedelta(days=days_limit))
     except Exception:
         return False
 
@@ -90,6 +95,18 @@ def main():
                 break
 
         for job in jobs:
+            locations = job.get("locations") or []
+            if not (
+                any(matches_location(location.get("name")) for location in locations)
+                or job.get("homeOffice") and any(
+                    location.get("countryID") == "iso-country-USA"
+                    and matches_location(
+                        f"Remote - {location.get('stateProvince') or location.get('name', '')}"
+                    )
+                    for location in locations
+                )
+            ):
+                continue
             pid = job.get("positionId")
             if pid not in visited_ids:
                 visited_ids.add(pid)

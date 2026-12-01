@@ -2,6 +2,11 @@ import requests
 import json
 import os
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import workday_location_ids
 
 # Constants
 URL = "https://intel.wd1.myworkdayjobs.com/wday/cxs/intel/External/jobs"
@@ -28,22 +33,20 @@ def save_visited(filepath, visited):
         json.dump(visited, f, indent=2)
 
 # Fetch jobs from API
-def fetch_jobs(offset):
+def fetch_jobs(offset, location_ids=None):
     payload = {
-        "appliedFacets": {
-            "locations": ["1e4a4eb3adf1018c4bf78f77bf8112d0"]
-        },
+        "appliedFacets": {"locations": location_ids} if location_ids else {},
         "limit": PAGE_LIMIT,
         "offset": offset,
         "searchText": ""
     }
-    response = requests.post(URL, headers=HEADERS, json=payload)
+    response = requests.post(URL, headers=HEADERS, json=payload, timeout=20)
     response.raise_for_status()
     return response.json()
 
 # Extract job IDs
 def extract_job_ids(job_postings):
-    return {job["bulletFields"][0] for job in job_postings if "bulletFields" in job and job["bulletFields"]}
+    return {job["bulletFields"][-1] for job in job_postings if "bulletFields" in job and job["bulletFields"]}
 
 # Save results to file
 def save_results_to_file(content, filepath):
@@ -56,9 +59,10 @@ def main():
     visited_ids = set(visited.keys())
     all_job_postings = []
     offset = 0
-    while True:
+    location_ids = workday_location_ids(fetch_jobs(0))
+    while location_ids:
         # Fetch jobs with current offset
-        response = fetch_jobs(offset)
+        response = fetch_jobs(offset, location_ids)
         job_postings = response.get("jobPostings", [])
         if not job_postings:
             break
@@ -73,7 +77,7 @@ def main():
     # Determine new jobs
     new_job_ids = current_job_ids - visited_ids
     # Only include jobs with required fields
-    new_jobs = [job for job in all_job_postings if job.get("bulletFields") and job["bulletFields"][0] in new_job_ids and job.get("externalPath")]
+    new_jobs = [job for job in all_job_postings if job.get("bulletFields") and job["bulletFields"][-1] in new_job_ids and job.get("externalPath")]
 
     # Prepare output lines
     output_lines = []

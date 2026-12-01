@@ -4,6 +4,11 @@ import os
 import re
 from datetime import datetime
 from bs4 import BeautifulSoup
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Constants
 BASE_URL = "https://careersatdoordash.com/wp-content/themes/external-job-board/theme/get-jobs.php?ajax=1&keyword=&location=&function=Software%20Engineering%7C&department=&level=&intern=&spage={page}"
@@ -80,7 +85,7 @@ def matches_title_filter(title):
 
 
 def matches_location_filter(location):
-    return ", CA" in location or "remote" in location.lower()
+    return matches_location(location)
 
 
 def main():

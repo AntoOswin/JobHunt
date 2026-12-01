@@ -1,12 +1,23 @@
 import requests
 import json
+import re
+from pathlib import Path
+import sys
 import os
 from datetime import datetime
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import is_us_remote, matches_location
+
 # Constants
-BASE_URL = "https://www.metacareers.com/graphql"
-PAYLOAD = "av=0&__user=0&__a=1&__req=3&__hs=20391.BP%3ADEFAULT.2.0...0&dpr=1&__ccg=EXCELLENT&__rev=1029161758&__s=miok2i%3Av98yn4%3Ae6a4n8&__hsi=7567081233911964768&__dyn=7xeUmwkHg7ebwKBAg5S1Dxu13wqovzEdEc8uxa1twYwJw5ux609vCwjE1EE2Cwooa81VohwnU14E9k2C0iK0D82Ixe0DopyE3bwkE5G0zE5W0HU15o2syES4E3PwbS1Lwqo3cwio6O1FxG0lW1TwmU3yw5Pwd6&__hsdp=gJ8wP2bkSF8pxKokONoAk4y0xAwUgWu4oKi2a1gwdB0to1MU0Pa6Uho6C0Eo5WUbE9o4xuaxy6rBAa17w1bB0&__hblp=0Vwau1qw5Czo0wu0h609Sw52wt80DK0mC0hK0eyw-w14y0sG0jq02xy0nW072o1Mo3JwsE0joxqlqwr4022e0u-&lsd=AdGkFjFDkaM&jazoest=2938&__spin_r=1029161758&__spin_b=trunk&__spin_t=1761848394&__jssesw=1&fb_api_caller_class=RelayModern&fb_api_req_friendly_name=CareersJobSearchResultsV3DataQuery&server_timestamps=true&variables=%7B%22search_input%22%3A%7B%22q%22%3A%22software%22%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%22Remote%2C%20US%22%2C%22Foster%20City%2C%20CA%22%2C%22Sunnyvale%2C%20CA%22%2C%22Fremont%2C%20CA%22%2C%22San%20Francisco%2C%20CA%22%2C%22Burlingame%2C%20CA%22%2C%22Sausalito%2C%20CA%22%2C%22San%20Mateo%2C%20CA%22%2C%22Newark%2C%20CA%22%2C%22Mountain%20View%2C%20CA%22%2C%22Menlo%20Park%2C%20CA%22%5D%2C%22roles%22%3A%5B%22Full%20time%20employment%22%5D%2C%22leadership_levels%22%3A%5B%5D%2C%22saved_jobs%22%3A%5B%5D%2C%22saved_searches%22%3A%5B%5D%2C%22sub_teams%22%3A%5B%5D%2C%22teams%22%3A%5B%5D%2C%22is_leadership%22%3Afalse%2C%22is_remote_only%22%3Afalse%2C%22sort_by_new%22%3Atrue%2C%22results_per_page%22%3Anull%7D%7D&doc_id=24330890369943030"
-JOB_URL = "https://www.metacareers.com/jobs/{job_id}/"
+SITE_URL = "https://www.metacareers.com"
+BASE_URL = f"{SITE_URL}/api/graphql/"
+JOB_SEARCH_URL = f"{SITE_URL}/jobsearch/"
+JOB_URL = f"{SITE_URL}/profile/job_details/{{job_id}}"
+SEARCH_OFFICES = ["Seattle, WA", "Bellevue, WA", "Redmond, WA", "Remote, US"]
+SEARCH_ROLE = "Full time employment"
+QUERY_NAME = "CareersJobSearchResultsDataQuery"
+QUERY_ID = "40084319704492118"
 VISITED_FILE = "./facebook_jobs_visited.json"
 RESULTS_FILE = "./facebook_last_results.txt"
 
@@ -26,58 +37,59 @@ def save_visited(filepath, visited):
 
 # Util: Fetch jobs from API
 def fetch_jobs():
-    print(f"Fetching jobs from Meta Careers API...")
-    headers = {
-        "accept": "*/*",
-        "accept-language": "en-US,en;q=0.9",
-        "content-type": "application/x-www-form-urlencoded",
-        "cookie": "datr=M6oDaUbQFDf7AuGybhrknUo0; wd=1361x924",
-        "origin": "https://www.metacareers.com",
-        "priority": "u=1, i",
-        "referer": "https://www.metacareers.com/jobs?q=software&roles[0]=Full%20time%20employment&sort_by_new=true&offices[0]=Remote%2C%20US&offices[1]=Foster%20City%2C%20CA&offices[2]=Sunnyvale%2C%20CA&offices[3]=Fremont%2C%20CA&offices[4]=San%20Francisco%2C%20CA&offices[5]=Burlingame%2C%20CA&offices[6]=Sausalito%2C%20CA&offices[7]=San%20Mateo%2C%20CA&offices[8]=Newark%2C%20CA&offices[9]=Mountain%20View%2C%20CA&offices[10]=Menlo%20Park%2C%20CA",
-        "sec-ch-ua": '"Microsoft Edge";v="141", "Not?A_Brand";v="8", "Chromium";v="141"',
-        "sec-ch-ua-mobile": "?0",
-        "sec-ch-ua-platform": '"Windows"',
-        "sec-fetch-dest": "empty",
-        "sec-fetch-mode": "cors",
-        "sec-fetch-site": "same-origin",
-        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0",
-        "x-asbd-id": "359341",
-        "x-fb-friendly-name": "CareersJobSearchResultsV3DataQuery",
-        "x-fb-lsd": "AdGkFjFDkaM"
-    }
-    try:
-        resp = requests.post(BASE_URL, data=PAYLOAD, headers=headers)
-        #print(f"Response status code: {resp.status_code}")
-        if resp.status_code != 200:
-            print(f"Response text: {resp.text[:500]}")
-        resp.raise_for_status()
-        return resp.json()
-    except requests.exceptions.RequestException as e:
-        print(f"Request failed: {e}")
-        if hasattr(e.response, 'text'):
-            print(f"Response content: {e.response.text[:500]}")
-        raise
+    referer_params = {"q": "software", "roles[0]": SEARCH_ROLE, "sort_by_new": "true"}
+    referer_params.update({f"offices[{i}]": office for i, office in enumerate(SEARCH_OFFICES)})
+    with requests.Session() as session:
+        page = session.get(JOB_SEARCH_URL, params=referer_params, timeout=20)
+        page.raise_for_status()
+        token = re.search(r'"LSD",\[\],\{"token":"([^"]+)"', page.text)
+        if not token:
+            raise ValueError("Meta public job search did not provide a request token")
+        token = token.group(1)
+        variables = {
+            "isLoggedIn": False,
+            "viewasUserID": None,
+            "search_input": {
+                "q": "software",
+                "offices": SEARCH_OFFICES,
+                "roles": [SEARCH_ROLE],
+                "sort_by_new": True,
+                "results_per_page": None,
+                "is_remote_only": False,
+            },
+        }
+        response = session.post(
+            BASE_URL,
+            data={
+                "__a": "1", "__user": "0", "av": "0", "lsd": token,
+                "fb_api_caller_class": "RelayModern", "fb_api_req_friendly_name": QUERY_NAME,
+                "variables": json.dumps(variables), "doc_id": QUERY_ID, "server_timestamps": "true",
+            },
+            headers={"X-FB-LSD": token, "Origin": SITE_URL, "Referer": page.url, "X-FB-Friendly-Name": QUERY_NAME},
+            timeout=20,
+        )
+        response.raise_for_status()
+        return response.json()
 
-# Util: Extract jobs from API response
+
 def extract_jobs(response):
-    try:
-        all_jobs = response.get("data", {}).get("job_search_with_featured_jobs", {}).get("all_jobs", [])
-        return all_jobs
-    except (KeyError, AttributeError):
-        return []
+    results = response["data"]["job_search_with_featured_jobs_v2"]
+    return [
+        job for job in results["all_jobs"]
+        if matches_location(*(job.get("locations") or []))
+    ]
+
 
 # Util: Classify jobs
 def classify_jobs(jobs):
     print(f"Classifying {len(jobs)} new jobs...")
     remote = []
-    in_person_bay_area = []
+    in_person_washington = []
     non_sde = []
     
     for job in jobs:
         title = job.get("title", "")
         locations = job.get("locations", [])
-        job_id = job.get("id")
         
         # Check if it's a manager role or doesn't have both 'software' and 'engineer'
         title_lower = title.lower()
@@ -86,13 +98,13 @@ def classify_jobs(jobs):
         
         if is_leadership or not has_software_and_engineer:
             non_sde.append(job)
-        elif "Remote, US" in locations:
+        elif any(is_us_remote(location) for location in locations):
             remote.append(job)
         else:
-            in_person_bay_area.append(job)
+            in_person_washington.append(job)
     
     print("Classification complete.")
-    return remote, in_person_bay_area, non_sde
+    return remote, in_person_washington, non_sde
 
 # Util: Save results to file
 def save_results_to_file(content, filepath):
@@ -108,9 +120,6 @@ def main():
     response = fetch_jobs()
     jobs = extract_jobs(response)
     
-    if not jobs:
-        print("No jobs returned from API.")
-        return
     
     print(f"Fetched {len(jobs)} jobs from API.")
     
@@ -132,16 +141,16 @@ def main():
             if not found_jobs:
                 return
             print(f"\n{title}:")
-            output_lines.append(f"<b>\n{title}:</b>")
+            output_lines.append(f"{title}:")
             for job in found_jobs:
                 job_url = JOB_URL.format(job_id=job['id'])
                 line = f"{job['title']} : {job_url}"
                 print(line)
                 output_lines.append(line)
         
-        # Print in order: Remote, In Person Bay Area, Non SDE
+        # Print in order: Remote, Washington onsite or hybrid, Non SDE
         print_jobs("Remote", remote)
-        print_jobs("In Person Bay Area", in_person)
+        print_jobs("Washington onsite or hybrid", in_person)
         # Commenting out Non SDE jobs to reduce noise
         # print_jobs("Potential Non SDE", non_sde)
 

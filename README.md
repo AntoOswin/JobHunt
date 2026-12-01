@@ -9,28 +9,30 @@ This project automates the process of collecting, filtering, and presenting job 
 - The HTML report is styled and archived automatically, so you always have a history of previous results.
 
 ## Usage
-1. **Install Requirements**
-   - Make sure you have Python 3.x installed.
-   - Install required packages using the provided `requirements.txt` file:
-     ```bash
-     pip install -r requirements.txt
-     ```
-2. **Run the Main Script**
-   - From the project root, run:
-     ```bash
-     python generate_html.py
-     ```
-   - This will:
-     - Run all job-fetching scripts
-     - Collect their output
-     - Archive the previous HTML report (if any) to `output/archives/`
-     - Generate a new HTML report at `output/jobhunt_results.html`
 
-3. **View and Use Results**
-   - Open `output/jobhunt_results.html` in your web browser to see the latest job postings, categorized by company in a sortable, styled table.
-   - You can click on any job link to open the job posting in a new browser tab.
-   - Previous reports are archived in `output/archives/` with a timestamp, so you can review past job search results at any time.
-   - You may share the generated HTML file with others or upload it to a web server for remote access.
+From the project directory in PowerShell, set up the Python environment and run the report.
+
+```powershell
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe generate_html.py
+```
+
+The report opens `output/jobhunt_results.html` in the installed Google Chrome. Job links open in new tabs in the same Chrome profile. Chrome normally picks its current profile. If the laptop has multiple Chrome profiles, set `$env:JOBHUNT_CHROME_PROFILE = "Profile 1"` before running the report, using the last folder name shown under **Profile Path** in that profile's `chrome://version` page.
+
+Vikram's report records seen jobs under `output/washington/collectors/` and archives previous HTML reports under `output/archives/`. A job is marked as seen when the collector reports it. Applications are submitted manually.
+
+## Washington search
+
+| Collectors | Location filter |
+| --- | --- |
+| Intel, CrowdStrike, Nvidia, Salesforce | Resolve Washington and eligible remote locations from the live Workday location facets. |
+| Airbnb and Meta | Send location and remote filters to the career sites. |
+| AMD, Apple, HubSpot and Palo Alto Networks | Search the broader feed, then select Washington or eligible remote listings from the response. |
+| Atlassian, Databricks, DoorDash, Lyft, Palantir, Rubrik, Snowflake, Stripe and Uber | Read the published listings and match Washington and eligible remote locations. |
+| Oracle | Searches nationwide. On a fresh history, it starts with postings from the past seven days. |
+
+The three standalone Microsoft scripts use Microsoft's current careers API and target Washington and eligible U.S. remote roles. Microsoft now exposes experience categories, so its former numeric level filters have no exact equivalent in these scripts.
 
 ## Script Overview
 
@@ -43,11 +45,11 @@ This project automates the process of collecting, filtering, and presenting job 
 
 ### Company Job Scripts
 - **oracle/oracle_jobs.py**: Fetches and classifies Oracle job postings, including hybrid/in-person filtering.
-- **intel/intel_folsom_jobs.py**: Fetches Intel Folsom jobs, deduplicates, and outputs new postings.
+- **intel/intel_folsom_jobs.py**: Fetches Intel jobs using live Washington and remote location facets.
 - **airbnb/airbnb_jobs.py**: Scrapes Airbnb jobs, parses HTML, and outputs new postings.
-- **amd/amd_jobs.py**: Fetches AMD jobs for Folsom, deduplicates, and outputs new postings.
-- **apple/apple_jobs_sacramento.py**: Fetches Apple Sacramento jobs, deduplicates, and outputs new postings.
-- **atlassian/atlassian_jobs.py**: Fetches Atlassian jobs, filters for remote US software engineering roles, and outputs new postings.
+- **amd/amd_jobs.py**: Fetches AMD jobs in Washington and eligible remote locations.
+- **apple/apple_jobs.py**: Fetches Apple software engineering search results for Washington and eligible U.S. home-office roles.
+- **atlassian/atlassian_jobs.py**: Fetches Atlassian engineering roles in Washington and eligible remote locations.
 - **crowdstrike/crowdstrike_jobs.py**: Fetches CrowdStrike jobs, deduplicates, and outputs new postings.
 - **nvidia/nvidia_jobs.py**: Fetches Nvidia jobs, deduplicates, and outputs new postings.
 
@@ -69,7 +71,7 @@ project_root/
 │   ├── amd/
 │   │   └── amd_jobs.py
 │   ├── apple/
-│   │   └── apple_jobs_sacramento.py
+│   │   └── apple_jobs.py
 │   ├── atlassian/
 │   │   └── atlassian_jobs.py
 │   ├── crowdstrike/

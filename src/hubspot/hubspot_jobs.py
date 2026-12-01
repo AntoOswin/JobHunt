@@ -3,15 +3,18 @@ import json
 import os
 import re
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Constants
 BASE_URL = "https://wtcfns.hubspot.com/careers/graphql"
 VISITED_FILE = "./hubspot_jobs_visited.json"
 RESULTS_FILE = "./hubspot_last_results.txt"
 PAYLOAD = {"operationName": "Jobs", "variables": {"departmentIds": [],
-                                                  "officeIds": [6133, 43769, 57033, 61530, 43765, 43767, 43770, 43768,
-                                                                43766, 80765, 80764, 85797, 85799, 85798, 88301, 88305,
-                                                                68875], "languages": ["English"],
+                                                  "officeIds": [], "languages": ["English"],
                                                   "roleTypes": ["Individual Contributor"]},
            "query": "query Jobs($departmentIds: [Int], $officeIds: [Int], $languages: [String], $roleTypes: [String], $searchQuery: String) {\n  jobs(departmentIds: $departmentIds, officeIds: $officeIds, languages: $languages, roleTypes: $roleTypes, searchQuery: $searchQuery) {\n    id\n    title\n    department {\n      name\n      id\n      __typename\n    }\n    office {\n      id\n      location\n      __typename\n    }\n    location {\n      name\n      __typename\n    }\n    __typename\n  }\n}\n"}
 JOB_URL = "https://www.hubspot.com/careers/jobs/{job_id}"
@@ -48,8 +51,8 @@ def main():
     filtered = []
     for job in jobs:
         title = job.get("title", "")
-        location = job.get("location", {}).get("name", "")
-        if re.search(r"software|engineer|developer", title, re.IGNORECASE) and re.search(r"usa", location, re.IGNORECASE):
+        location = (job.get("location") or {}).get("name", "")
+        if re.search(r"software|engineer|developer", title, re.IGNORECASE) and matches_location(location):
             filtered.append(job)
     current_job_ids = extract_job_ids(filtered)
     new_job_ids = current_job_ids - visited_ids

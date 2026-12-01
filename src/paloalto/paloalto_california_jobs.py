@@ -4,32 +4,20 @@ import os
 import re
 from datetime import datetime
 from bs4 import BeautifulSoup
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Constants
 BASE_URL = "https://jobs.paloaltonetworks.com"
-URL_TEMPLATE = (
-    "https://jobs.paloaltonetworks.com/en/search-jobs/results?"
-    "ActiveFacetID=9246560&CurrentPage={page}&RecordsPerPage=15"
-    "&TotalContentResults=150&Distance=50&RadiusUnitType=0"
-    "&Keywords=&Location=&ShowRadius=False&IsPagination=False"
-    "&CustomFacetName=&FacetTerm=&FacetType=0"
-    "&FacetFilters%5B0%5D.ID=9246560&FacetFilters%5B0%5D.FacetType=1"
-    "&FacetFilters%5B0%5D.Count=14&FacetFilters%5B0%5D.Display=IT+Software+Engineer"
-    "&FacetFilters%5B0%5D.IsApplied=true&FacetFilters%5B0%5D.FieldName="
-    "&FacetFilters%5B1%5D.ID=9246224&FacetFilters%5B1%5D.FacetType=1"
-    "&FacetFilters%5B1%5D.Count=68&FacetFilters%5B1%5D.Display=Software+Engineering"
-    "&FacetFilters%5B1%5D.IsApplied=true&FacetFilters%5B1%5D.FieldName="
-    "&FacetFilters%5B2%5D.ID=6252001&FacetFilters%5B2%5D.FacetType=2"
-    "&FacetFilters%5B2%5D.Count=68&FacetFilters%5B2%5D.Display=United+States"
-    "&FacetFilters%5B2%5D.IsApplied=true&FacetFilters%5B2%5D.FieldName="
-    "&FacetFilters%5B3%5D.ID=6252001-5332921&FacetFilters%5B3%5D.FacetType=3"
-    "&FacetFilters%5B3%5D.Count=68&FacetFilters%5B3%5D.Display=California%2C+United+States"
-    "&FacetFilters%5B3%5D.IsApplied=true&FacetFilters%5B3%5D.FieldName="
-    "&SearchResultsModuleName=Section+29+-+Search+Results"
-    "&SearchFiltersModuleName=Section+29+-+Search+Filters"
-    "&SortCriteria=0&SortDirection=0&SearchType=5&PostalCode="
-    "&ResultsType=0&fc=&fl=&fcf=&afc=&afl=&afcf=&TotalContentPages=10"
-)
+SEARCH_URL = f"{BASE_URL}/en/search-jobs/results"
+SEARCH_FACETS = [
+    ("6252001", 2, "United States", ""),
+    ("Software Engineering", 5, "Software Engineering", "custom_fields.Department"),
+    ("IT Software Engineer", 5, "IT Software Engineer", "custom_fields.Department"),
+]
 RESPONSE_FILE = "paloalto_california_jobs_response.json"
 VISITED_FILE = "paloalto_california_jobs_visited.json"
 OUTPUT_FILE = "paloalto_california_last_results.txt"
@@ -51,9 +39,24 @@ def save_visited(filepath, visited):
 
 
 def fetch_page(page):
-    url = URL_TEMPLATE.format(page=page)
+    params = {
+        "ActiveFacetID": 0, "CurrentPage": page, "RecordsPerPage": 15,
+        "Distance": 50, "RadiusUnitType": 0, "Keywords": "", "Location": "",
+        "ShowRadius": "False", "IsPagination": "True" if page > 1 else "False",
+        "CustomFacetName": "", "FacetTerm": "", "FacetType": 0,
+        "SearchResultsModuleName": "Section 29 - Search Results",
+        "SearchFiltersModuleName": "Section 29 - Search Filters",
+        "SortCriteria": 0, "SortDirection": 0, "SearchType": 5,
+        "PostalCode": "", "ResultsType": 0,
+    }
+    for index, (facet_id, facet_type, display, field) in enumerate(SEARCH_FACETS):
+        for key, value in {
+            "ID": facet_id, "FacetType": facet_type, "Count": 1,
+            "Display": display, "IsApplied": "true", "FieldName": field,
+        }.items():
+            params[f"FacetFilters[{index}].{key}"] = value
     print(f"Fetching page {page}...")
-    resp = requests.get(url, headers={"Accept": "application/json"})
+    resp = requests.get(SEARCH_URL, params=params, headers={"Accept": "application/json"}, timeout=20)
     resp.raise_for_status()
     return resp.json()
 
@@ -73,7 +76,8 @@ def extract_jobs_from_html(results_html):
     jobs = []
     for li in soup.find_all("li", class_="section29__search-results-li"):
         a_tag = li.find("a", class_="section29__search-results-link", href=True)
-        if not a_tag:
+        location = li.select_one(".section29__result-location")
+        if not a_tag or not location or not matches_location(*location.stripped_strings):
             continue
         href = a_tag["href"]
         job_id = a_tag.get("data-job-id", "")
@@ -108,20 +112,11 @@ def main():
     all_jobs.extend(page_jobs)
     print(f"Page {page}: found {len(page_jobs)} jobs")
 
-    # Check if all jobs on this page are already visited
-    all_visited = all(job["id"] in visited_ids for job in page_jobs) if page_jobs else True
-
-    # Paginate through remaining pages
     for page in range(2, total_pages + 1):
-        if all_visited:
-            print(f"All jobs on page {page - 1} already visited, stopping pagination.")
-            break
         data = fetch_page(page)
-        results_html = data.get("results", "")
-        page_jobs = extract_jobs_from_html(results_html)
+        page_jobs = extract_jobs_from_html(data["results"])
         all_jobs.extend(page_jobs)
-        print(f"Page {page}: found {len(page_jobs)} jobs")
-        all_visited = all(job["id"] in visited_ids for job in page_jobs) if page_jobs else True
+        print(f"Page {page}: found {len(page_jobs)} matching jobs")
 
     print(f"Total jobs extracted: {len(all_jobs)}")
 

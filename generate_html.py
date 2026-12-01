@@ -4,30 +4,32 @@ import re
 import sys
 import shutil
 import threading
+from pathlib import Path
 from datetime import datetime
-from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError
+from html import escape
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # List of scripts to run and their output files
 SCRIPTS = [
     {"script": "src/oracle/oracle_jobs.py", "output": "src/oracle/oracle_last_results.txt", "name": "Oracle"},
-    {"script": "src/intel/intel_folsom_jobs.py", "output": "src/intel/intel_folsom_last_results.txt", "name": "Intel Folsom"},
+    {"script": "src/intel/intel_folsom_jobs.py", "output": "src/intel/intel_folsom_last_results.txt", "name": "Intel"},
     {"script": "src/airbnb/airbnb_jobs.py", "output": "src/airbnb/airbnb_last_results.txt", "name": "Airbnb"},
     {"script": "src/amd/amd_jobs.py", "output": "src/amd/amd_last_results.txt", "name": "AMD"},
-    {"script": "src/apple/apple_jobs.py", "output": "src/apple/apple_jobs_last_results.txt", "name": "Apple California"},
+    {"script": "src/apple/apple_jobs.py", "output": "src/apple/apple_jobs_last_results.txt", "name": "Apple"},
     {"script": "src/facebook/facebook_jobs.py", "output": "src/facebook/facebook_last_results.txt", "name": "Facebook"},
     {"script": "src/atlassian/atlassian_jobs.py", "output": "src/atlassian/atlassian_last_results.txt", "name": "Atlassian"},
     {"script": "src/crowdstrike/crowdstrike_jobs.py", "output": "src/crowdstrike/crowdstrike_jobs_last_results.txt", "name": "CrowdStrike"},
     {"script": "src/nvidia/nvidia_jobs.py", "output": "src/nvidia/nvidia_jobs_last_results.txt", "name": "Nvidia"},
     {"script": "src/hubspot/hubspot_jobs.py", "output": "src/hubspot/hubspot_last_results.txt", "name": "HubSpot"},
-    {"script": "src/doordash/doordash_california_jobs.py", "output": "src/doordash/doordash_california_last_results.txt", "name": "DoorDash California"},
-    {"script": "src/snowflake/snowflake_california_jobs.py", "output": "src/snowflake/snowflake_california_last_results.txt", "name": "Snowflake California"},
-    {"script": "src/lyft/lyft_california_jobs.py", "output": "src/lyft/lyft_california_last_results.txt", "name": "Lyft California"},
-    {"script": "src/uber/uber_california_jobs.py", "output": "src/uber/uber_california_last_results.txt", "name": "Uber California"},
-    {"script": "src/databricks/databricks_california_jobs.py", "output": "src/databricks/databricks_california_last_results.txt", "name": "Databricks California"},
-    {"script": "src/paloalto/paloalto_california_jobs.py", "output": "src/paloalto/paloalto_california_last_results.txt", "name": "Palo Alto Networks California"},
-    {"script": "src/stripe/stripe_california_jobs.py", "output": "src/stripe/stripe_california_last_results.txt", "name": "Stripe California"},
-    {"script": "src/rubrik/rubrik_california_jobs.py", "output": "src/rubrik/rubrik_california_last_results.txt", "name": "Rubrik California"},
-    {"script": "src/salesforce/salesforce_california_jobs.py", "output": "src/salesforce/salesforce_california_jobs_last_results.txt", "name": "Salesforce California"},
+    {"script": "src/doordash/doordash_california_jobs.py", "output": "src/doordash/doordash_california_last_results.txt", "name": "DoorDash"},
+    {"script": "src/snowflake/snowflake_california_jobs.py", "output": "src/snowflake/snowflake_california_last_results.txt", "name": "Snowflake"},
+    {"script": "src/lyft/lyft_california_jobs.py", "output": "src/lyft/lyft_california_last_results.txt", "name": "Lyft"},
+    {"script": "src/uber/uber_california_jobs.py", "output": "src/uber/uber_california_last_results.txt", "name": "Uber"},
+    {"script": "src/databricks/databricks_california_jobs.py", "output": "src/databricks/databricks_california_last_results.txt", "name": "Databricks"},
+    {"script": "src/paloalto/paloalto_california_jobs.py", "output": "src/paloalto/paloalto_california_last_results.txt", "name": "Palo Alto Networks"},
+    {"script": "src/stripe/stripe_california_jobs.py", "output": "src/stripe/stripe_california_last_results.txt", "name": "Stripe"},
+    {"script": "src/rubrik/rubrik_california_jobs.py", "output": "src/rubrik/rubrik_california_last_results.txt", "name": "Rubrik"},
+    {"script": "src/salesforce/salesforce_california_jobs.py", "output": "src/salesforce/salesforce_california_jobs_last_results.txt", "name": "Salesforce"},
     {"script": "src/palantir/palantir_california_jobs.py", "output": "src/palantir/palantir_california_last_results.txt", "name": "Palantir"},
 ]
 
@@ -36,19 +38,26 @@ TEMPLATE_PATH = "templates/jobhunt_template.html"
 OUTPUT_DIR = "output/"
 HTML_OUTPUT = OUTPUT_DIR + "jobhunt_results.html"
 ARCHIVE_DIR = OUTPUT_DIR + "archives"
+COLLECTOR_DIR = Path(OUTPUT_DIR, "washington", "collectors")
 SCRIPT_TIMEOUT = 120  # 2 minutes in seconds
 MAX_RETRIES = 3  # Total attempts for non-timeout failures
 
+def collector_dir(script_path):
+    return COLLECTOR_DIR / Path(script_path).parent.name
+
+
 def run_script(script_path):
     """Run script and capture output"""
-    script_dir = os.path.dirname(script_path)
-    script_file = os.path.basename(script_path)
+    work_dir = collector_dir(script_path)
+    work_dir.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(
-        [sys.executable, script_file], 
-        check=True, 
-        cwd=script_dir or None,
+        [sys.executable, str(Path(script_path).resolve())],
+        check=True,
+        cwd=work_dir,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         timeout=SCRIPT_TIMEOUT
     )
     return result.stdout, result.stderr
@@ -80,7 +89,7 @@ def read_output_file(filepath):
     print(f"[INFO] Reading output file: {filepath}")
     if not os.path.exists(filepath):
         print(f"[WARN] Output file not found: {filepath}")
-        return "<i>No output file found.</i>"
+        return "No output file found."
     with open(filepath, "r", encoding="utf-8") as f:
         return f.read()
 
@@ -95,8 +104,10 @@ def make_html_table(lines):
     rows = []
     for line in lines:
         title, link = parse_job_line(line)
+        title = escape(title)
         if link:
-            link_html = f'<a href="{link}" target="_blank">{link}</a>'
+            link = escape(link)
+            link_html = f'<a href="{link}" target="_blank" rel="noopener">{link}</a>'
         else:
             link_html = ''
         # If no new jobs found, just show the message spanning both columns
@@ -135,6 +146,51 @@ def archive_old_html():
         os.makedirs(ARCHIVE_DIR, exist_ok=True)
         print(f"[INFO] Archiving old HTML to {archive_path}")
         shutil.move(HTML_OUTPUT, archive_path)
+
+
+def find_chrome():
+    if sys.platform == "win32":
+        import winreg
+
+        key_path = r"Software\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe"
+        for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                with winreg.OpenKey(hive, key_path) as key:
+                    chrome = Path(winreg.QueryValue(key, None))
+                    if chrome.is_file():
+                        return str(chrome)
+            except OSError:
+                continue
+        for variable in ("LOCALAPPDATA", "ProgramFiles", "ProgramFiles(x86)"):
+            folder = os.environ.get(variable)
+            if folder:
+                chrome = Path(folder, "Google", "Chrome", "Application", "chrome.exe")
+                if chrome.is_file():
+                    return str(chrome)
+        return shutil.which("chrome.exe")
+
+    if sys.platform == "darwin":
+        chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+        if chrome.is_file():
+            return str(chrome)
+    return shutil.which("google-chrome") or shutil.which("google-chrome-stable")
+
+
+def open_report_in_chrome(report):
+    chrome = find_chrome()
+    if not chrome:
+        print(f"[WARN] Google Chrome could not be found. Report saved to {report}.")
+        return
+    args = [chrome]
+    profile = os.environ.get("JOBHUNT_CHROME_PROFILE")
+    if profile:
+        args.append(f"--profile-directory={profile}")
+    args.append(Path(report).resolve().as_uri())
+    try:
+        subprocess.Popen(args)
+    except OSError as error:
+        print(f"[WARN] Could not open the report in Google Chrome: {error}")
+
 
 def print_progress_bar(completed, total, bar_length=40):
     """Print a progress bar to the console, overwriting the current line."""
@@ -209,7 +265,7 @@ def main():
             continue
             
         print(f"[INFO] Processing results for {entry['name']}")
-        output = read_output_file(entry["output"])
+        output = read_output_file(collector_dir(entry["script"]) / Path(entry["output"]).name)
         lines = [line for line in output.splitlines() if line.strip()]
         print(f"[INFO] Generating HTML table for {entry['name']} ({len(lines)} lines)")
         table_html = make_html_table(lines)
@@ -239,9 +295,7 @@ def main():
     print(f"{'='*80}\n")
     
     print(f"[INFO] Results written to {HTML_OUTPUT}")
-    # Open the generated HTML file in the default web browser
-    import webbrowser
-    webbrowser.open(os.path.abspath(HTML_OUTPUT))
+    open_report_in_chrome(HTML_OUTPUT)
 
 if __name__ == "__main__":
     main()

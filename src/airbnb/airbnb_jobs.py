@@ -3,14 +3,19 @@ import json
 import os
 import re
 import html
+from copy import deepcopy
+from pathlib import Path
+import sys
 from datetime import datetime
 from bs4 import BeautifulSoup
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import is_washington
 
 # Constants
 BASE_URL = "https://careers.airbnb.com/positions/?_jobs_sort=updated_at"
 VISITED_FILE = "./airbnb_jobs_visited.json"
 RESULTS_FILE = "./airbnb_last_results.txt"
-PAGE_LIMIT = 10  # Airbnb returns 10 jobs per page (see airbnb_jobs_response.json)
 PAYLOAD = {
     "action": "facetwp_refresh",
     "data": {
@@ -51,11 +56,12 @@ def save_visited(filepath, visited):
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(visited, f, indent=2)
 
-def fetch_jobs(page):
-    payload = PAYLOAD.copy()
-    payload["data"] = dict(PAYLOAD["data"])  # shallow copy
+def fetch_jobs(page, offices=(), workplace_types=()):
+    payload = deepcopy(PAYLOAD)
+    payload["data"]["facets"]["offices"] = list(offices)
+    payload["data"]["facets"]["workplace_type"] = list(workplace_types)
     payload["data"]["paged"] = page
-    response = requests.post(BASE_URL, headers={"Content-Type": "application/json"}, json=payload)
+    response = requests.post(BASE_URL, json=payload, timeout=20)
     response.raise_for_status()
     return response.json()
 
@@ -64,34 +70,36 @@ def extract_jobs_from_template(template_html):
     clean_html = html.unescape(template_html)
     soup = BeautifulSoup(clean_html, "html.parser")
     jobs = []
-    for h3 in soup.find_all("h3", class_="text-size-4"):
-        a = h3.find("a", href=True)
-        if a:
-            match = re.search(r'/positions/(\d+)/', a['href'])
-            if match:
-                job_id = match.group(1)
-                job_name = a.get_text(strip=True)
-                job_link = a['href']
-                jobs.append({"id": job_id, "name": job_name, "link": job_link})
+    for link in soup.select(".job-list a[href]"):
+        match = re.search(r"/positions/(\d+)/", link["href"])
+        if match:
+            jobs.append({"id": match.group(1), "name": link.get_text(strip=True), "link": link["href"]})
     return jobs
+
+
+def search_jobs(offices, workplace_types=()):
+    first_page = fetch_jobs(1, offices, workplace_types)
+    total_pages = int(first_page["settings"]["pager"]["total_pages"])
+    jobs = extract_jobs_from_template(first_page["template"])
+    for page in range(2, total_pages + 1):
+        response = fetch_jobs(page, offices, workplace_types)
+        jobs.extend(extract_jobs_from_template(response["template"]))
+    return jobs
+
 
 def main():
     visited = load_visited(VISITED_FILE)
     visited_ids = set(visited.keys())
-    all_jobs = []
-    page = 1
-
-    # First request to get total pages
-    first_response = fetch_jobs(page)
-    total_pages = int(first_response.get("settings", {}).get("pager", {}).get("total_pages", 1))
-    jobs = extract_jobs_from_template(first_response.get("template", ""))
-    all_jobs.extend(jobs)
-
-    # Paginate through all pages
-    for page in range(2, total_pages + 1):
-        resp = fetch_jobs(page)
-        jobs = extract_jobs_from_template(resp.get("template", ""))
-        all_jobs.extend(jobs)
+    available = fetch_jobs(1)
+    office_options = BeautifulSoup(available["facets"]["offices"], "html.parser")
+    washington_offices = [
+        option["value"] for option in office_options.select("option[value]")
+        if is_washington(option.get_text(strip=True))
+    ]
+    all_jobs = search_jobs(["united-states"], ["live-and-work-anywhere"])
+    if washington_offices:
+        all_jobs.extend(search_jobs(washington_offices))
+    all_jobs = list({job["id"]: job for job in all_jobs}.values())
 
     # Deduplicate by job id
     current_job_ids = {job["id"] for job in all_jobs}

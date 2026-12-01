@@ -3,6 +3,11 @@ import json
 import os
 import re
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
 
 # Constants
 URL = "https://api.greenhouse.io/v1/boards/lyft/jobs?content=true"
@@ -32,7 +37,7 @@ def fetch_jobs():
 
 def is_relevant_location(job):
     location_name = job.get("location", {}).get("name", "")
-    return ", CA" in location_name or re.search(r"remote", location_name, re.IGNORECASE)
+    return matches_location(location_name)
 
 def filter_jobs(jobs):
     return [job for job in jobs if TITLE_PATTERN.search(job.get("title", "")) and is_relevant_location(job)]

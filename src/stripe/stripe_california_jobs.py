@@ -1,54 +1,19 @@
-import requests
 import json
 import os
-import re
-import math
 from datetime import datetime
-from html.parser import HTMLParser
+from pathlib import Path
+import sys
 
-# Constants
-BASE_URL = "https://stripe.com/jobs/search?query=software&remote_locations=North+America--US+Remote&office_locations=North+America--San+Francisco+Bridge+HQ&office_locations=North+America--South+San+Francisco&view_type=list&skip={skip}"
+import requests
+from bs4 import BeautifulSoup
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import matches_location
+
+BASE_URL = "https://stripe.com/careers/search"
 RESPONSE_FILE = "stripe_california_jobs_response.json"
 VISITED_FILE = "stripe_california_jobs_visited.json"
 OUTPUT_FILE = "stripe_california_last_results.txt"
-SKIP = 100
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
-    "Accept": "application/json",
-}
-
-
-class JobLinkParser(HTMLParser):
-    """Parse job listing links from Stripe's HTML response."""
-
-    def __init__(self):
-        super().__init__()
-        self._in_link = False
-        self._current_href = ""
-        self._current_title = ""
-        self.jobs = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "a":
-            attrs_dict = dict(attrs)
-            href = attrs_dict.get("href", "")
-            if href.startswith("/jobs/listing/"):
-                self._in_link = True
-                self._current_href = href
-                self._current_title = ""
-
-    def handle_data(self, data):
-        if self._in_link:
-            self._current_title += data
-
-    def handle_endtag(self, tag):
-        if tag == "a" and self._in_link:
-            self._in_link = False
-            href = self._current_href
-            title = self._current_title.strip()
-            job_id = href.rstrip("/").split("/")[-1]
-            job_url = f"https://stripe.com{href}"
-            self.jobs.append({"id": job_id, "title": title, "url": job_url})
 
 
 def load_visited(filepath):
@@ -63,44 +28,34 @@ def save_visited(filepath, visited):
         json.dump(visited, f, indent=4)
 
 
-def fetch_jobs(skip=0):
-    url = BASE_URL.format(skip=skip)
-    print(f"Fetching jobs with skip={skip}...")
-    resp = requests.get(url, headers=HEADERS)
-    resp.raise_for_status()
-    return resp.json()
-
-
-def parse_jobs_from_html(html):
-    parser = JobLinkParser()
-    parser.feed(html)
-    return parser.jobs
+def fetch_jobs():
+    response = requests.get(BASE_URL, timeout=25)
+    response.raise_for_status()
+    page_data = BeautifulSoup(response.text, "html.parser").find(id="__NEXT_DATA__")
+    if not page_data:
+        raise ValueError("Stripe job index was missing")
+    return json.loads(page_data.string)["props"]["pageProps"]["jobIndexData"]
 
 
 def main():
     visited = load_visited(VISITED_FILE)
     visited_ids = set(visited.keys())
+    data = fetch_jobs()
+    with open(RESPONSE_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=4)
 
     all_jobs = []
-    skip = 0
-
-    while True:
-        data = fetch_jobs(skip)
-
-        with open(RESPONSE_FILE, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=4)
-
-        html = data.get("html", "")
-        jobs = parse_jobs_from_html(html)
-        if not jobs:
-            break
-
-        all_jobs.extend(jobs)
-
-        total = data.get("viewContext", {}).get("pagination", {}).get("total", 0)
-        skip += SKIP
-        if skip >= total:
-            break
+    locations = data["filters"]["locations"]
+    for job in data["listings"]:
+        names = []
+        for index in job["locationIndices"]:
+            location = locations[index]
+            if location.get("countryCode") in (None, "US"):
+                names.append(location["name"])
+        if "software" in job["title"].lower() and matches_location(*names):
+            job_id = str(job["greenhouseId"])
+            url = f"https://stripe.com/careers/listing/{job['slug']}/{job_id}"
+            all_jobs.append({"id": job_id, "title": job["title"], "url": url})
 
     # Deduplicate by job id (same job can appear for multiple locations)
     seen = set()

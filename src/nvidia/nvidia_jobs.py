@@ -2,6 +2,11 @@ import curl_cffi.requests
 import json
 import os
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import workday_location_ids
 
 # Constants
 SITE_URL = "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite"
@@ -10,7 +15,7 @@ RESPONSE_FILE = "nvidia_jobs_response.json"
 VISITED_FILE = "nvidia_jobs_visited.json"
 OUTPUT_FILE = "nvidia_jobs_last_results.txt"
 PAGE_LIMIT = 20
-POST_BODY = {"appliedFacets":{"locationHierarchy1":["2fcb99c455831013ea52fb338f2932d8"],"locationHierarchy2":["0c3f5f117e9a0101f63dc469c3010000"]},"limit":PAGE_LIMIT,"offset":0,"searchText":"software"}
+POST_BODY = {"appliedFacets":{},"limit":PAGE_LIMIT,"offset":0,"searchText":"software"}
 
 # Load previous job IDs
 def load_visited(filepath):
@@ -36,9 +41,11 @@ def create_session():
 
 
 # Fetch jobs from API
-def fetch_jobs(session, offset):
+def fetch_jobs(session, offset, location_ids=None):
     post_body = POST_BODY.copy()
     post_body["offset"] = offset
+    if location_ids:
+        post_body["appliedFacets"] = {**POST_BODY["appliedFacets"], "locations": location_ids}
     response = session.post(API_URL, json=post_body, timeout=20)
     response.raise_for_status()
     return response.json()
@@ -62,9 +69,10 @@ def main():
     page = 1
     total_pages = None
     session = create_session()
-    while True:
+    location_ids = workday_location_ids(fetch_jobs(session, 0))
+    while location_ids:
         # Fetch jobs with pagination
-        response = fetch_jobs(session, offset)
+        response = fetch_jobs(session, offset, location_ids)
         if total_pages is None:
             total = response.get("total", 0)
             total_pages = (total + PAGE_LIMIT - 1) // PAGE_LIMIT if total else "?"

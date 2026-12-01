@@ -2,11 +2,16 @@ import requests
 import json
 import os
 from datetime import datetime
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from job_locations import workday_location_ids
 
 # Constants
 API_URL = "https://salesforce.wd12.myworkdayjobs.com/wday/cxs/salesforce/External_Career_Site/jobs"
 HEADERS = {"Content-Type": "application/json"}
-POST_BODY = {"appliedFacets":{"locations":["1038e944b1101012453f6677d95a0000","1038e944b1101012453ae52d34d90000","1038e944b1101012453aeffdcf990000","1038e944b1101012453b514614620000"],"jobFamilyGroup":["14fa3452ec7c1011f90d0002a2100000"]},"limit":20,"offset":0,"searchText":""}
+POST_BODY = {"appliedFacets":{"jobFamilyGroup":["14fa3452ec7c1011f90d0002a2100000"]},"limit":20,"offset":0,"searchText":""}
 RESPONSE_FILE = "salesforce_california_jobs_response.json"
 VISITED_FILE = "salesforce_california_jobs_visited.json"
 OUTPUT_FILE = "salesforce_california_jobs_last_results.txt"
@@ -21,19 +26,15 @@ def load_visited(filepath):
         return data if isinstance(data, dict) else {}
 
 # Fetch jobs from API
-def fetch_jobs(offset):
+def fetch_jobs(offset, location_ids=None):
     post_body = POST_BODY.copy()
     post_body["offset"] = offset
-    try:
-        response = requests.post(API_URL, headers=HEADERS, json=post_body, timeout=15)
-        response.raise_for_status()
-        return response.json()
-    except requests.exceptions.Timeout:
-        print(f"Request timed out for offset {offset}. Skipping this batch.")
-        return {"jobPostings": []}
-    except requests.exceptions.RequestException as e:
-        print(f"Request failed: {e}")
-        return {"jobPostings": []}
+    if location_ids:
+        post_body["appliedFacets"] = {**POST_BODY["appliedFacets"], "locations": location_ids}
+    response = requests.post(API_URL, headers=HEADERS, json=post_body, timeout=20)
+    response.raise_for_status()
+    return response.json()
+
 
 # Extract job IDs
 def extract_job_ids(job_postings):
@@ -51,10 +52,11 @@ def main():
     all_job_postings = []
     offset = 0
     page = 1
-    while True:
+    location_ids = workday_location_ids(fetch_jobs(0))
+    while location_ids:
         # Fetch jobs with pagination
         print(f"Loading page {page} (offset {offset})...")
-        response = fetch_jobs(offset)
+        response = fetch_jobs(offset, location_ids)
         job_postings = response.get("jobPostings", [])
         if not job_postings:
             break
