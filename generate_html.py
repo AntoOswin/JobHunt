@@ -41,6 +41,8 @@ SCRIPTS += [
         "name": name,
     }
     for board, name in (
+        ("f5", "F5"),
+        ("openai", "OpenAI"),
         ("coreweave", "CoreWeave"),
         ("crusoe", "Crusoe"),
         ("temporal", "Temporal"),

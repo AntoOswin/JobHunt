@@ -1,129 +1,123 @@
-import requests
+import argparse
 import json
-import os
-import re
 from datetime import datetime
 from pathlib import Path
+import re
 import sys
 
+import requests
+from bs4 import BeautifulSoup
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from job_locations import is_us_remote, is_washington
+from job_locations import is_washington
 
-# Constants
+
 BASE_URL = "https://www.atlassian.com/endpoint/careers/listings"
-VISITED_FILE = "./atlassian_jobs_visited.json"
-RESULTS_FILE = "./atlassian_last_results.txt"
-RESPONSE_FILE = "atlassian_jobs_response.json"
+DETAIL_URL = "https://www.atlassian.com/company/careers/details/{}"
+VISITED_FILE = Path("atlassian_jobs_visited.json")
+RESULTS_FILE = Path("atlassian_last_results.txt")
+RESPONSE_FILE = Path("atlassian_jobs_response.json")
+ENGINEERING_CATEGORIES = {"Engineering", "Security", "Analytics & Data Science", "Atlassian Corporate Engineering (ACE)"}
+ENGINEERING_TITLE = re.compile(r"\b(?:engineer|developer|sre)\b", re.IGNORECASE)
+OTHER_ROLES = re.compile(r"\b(?:intern|graduate|manager|director|head|advocacy|advocate|support)\b", re.IGNORECASE)
+US = r"(?:united states|usa?)"
+US_REMOTE = re.compile(
+    rf"\bremote(?:ly)?(?:[- ]friendly)?\s*(?:[-,:()]\s*)?"
+    rf"(?:(?:from|across|anywhere|within|in|throughout|all|the)\s+)*{US}\b"
+    rf"(?!\s+(?:central|eastern|east|time zone\b))"
+    rf"|\b{US}\s*(?:[-,()]\s*)?remote\b"
+    rf"|\bremote\b[^.;]{{0,100}}\b{US}\s+(?:pacific|mountain|west coast)\b",
+    re.IGNORECASE,
+)
+LOCATION_REQUIREMENT = re.compile(
+    r"\b(?:location\s*:|(?:role|position)\s+(?:is |will be )?(?:based|located) in|"
+    r"(?:role|position)\s+requires you to be (?:based|located) in|"
+    r"(?:candidates?|you)\s+must (?:be (?:based|located) in|reside in))\s*([^.;!?]+)",
+    re.IGNORECASE,
+)
+WASHINGTON_EXCLUSION = re.compile(
+    r"\b(?:exclud(?:es|ing)|except|not (?:available|eligible) in)\s+(?:the state of\s+)?washington\b",
+    re.IGNORECASE,
+)
 
-# Load previous job IDs
-def load_visited(filepath):
-    if not os.path.exists(filepath):
-        return {}
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-        return data if isinstance(data, dict) else {}
 
-# Fetch jobs from API (no pagination needed)
 def fetch_jobs():
-    response = requests.get(BASE_URL)
+    response = requests.get(BASE_URL, timeout=20)
     response.raise_for_status()
     return response.json()
 
-# Extract job IDs
-def extract_job_ids(job_postings):
-    return {str(job["id"]) for job in job_postings if "id" in job}
 
-# Save results to file
-def save_results_to_file(content, filepath):
-    with open(filepath, "w", encoding="utf-8") as f:
-        f.write(content)
+def role_location(job):
+    locations = job.get("locations") or []
+    washington = any(is_washington(location) for location in locations)
+    has_us_location = washington or any(
+        re.search(r"\bunited states\b|^remote\s*-\s*americas\s*-\s*remote$", location, re.IGNORECASE)
+        or US_REMOTE.search(location)
+        for location in locations
+    )
+    if not has_us_location:
+        return None
 
-def is_relevant_location(locations):
-    locations = [location.strip().lower() for location in locations]
-    if any(is_washington(location) or "united states or remote" in location for location in locations):
-        return True
+    description = " ".join(
+        BeautifulSoup(job.get(field) or "", "html.parser").get_text(" ", strip=True)
+        for field in ("overview", "responsibilities", "qualifications")
+    )
+    description = re.sub(r"\bu\.s\.(?:a\.)?", "US", description, flags=re.IGNORECASE)
+    if WASHINGTON_EXCLUSION.search(description):
+        return None
 
-    # Atlassian uses this placeholder alongside local postings in multiple countries.
-    unspecified_remote = "remote - remote"
-    if any(is_us_remote(location) for location in locations if location != unspecified_remote):
-        return True
-    return unspecified_remote in locations and any("united states" in location for location in locations)
+    remote = any(US_REMOTE.search(location) for location in locations) or US_REMOTE.search(description)
+    for requirement in LOCATION_REQUIREMENT.finditer(description):
+        sentence_start = max(description.rfind(mark, 0, requirement.start()) for mark in ".;!?") + 1
+        location_sentence = description[sentence_start:requirement.end()]
+        if not is_washington(requirement[1]) and not US_REMOTE.search(location_sentence):
+            return None
+
+    if remote:
+        return "U.S. remote"
+    if washington:
+        return "Washington listed"
+    return None
 
 
-def filter_and_sort_jobs(jobs):
-    filtered = [job for job in jobs if is_relevant_location(job.get("locations") or [])]
-    # 2. Only keep jobs with 'software engineer' in overview OR title (case-insensitive)
-    filtered2 = []
-    for job in filtered:
-        responsibilities = job.get("responsibilities", "")
-        qualifications = job.get("qualifications", "")
-        title = job.get("title", "")
-        if re.search(r"engineer", responsibilities, re.IGNORECASE) or re.search(r"engineer", qualifications, re.IGNORECASE) or re.search(r"engineer", title, re.IGNORECASE):
-            filtered2.append(job)
-    #     else:
-    #         print(f"Filtered out (overview/title): {job.get('id')} {job.get('title')}")
-    # print(f"Jobs after overview/title filter: {len(filtered2)}")
-    # 3. Sort by portalJobPost.updatedDate descending
-    def parse_date(job):
-        date_str = job.get("portalJobPost", {}).get("updatedDate", "")
-        try:
-            return datetime.strptime(date_str, "%Y-%m-%d %I:%M %p")
-        except Exception:
-            # print(f"Date parse failed for job {job.get('id')}: {date_str}")
-            return datetime.min
-    filtered2.sort(key=parse_date, reverse=True)
-    # print(f"Jobs after sorting: {len(filtered2)}")
-    return filtered2
+def updated_at(job):
+    stamp = (job.get("portalJobPost") or {}).get("updatedDate") or ""
+    try:
+        return datetime.strptime(stamp, "%Y-%m-%d %I:%M %p")
+    except ValueError:
+        return datetime.min
 
-def extract_job_info(job):
-    return {
-        "id": job.get("id"),
-        "title": job.get("title"),
-        "link": job.get("portalJobPost", {}).get("portalUrl")
-    }
+
+def eligible_jobs(jobs):
+    for job in sorted(jobs, key=updated_at, reverse=True):
+        title = job.get("title") or ""
+        if job.get("category") not in ENGINEERING_CATEGORIES:
+            continue
+        if not ENGINEERING_TITLE.search(title) or OTHER_ROLES.search(title):
+            continue
+        location = role_location(job)
+        if location:
+            yield str(job["id"]), title, location
+
 
 def main():
-    # Load previous job IDs
-    visited = load_visited(VISITED_FILE)
-    visited_ids = set(visited.keys())
-    # Always fetch jobs from API
-    jobs = fetch_jobs()
-    # Save the latest response for logging/debugging
-    with open(RESPONSE_FILE, "w", encoding="utf-8") as f:
-        json.dump(jobs, f, indent=4, ensure_ascii=False)
-    filtered_jobs = filter_and_sort_jobs(jobs)
-    current_job_ids = extract_job_ids(filtered_jobs)
-    new_job_ids = current_job_ids - visited_ids
-    # print(f"Previous job IDs: {len(visited_ids)}")
-    # print(f"Current job IDs after filter: {len(current_job_ids)}")
-    # print(f"New job IDs: {len(new_job_ids)}")
-    new_jobs = [job for job in filtered_jobs if str(job.get("id")) in new_job_ids]
-    output_lines = []
-    if not new_jobs:
-        print("No new jobs found.")
-        output_lines.append("No new jobs found.")
-    else:
-        print("New jobs posted:")
-        for job in new_jobs:
-            try:
-                job_info = extract_job_info(job)
-                line = f"{job_info['title']} : {job_info['link']}"
-                print(line)
-                output_lines.append(line)
-            except Exception as e:
-                print(f"Skipping job due to error: {e}")
-                continue
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--all-current", action="store_true", help="Include every current matching posting")
+    args = parser.parse_args()
+    visited = json.loads(VISITED_FILE.read_text(encoding="utf-8")) if VISITED_FILE.exists() else {}
 
-    save_results_to_file("\n".join(output_lines), RESULTS_FILE)
-    # Update visited with new job IDs
+    jobs = fetch_jobs()
+    RESPONSE_FILE.write_text(json.dumps(jobs, indent=2, ensure_ascii=False), encoding="utf-8")
+    lines = []
     now = datetime.now().isoformat()
-    for job_id in current_job_ids:
-        if str(job_id) not in visited:
-            visited[str(job_id)] = {"visited": now}
-    with open(VISITED_FILE, "w", encoding="utf-8") as f:
-        json.dump(visited, f, indent=2)
+    for job_id, title, location in eligible_jobs(jobs):
+        if args.all_current or job_id not in visited:
+            lines.append(f"{title} [{location}] : {DETAIL_URL.format(job_id)}")
+        visited.setdefault(job_id, {"visited": now})
+    RESULTS_FILE.write_text("\n".join(lines) if lines else "No new jobs found.", encoding="utf-8")
+    VISITED_FILE.write_text(json.dumps(visited, indent=2), encoding="utf-8")
+    print(f"Atlassian: {len(lines)} postings written")
+
 
 if __name__ == "__main__":
     main()
-
-

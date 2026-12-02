@@ -29,11 +29,12 @@ Vikram's report records seen jobs under `output/washington/collectors/` and arch
 | Intel, CrowdStrike, Nvidia, Salesforce | Resolve Washington and eligible remote locations from the live Workday location facets. |
 | Airbnb and Meta | Send location and remote filters to the career sites. |
 | AMD, Apple, HubSpot and Palo Alto Networks | Search the broader feed, then select Washington or eligible remote listings from the response. |
-| Atlassian, Databricks, DoorDash, Lyft, Palantir, Rubrik, Snowflake, Stripe and Uber | Read the published listings and match Washington and eligible remote locations. |
+| Atlassian | Uses Washington locations and explicit U.S. remote eligibility. Links go to the employer’s job details. |
+| Databricks, DoorDash, Lyft, Palantir, Rubrik, Snowflake, Stripe and Uber | Read the published listings and match Washington and eligible remote locations. |
 | Oracle | Searches nationwide. On a fresh history, it starts with postings from the past seven days. |
 | CoreWeave, Flexe, GitLab, Grafana Labs | Read their Greenhouse boards and match Washington or explicitly U.S. remote technical roles. |
-| Crusoe, Spring Health, Temporal | Read their Ashby boards, including secondary job locations. |
-| Expedia Group, T-Mobile | Use live Workday location facets before filtering technical job titles. |
+| Crusoe, OpenAI, Spring Health, Temporal | Read their Ashby boards, including secondary job locations. |
+| Expedia Group, F5, T-Mobile | Use live Workday location facets before filtering technical job titles. |
 | Microsoft | Searches the public careers API for Washington and eligible remote software engineering postings, newest first. |
 
 The added engineering collectors focus on individual-contributor roles in software, cloud infrastructure, compute, networking, platform, automation, and reliability. The three standalone Microsoft scripts also use Microsoft's current careers API and target Washington and eligible U.S. remote roles. Microsoft's current experience categories have no exact equivalent to the former numeric levels.

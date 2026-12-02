@@ -114,6 +114,8 @@ def microsoft_jobs(session):
 
 
 BOARDS = {
+    "f5": (workday_jobs, "ffive", "wd5", "f5jobs", "software"),
+    "openai": (ashby_jobs, "openai"),
     "coreweave": (greenhouse_jobs, "coreweave"),
     "crusoe": (ashby_jobs, "crusoe"),
     "temporal": (ashby_jobs, "temporal"),
