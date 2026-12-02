@@ -50,7 +50,7 @@ def matches_location(*locations):
     return False
 
 
-def workday_location_ids(response):
+def workday_location_ids(response, matches=matches_location):
     """Return matching IDs from Workday's nested Locations or Sites facet."""
     facets = response["facets"]
     pending = list(facets)
@@ -59,7 +59,7 @@ def workday_location_ids(response):
         if facet.get("facetParameter") == "locations":
             return [
                 entry["id"] for entry in facet.get("values", [])
-                if matches_location(entry.get("descriptor"))
+                if matches(entry.get("descriptor"))
             ]
         pending.extend(facet.get("values", []))
     return []

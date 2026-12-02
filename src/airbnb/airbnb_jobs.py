@@ -1,21 +1,21 @@
-import requests
-import json
-import os
-import re
 import html
+import re
 from copy import deepcopy
+from urllib.parse import urljoin
+
+import requests
+from bs4 import BeautifulSoup
 from pathlib import Path
 import sys
-from datetime import datetime
-from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from collectors import main
 from job_locations import is_washington
+from job_postings import Job
 
-# Constants
+
 BASE_URL = "https://careers.airbnb.com/positions/?_jobs_sort=updated_at"
-VISITED_FILE = "./airbnb_jobs_visited.json"
-RESULTS_FILE = "./airbnb_last_results.txt"
+
 PAYLOAD = {
     "action": "facetwp_refresh",
     "data": {
@@ -45,17 +45,6 @@ PAYLOAD = {
     }
 }
 
-def load_visited(filepath):
-    if not os.path.exists(filepath):
-        return {}
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
-        return data if isinstance(data, dict) else {}
-
-def save_visited(filepath, visited):
-    with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(visited, f, indent=2)
-
 def fetch_jobs(page, offices=(), workplace_types=()):
     payload = deepcopy(PAYLOAD)
     payload["data"]["facets"]["offices"] = list(offices)
@@ -76,7 +65,6 @@ def extract_jobs_from_template(template_html):
             jobs.append({"id": match.group(1), "name": link.get_text(strip=True), "link": link["href"]})
     return jobs
 
-
 def search_jobs(offices, workplace_types=()):
     first_page = fetch_jobs(1, offices, workplace_types)
     total_pages = int(first_page["settings"]["pager"]["total_pages"])
@@ -87,42 +75,23 @@ def search_jobs(offices, workplace_types=()):
     return jobs
 
 
-def main():
-    visited = load_visited(VISITED_FILE)
-    visited_ids = set(visited.keys())
-    available = fetch_jobs(1)
-    office_options = BeautifulSoup(available["facets"]["offices"], "html.parser")
-    washington_offices = [
-        option["value"] for option in office_options.select("option[value]")
+def collect_jobs():
+    data = fetch_jobs(1)
+    options = BeautifulSoup(data["facets"]["offices"], "html.parser")
+    offices = [
+        option["value"] for option in options.select("option[value]")
         if is_washington(option.get_text(strip=True))
     ]
-    all_jobs = search_jobs(["united-states"], ["live-and-work-anywhere"])
-    if washington_offices:
-        all_jobs.extend(search_jobs(washington_offices))
-    all_jobs = list({job["id"]: job for job in all_jobs}.values())
+    if offices:
+        for job in search_jobs(offices):
+            yield Job(job["id"], job["name"], urljoin(BASE_URL, job["link"]), scope="Washington listed")
+    remote_offices = [
+        option["value"] for option in options.select("option[value]")
+        if re.search(r"united states|\busa?\b", option.get_text(strip=True), re.IGNORECASE)
+    ]
+    for job in search_jobs(remote_offices or ["united-states"], ["live-and-work-anywhere"]):
+        yield Job(job["id"], job["name"], urljoin(BASE_URL, job["link"]), scope="U.S. remote")
 
-    # Deduplicate by job id
-    current_job_ids = {job["id"] for job in all_jobs}
-    new_job_ids = current_job_ids - visited_ids
-    new_jobs = [job for job in all_jobs if job["id"] in new_job_ids]
-
-    output_lines = []
-    if not new_jobs:
-        output_lines.append("No new jobs found.")
-    else:
-        for job in new_jobs:
-            line = f"{job['name']} : {job['link']}"
-            print(line)
-            output_lines.append(line)
-    with open(RESULTS_FILE, "w", encoding="utf-8") as f:
-        f.write("\n".join(output_lines))
-
-    # Update visited with new job IDs
-    now = datetime.now().isoformat()
-    for job_id in current_job_ids:
-        if job_id not in visited:
-            visited[job_id] = {"visited": now}
-    save_visited(VISITED_FILE, visited)
 
 if __name__ == "__main__":
-    main()
+    main("airbnb")

@@ -1,0 +1,71 @@
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from atlassian.atlassian_jobs import role_location
+from engineering_jobs import greenhouse_jobs, workday_jobs
+from job_postings import is_relevant_role, matches_locations
+
+
+class CollectorTests(unittest.TestCase):
+    def test_relevant_titles_can_use_adjacent_roles_or_unusual_seniority(self):
+        for title in (
+            "Member of Technical Staff, Compute",
+            "Principal Site Reliability Engineer",
+            "Cloud & Customer Solutions Engineer - DC GPU",
+        ):
+            with self.subTest(title=title):
+                self.assertTrue(is_relevant_role(title))
+        self.assertFalse(is_relevant_role("Software Engineer, Intern"))
+
+    def test_location_scope(self):
+        self.assertTrue(matches_locations("Palo Alto, CA; Seattle, WA"))
+        self.assertTrue(matches_locations("Remote - United States (Pacific Time)"))
+        for location in ("Remote", "Remote - California", "Remote - India", "Washington, DC", "Portland, OR"):
+            with self.subTest(location=location):
+                self.assertFalse(matches_locations(location))
+
+    def test_atlassian_role_requires_us_remote_or_washington_evidence(self):
+        job = {"locations": ["Remote - Americas - Remote"]}
+        self.assertIsNone(role_location(job))
+        self.assertEqual(role_location({**job, "overview": "This position is remote in the United States."}),
+                         "U.S. remote")
+        self.assertIsNone(role_location({**job, "overview": "This role is based in Bengaluru."}))
+
+    def test_workday_preserves_the_first_pages_count(self):
+        def posting(number):
+            return {"externalPath": f"/job/Software-Engineer_{number}",
+                    "bulletFields": ["0", str(number), "Full time"], "title": "Software Engineer"}
+
+        responses = [
+            {"facets": [{"facetParameter": "locations", "values": [{"id": "wa", "descriptor": "Seattle, WA"}]}]},
+            {"total": 41, "jobPostings": [posting(i) for i in range(20)]},
+            {"total": 0, "jobPostings": [posting(i) for i in range(20, 40)]},
+            {"total": 0, "jobPostings": [posting(40)]},
+        ]
+        session = MagicMock()
+        session.post.side_effect = [MagicMock(**{"json.return_value": response}) for response in responses]
+        with patch("engineering_jobs.workday_session") as factory:
+            factory.return_value.__enter__.return_value = session
+            jobs = list(workday_jobs("tenant", "wd5", "board"))
+        self.assertEqual([job.id for job in jobs], list(map(str, range(41))))
+        self.assertEqual([call.kwargs["json"]["offset"] for call in session.post.call_args_list], [0, 0, 20, 40])
+
+    def test_greenhouse_keeps_distinct_postings_with_one_requisition(self):
+        response = MagicMock()
+        response.json.return_value = {"jobs": [
+            {"id": post_id, "internal_job_id": requisition_id, "title": "Software Engineer",
+             "absolute_url": f"https://example.com/{post_id}", "location": {"name": "Seattle, WA"}}
+            for post_id, requisition_id in ((100, 10), (101, 10), (102, 11))
+        ]}
+        with patch("engineering_jobs.request_session") as factory:
+            factory.return_value.__enter__.return_value.get.return_value = response
+            jobs = list(greenhouse_jobs("board", "internal_job_id"))
+        self.assertEqual([job.id for job in jobs], ["100", "101", "102"])
+        self.assertEqual([job.previous_ids for job in jobs], [(), (), ("11",)])
+
+
+if __name__ == "__main__":
+    unittest.main()

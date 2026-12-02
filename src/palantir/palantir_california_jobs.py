@@ -1,34 +1,15 @@
 import requests
-import json
-import os
-import re
-from datetime import datetime
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from job_locations import matches_location
+from collectors import main
+from job_postings import Job
 
-# Constants
+
 BASE_URL = "https://www.palantir.com/api/lever/v1/postings?state=published"
-RESPONSE_FILE = "palantir_california_jobs_response.json"
-VISITED_FILE = "palantir_california_jobs_visited.json"
-OUTPUT_FILE = "palantir_california_last_results.txt"
+
 JOB_URL_TEMPLATE = "https://jobs.lever.co/palantir/{id}/apply"
-TITLE_PATTERN = re.compile(r"software|developer|engineer", re.IGNORECASE)
-
-
-def load_visited(filepath):
-    if not os.path.exists(filepath):
-        return {}
-    with open(filepath, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_visited(filepath, visited):
-    with open(filepath, "w", encoding="utf-8") as f:
-        json.dump(visited, f, indent=4)
-
 
 def fetch_jobs(cursor=None):
     url = f"{BASE_URL}&offset={cursor}" if cursor else BASE_URL
@@ -37,55 +18,25 @@ def fetch_jobs(cursor=None):
     return resp.json()
 
 
-def is_relevant_location(job):
-    all_locations = job.get("categories", {}).get("allLocations", [])
-    return matches_location(job.get("categories", {}).get("location"), *all_locations)
-
-
-def filter_jobs(jobs):
-    return [job for job in jobs if TITLE_PATTERN.search(job.get("text", "")) and is_relevant_location(job)]
-
-
-def main():
-    visited = load_visited(VISITED_FILE)
-    visited_ids = set(visited.keys())
-
-    jobs = {}
+def collect_jobs():
     cursor = None
-    seen_cursors = set()
+    cursors = set()
     while True:
-        response = fetch_jobs(cursor)
-        jobs.update((job["id"], job) for job in response["data"])
-        if not response.get("hasNext"):
-            break
-        cursor = response["next"]
-        if not cursor or cursor in seen_cursors:
+        payload = fetch_jobs(cursor)
+        for job in payload["data"]:
+            fields = job.get("categories") or {}
+            locations = [fields.get("location") or "", *fields.get("allLocations", [])]
+            if job.get("workplaceType") == "remote":
+                locations = [f"{name} (Remote)" if name.lower() == "united states" else name for name in locations]
+            job_id = str(job["id"])
+            yield Job(job_id, job["text"], JOB_URL_TEMPLATE.format(id=job_id), tuple(locations))
+        if not payload.get("hasNext"):
+            return
+        cursor = payload["next"]
+        if not cursor or cursor in cursors:
             raise ValueError("Palantir returned an invalid pagination cursor")
-        seen_cursors.add(cursor)
-    filtered = filter_jobs(jobs.values())
-
-    new_jobs = [job for job in filtered if job["id"] not in visited_ids]
-
-    output_lines = []
-    if not new_jobs:
-        print("No new jobs found.")
-        output_lines.append("No new jobs found.")
-    else:
-        print(f"Found {len(new_jobs)} new job(s):")
-        for job in new_jobs:
-            job_id = job["id"]
-            title = job["text"]
-            link = JOB_URL_TEMPLATE.format(id=job_id)
-            line = f"{title} : {link}"
-            print(line)
-            output_lines.append(line)
-            visited[job_id] = {"visited": datetime.now().isoformat()}
-
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        f.write("\n".join(output_lines))
-
-    save_visited(VISITED_FILE, visited)
+        cursors.add(cursor)
 
 
 if __name__ == "__main__":
-    main()
+    main("palantir")
