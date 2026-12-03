@@ -32,7 +32,7 @@ UNRELATED = re.compile(
     re.IGNORECASE,
 )
 US_REMOTE_SCOPE = re.compile(
-    r"\b(?:u\.?s\.?a?|united states|north america|americas|global|worldwide|nationwide|west coast)\b",
+    r"\b(?:u\.?s\.?a?|united states|north america|americas|amer|global|worldwide|nationwide|west coast)\b",
     re.IGNORECASE,
 )
 

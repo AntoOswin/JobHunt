@@ -44,13 +44,17 @@ def ashby_jobs(board):
         for job in response.json()["jobs"]:
             if not job["isListed"]:
                 continue
+            title = job["title"]
             locations = [job["location"], *(item["location"] for item in job.get("secondaryLocations") or [])]
             if job.get("isRemote"):
+                # Some postings qualify a country-wide remote tag in the title.
+                if title.casefold().rstrip().endswith(("(east coast)", "(east coast only)")):
+                    continue
                 locations = [
                     f"{location} (Remote)" if location.strip().lower() in {"united states", "usa", "us"} else location
                     for location in locations
                 ]
-            yield Job(job["id"], job["title"], job["jobUrl"], tuple(locations))
+            yield Job(job["id"], title, job["jobUrl"], tuple(locations))
 
 
 def workday_session(base_url, board, transport):

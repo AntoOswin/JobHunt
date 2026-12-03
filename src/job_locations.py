@@ -15,7 +15,7 @@ WASHINGTON_DC = re.compile(
 REMOTE = re.compile(r"\bremote\b", re.IGNORECASE)
 US_REMOTE_WORDS = re.compile(
     r"\b(?:u\.?s\.?a?\.?|united states(?: of america)?|anywhere|nationwide|"
-    r"global|worldwide|north america|americas|west coast|western|pacific(?: time)?|fully|"
+    r"global|worldwide|north america|americas|amer|west coast|western|pacific(?: time)?|fully|"
     r"only|based|work from home|remote)\b",
     re.IGNORECASE,
 )

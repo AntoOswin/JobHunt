@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from atlassian.atlassian_jobs import role_location
-from engineering_jobs import greenhouse_jobs, workday_jobs
+from engineering_jobs import ashby_jobs, greenhouse_jobs, workday_jobs
 from job_postings import is_relevant_role, matches_locations
 
 
@@ -23,7 +23,8 @@ class CollectorTests(unittest.TestCase):
     def test_location_scope(self):
         self.assertTrue(matches_locations("Palo Alto, CA; Seattle, WA"))
         self.assertTrue(matches_locations("Remote - United States (Pacific Time)"))
-        for location in ("Remote", "Remote - California", "Remote - India", "Washington, DC", "Portland, OR"):
+        self.assertTrue(matches_locations("Remote, AMER"))
+        for location in ("Remote", "Remote - California", "Remote - India", "Remote, APAC", "Washington, DC", "Portland, OR"):
             with self.subTest(location=location):
                 self.assertFalse(matches_locations(location))
 
@@ -65,6 +66,22 @@ class CollectorTests(unittest.TestCase):
             jobs = list(greenhouse_jobs("board", "internal_job_id"))
         self.assertEqual([job.id for job in jobs], ["100", "101", "102"])
         self.assertEqual([job.previous_ids for job in jobs], [(), (), ("11",)])
+
+    def test_ashby_respects_explicit_east_coast_restriction(self):
+        response = MagicMock()
+        response.json.return_value = {"jobs": [
+            {"id": key, "title": title, "isListed": True, "isRemote": True,
+             "location": "United States", "jobUrl": f"https://example.com/{key}"}
+            for key, title in (
+                ("east", "Staff Backend Engineer, Hub (East Coast)"),
+                ("nationwide", "Senior Software Engineer, Infrastructure"),
+                ("west", "Software Engineer, Platform (West Coast Preferred)"),
+            )
+        ]}
+        with patch("engineering_jobs.request_session") as factory:
+            factory.return_value.__enter__.return_value.get.return_value = response
+            jobs = list(ashby_jobs("board"))
+        self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)], ["nationwide", "west"])
 
 
 if __name__ == "__main__":

@@ -65,6 +65,16 @@ COLLECTORS = (
     shared("tmobile", "T-Mobile", "workday_jobs", "tmobile", "wd1", "External", ("", "software")),
     shared("expedia", "Expedia Group", "workday_jobs", "expedia", "wd108", "search", ("", "software")),
     shared("gitlab", "GitLab", "greenhouse_jobs", "gitlab"),
+    shared("anthropic", "Anthropic", "greenhouse_jobs", "anthropic"),
+    shared("chainguard", "Chainguard", "greenhouse_jobs", "chainguard"),
+    shared("clickhouse", "ClickHouse", "ashby_jobs", "clickhouse"),
+    shared("docker", "Docker", "ashby_jobs", "docker"),
+    shared("mongodb", "MongoDB", "greenhouse_jobs", "mongodb"),
+    shared("okta", "Okta", "greenhouse_jobs", "okta"),
+    shared("reddit", "Reddit", "greenhouse_jobs", "reddit"),
+    shared("robinhood", "Robinhood", "greenhouse_jobs", "robinhood"),
+    shared("supabase", "Supabase", "ashby_jobs", "supabase"),
+    shared("tailscale", "Tailscale", "greenhouse_jobs", "tailscale"),
     # Vikram currently works at Microsoft.
     shared("microsoft", "Microsoft", "microsoft_jobs", enabled=False),
 )
