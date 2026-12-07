@@ -95,9 +95,10 @@ def make_html_table(jobs):
     return '<table border="1" cellspacing="0" cellpadding="4">' + ''.join(rows) + '</table>'
 
 
-def make_status_table(heading, companies, status_class):
+def make_status_table(heading, companies, status_class, total_collectors):
     if not companies:
         return ""
+    heading = f"{heading} ({len(companies)}/{total_collectors})"
     rows = [f'<tr><th scope="col">{escape(heading)}</th></tr>']
     rows.extend(f'<tr><td>{escape(company)}</td></tr>' for company in companies)
     return f'<table class="report-status {status_class}">' + ''.join(rows) + '</table>'
@@ -210,8 +211,9 @@ def write_report(successful_collectors, *, archive_previous=True):
         else:
             no_new_jobs.append(name)
 
-    html_sections.append(make_status_table("No new jobs found", no_new_jobs, "no-jobs"))
-    html_sections.append(make_status_table("Errored out", errored, "errored"))
+    total_collectors = len(SCRIPTS)
+    html_sections.append(make_status_table("Errored out", errored, "errored", total_collectors))
+    html_sections.append(make_status_table("No new jobs found", no_new_jobs, "no-jobs", total_collectors))
 
     html_content = read_template().format(
         style_block=read_style_block(), content="".join(html_sections)
