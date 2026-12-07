@@ -73,15 +73,16 @@ def workday_session(base_url, board, transport):
     return session
 
 
-def workday_jobs(tenant, host, board, queries=("",), transport="requests"):
+def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
+                 location_facet="locations", verify_posting=None):
     base_url = f"https://{tenant}.{host}.myworkdayjobs.com"
-    api_url = f"{base_url}/wday/cxs/{tenant}/{board}/jobs"
+    api_base = f"{base_url}/wday/cxs/{tenant}/{board}"
     page_size = 20
     seen_paths = set()
     with workday_session(base_url, board, transport) as session:
         def fetch_page(keyword, offset, facets):
             response = session.post(
-                api_url,
+                f"{api_base}/jobs",
                 json={"appliedFacets": facets, "limit": page_size, "offset": offset, "searchText": keyword},
                 timeout=20,
             )
@@ -89,10 +90,10 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests"):
             return response.json()
 
         for keyword in queries:
-            locations = workday_location_ids(fetch_page(keyword, 0, {}), matches_locations)
+            locations = workday_location_ids(fetch_page(keyword, 0, {}), matches_locations, location_facet)
             if not locations:
                 continue
-            facets = {"locations": locations}
+            facets = {location_facet: locations}
             page = fetch_page(keyword, 0, facets)
             # Workday omits the count on later pages and can wrap to page 1
             # after the final offset. Use the total from the first page.
@@ -112,6 +113,11 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests"):
                     if path in seen_paths:
                         continue
                     seen_paths.add(path)
+                    if verify_posting is not None:
+                        detail = session.get(f"{api_base}{path}", timeout=20)
+                        detail.raise_for_status()
+                        if not verify_posting(detail.json()["jobPostingInfo"]):
+                            continue
                     ids = job.get("bulletFields") or []
                     job_id = next((field for field in ids if path.endswith(f"_{field}")), None)
                     if not job_id:

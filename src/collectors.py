@@ -85,6 +85,10 @@ COLLECTORS = (
     shared("thetradedesk", "The Trade Desk", "greenhouse_jobs", "thetradedesk"),
     shared("zillow", "Zillow", "workday_jobs", "zillow", "wd5", "zillow_group_external"),
     shared("zoom", "Zoom", "workday_jobs", "zoom", "wd5", "Zoom"),
+    company("hpe", "HPE / Juniper", "hpe_jobs", "hpe_last_results"),
+    company("redhat", "Red Hat", "redhat_jobs", "redhat_last_results"),
+    company("servicenow", "ServiceNow", "servicenow_jobs", "servicenow_last_results"),
+    company("walmart", "Walmart Global Tech", "walmart_jobs", "walmart_last_results"),
     # Vikram currently works at Microsoft.
     shared("microsoft", "Microsoft", "microsoft_jobs", enabled=False),
 )

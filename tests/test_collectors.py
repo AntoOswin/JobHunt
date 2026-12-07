@@ -7,7 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from atlassian.atlassian_jobs import role_location
 from engineering_jobs import ashby_jobs, greenhouse_jobs, workday_jobs
 from google.google_jobs import collect_jobs as google_jobs
+from hpe.hpe_jobs import accepts_posting
+from job_locations import workday_location_ids
 from job_postings import is_relevant_role, matches_locations
+from servicenow.servicenow_jobs import parse_office_jobs
 from snap.snap_jobs import parse_results as parse_snap_results
 
 
@@ -112,6 +115,36 @@ class CollectorTests(unittest.TestCase):
             '</table></main>'
         )
         self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)], ["Q123"])
+
+
+    def test_nested_workday_region_facet(self):
+        response = {"facets": [{"facetParameter": "locationMainGroup", "values": [
+            {"facetParameter": "locationRegionStateProvince", "values": [
+                {"id": "wa", "descriptor": "Washington"},
+                {"id": "ca", "descriptor": "California"},
+            ]},
+        ]}]}
+        self.assertEqual(workday_location_ids(response, matches_locations, "locationRegionStateProvince"), ["wa"])
+
+    def test_hpe_posting_uses_its_required_office(self):
+        self.assertFalse(accepts_posting({
+            "canApply": True,
+            "jobDescription": "<p>Location: Hybrid schedule in our San Jose, CA. office.</p>",
+        }))
+        self.assertTrue(accepts_posting({
+            "canApply": True,
+            "jobDescription": "<p>Location: Hybrid schedule in our Seattle, WA office.</p>",
+        }))
+
+    def test_servicenow_uses_the_office_card_locations(self):
+        jobs = list(parse_office_jobs(
+            '<main><h1>Kirkland, WA</h1><div class="card-job">'
+            '<h2><a href="/jobs/jbr0003517/security-engineer/">Security Engineer</a></h2>'
+            '<span class="job-location-item">Santa Clara</span>'
+            '<span class="job-location-item">Kirkland</span></div></main>'
+        ))
+        self.assertEqual(jobs[0].id, "jbr0003517")
+        self.assertTrue(matches_locations(*jobs[0].locations))
 
 
 if __name__ == "__main__":
