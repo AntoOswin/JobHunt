@@ -15,6 +15,11 @@
 | JH-07 | Migrate copies of both histories twice, run both against one shared eligible posting, and restore each backup in an isolated checkout. | Mapped IDs and existing timestamps agree with the sources. Running a profile changes only its own output and history. Either profile can be restored on its own. |
 | JH-08 | Simulate a successful empty board, a timeout or malformed response, a failed report write, and a second run of the same profile. | Failed or stale output never appears as current jobs. Other boards keep working. A failed report write leaves seen history unchanged. The concurrent same-profile run exits cleanly. |
 
+## Collector regression checks
+
+- Feed Workday a page of valid jobs and a bare requisition ID, followed by a second page. Valid jobs appear, the incomplete row is reported, and the next offset counts all rows the provider returned.
+- Verify that a transient Workday search POST can retry, a provider’s retry delay is respected, and the runner keeps its concurrency and attempt limits.
+
 ## Execution and release gate
 
 - Run `python -m unittest discover -s tests -v` and `python -m pip check` with the project interpreter. Keep deterministic fixtures for provider formats, location edge cases, and failure paths.

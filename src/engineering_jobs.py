@@ -10,10 +10,10 @@ from job_postings import Job, matches_locations
 from microsoft.microsoft_search import search_jobs as microsoft_search
 
 
-def request_session():
+def request_session(allowed_methods=Retry.DEFAULT_ALLOWED_METHODS):
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=Retry(
-        total=2, status_forcelist=(429, 502, 503, 504), backoff_factor=0.5,
+        total=2, allowed_methods=allowed_methods, status_forcelist=(429, 502, 503, 504), backoff_factor=1,
     )))
     return session
 
@@ -59,7 +59,8 @@ def ashby_jobs(board):
 
 def workday_session(base_url, board, transport):
     if transport != "chrome":
-        return request_session()
+        # Workday searches use POST but do not modify server state.
+        return request_session(Retry.DEFAULT_ALLOWED_METHODS | {"POST"})
     from curl_cffi.requests import Session
 
     session = Session(impersonate="chrome")
@@ -79,6 +80,7 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
     api_base = f"{base_url}/wday/cxs/{tenant}/{board}"
     page_size = 20
     seen_paths = set()
+    incomplete_rows = 0
     with workday_session(base_url, board, transport) as session:
         def fetch_page(keyword, offset, facets):
             response = session.post(
@@ -109,14 +111,22 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
             seen_pages = set()
             while True:
                 postings = page["jobPostings"]
-                paths = tuple(job["externalPath"] for job in postings)
-                if not paths or paths in seen_pages:
+                paths = tuple(job.get("externalPath") for job in postings)
+                page_key = tuple(
+                    path or tuple(job.get("bulletFields") or ())
+                    for job, path in zip(postings, paths)
+                )
+                if not paths or page_key in seen_pages:
                     if offset < total:
                         raise ValueError(f"{tenant} returned an incomplete listing at offset {offset}")
                     break
-                seen_pages.add(paths)
-                for job in postings:
-                    path = job["externalPath"]
+                seen_pages.add(page_key)
+                for job, path in zip(postings, paths):
+                    if job.keys() == {"bulletFields"}:
+                        incomplete_rows += 1
+                        continue
+                    if not path or not job.get("title"):
+                        raise ValueError(f"{tenant} returned a posting without a title or link at offset {offset}")
                     if path in seen_paths:
                         continue
                     seen_paths.add(path)
@@ -137,6 +147,8 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
                 if (total and offset >= total) or (not total and len(postings) < page_size):
                     break
                 page = fetch_page(keyword, offset, facets)
+    if incomplete_rows:
+        print(f"[WARN] {tenant} returned {incomplete_rows} Workday row(s) with only a requisition ID.")
 
 
 def microsoft_jobs():

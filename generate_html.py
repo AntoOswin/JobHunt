@@ -8,6 +8,7 @@ import threading
 from pathlib import Path
 from datetime import datetime
 from html import escape
+from time import sleep
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from src.collectors import COLLECTORS
@@ -21,6 +22,7 @@ OUTPUT_DIR = "output/"
 HTML_OUTPUT = OUTPUT_DIR + "jobhunt_results.html"
 ARCHIVE_DIR = OUTPUT_DIR + "archives"
 COLLECTOR_DIR = Path(OUTPUT_DIR, "washington", "collectors")
+MAX_CONCURRENT_COLLECTORS = 8
 SCRIPT_TIMEOUT = 120  # 2 minutes in seconds
 MAX_RETRIES = 3  # Total attempts for non-timeout failures
 
@@ -67,7 +69,9 @@ def run_script_with_name(entry, all_current=False):
             last_stderr = str(e)
             last_failure_type = "error"
         if attempt < MAX_RETRIES:
-            print(f"[RETRY] {entry.name} - Attempt {attempt}/{MAX_RETRIES} failed, retrying...")
+            delay = 2 ** attempt
+            print(f"[RETRY] {entry.name} - Attempt {attempt}/{MAX_RETRIES} failed, retrying in {delay}s...")
+            sleep(delay)
     return entry, False, last_stdout, last_stderr, last_failure_type
 
 def read_output_file(filepath):
@@ -230,9 +234,10 @@ def main():
     parser.add_argument("--all-current", action="store_true", help="include previously seen postings")
     args = parser.parse_args()
     print("[INFO] Starting job scripts and HTML generation...")
-    print(f"[INFO] Running {len(SCRIPTS)} scripts in parallel (timeout: {SCRIPT_TIMEOUT}s each, max retries: {MAX_RETRIES})...")
-
     total = len(SCRIPTS)
+    workers = min(total, MAX_CONCURRENT_COLLECTORS)
+    print(f"[INFO] Running {total} collectors with up to {workers} in parallel "
+          f"({SCRIPT_TIMEOUT}s per attempt, up to {MAX_RETRIES} attempts each).")
     completed_count = 0
     progress_lock = threading.Lock()
 
@@ -242,7 +247,7 @@ def main():
     # Run all scripts in parallel and collect results
     results = []
     successful_collectors = set()
-    with ThreadPoolExecutor(max_workers=total) as executor:
+    with ThreadPoolExecutor(max_workers=workers) as executor:
         # Submit all scripts
         futures = {executor.submit(run_script_with_name, entry, args.all_current): entry for entry in SCRIPTS}
 

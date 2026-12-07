@@ -17,7 +17,7 @@ Use the Washington branch’s registry and shared provider adapters as the start
 ## Run and failure handling
 
 1. Resolve the profile and state paths, then acquire a per-profile lock. A second run for the same profile exits with a useful message. Different profiles can run independently.
-2. Fetch live results using bounded concurrency and timeouts. Each collector returns a success or failure for this run. Retry transient failures within a bounded budget. A successful empty response stays distinct from parsing, network, and timeout failures.
+2. Fetch live results with up to eight concurrent collectors and a timeout per attempt. Use backoff between attempts. Workday’s read-only search POSTs may retry transient HTTP errors and must honor any server retry delay within the collector timeout. A successful empty response stays distinct from parsing, network, and timeout failures. Warn about requisition-only rows with no title or link and count those rows when advancing through a page.
 3. Filter, deduplicate against current and legacy IDs, and stage the report and successful history updates. Use results produced by this run.
 4. Archive the previous report and publish the new HTML atomically before committing successful employers’ history files one at a time. An interruption may re-show some jobs on the next run. It must never mark a job seen before its report is saved.
 5. Print a run summary and open Chrome if requested. A launch error keeps the report usable. `--no-browser` skips only the browser launch, so use isolated state for test runs.

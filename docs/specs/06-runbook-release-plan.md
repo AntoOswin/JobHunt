@@ -38,6 +38,7 @@ The Washington report is at `output/jobhunt_results.html`. The last command runs
 | Symptom | Action |
 | --- | --- |
 | Report lists an errored employer | Read its console error. Check the live career page and adapter response. Confirm pagination and filters before changing them. |
+| Several employers fail with HTTP 429 or 403 | Use the error details to distinguish throttling (429) from a refused request (403). Compare a reproducible failure with the last working interpreter in an isolated checkout if the failures started after a Python update. |
 | Zero new jobs after a successful run | Use all-current to see currently open matches, including seen ones. Check the selected search and its location rules if the list looks wrong. |
 | Chrome does not open, or opens the wrong account | Check the run configuration and Chrome profile folder. The console gives the path to the saved HTML. |
 | History missing, corrupt, or written to the wrong profile | Stop runs for that profile. Copy the affected state for diagnosis. Restore only that profile from its verified backup and validate using an isolated run. |

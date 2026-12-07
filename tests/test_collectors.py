@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from atlassian.atlassian_jobs import role_location
-from engineering_jobs import ashby_jobs, greenhouse_jobs, workday_jobs
+from engineering_jobs import ashby_jobs, greenhouse_jobs, request_session, workday_jobs, workday_session
 from google.google_jobs import collect_jobs as google_jobs
 from hpe.hpe_jobs import accepts_posting
 from job_locations import workday_location_ids
@@ -40,6 +40,15 @@ class CollectorTests(unittest.TestCase):
                          "U.S. remote")
         self.assertIsNone(role_location({**job, "overview": "This role is based in Bengaluru."}))
 
+    def test_workday_retries_rate_limited_search_posts_only_in_workday_sessions(self):
+        with request_session() as session:
+            self.assertFalse(session.get_adapter("https://").max_retries.is_retry("POST", 429))
+        with workday_session("https://example.com", "jobs", "requests") as session:
+            retry = session.get_adapter("https://").max_retries
+            self.assertTrue(retry.is_retry("POST", 429))
+            self.assertFalse(retry.is_retry("POST", 403))
+            self.assertTrue(retry.respect_retry_after_header)
+
     def test_workday_preserves_the_first_pages_count(self):
         def posting(number):
             return {"externalPath": f"/job/Software-Engineer_{number}",
@@ -47,16 +56,17 @@ class CollectorTests(unittest.TestCase):
 
         responses = [
             {"facets": [{"facetParameter": "locations", "values": [{"id": "wa", "descriptor": "Seattle, WA"}]}]},
-            {"total": 41, "jobPostings": [posting(i) for i in range(20)]},
+            {"total": 41, "jobPostings": [{"bulletFields": ["0"]}, *(posting(i) for i in range(1, 20))]},
             {"total": 0, "jobPostings": [posting(i) for i in range(20, 40)]},
             {"total": 0, "jobPostings": [posting(40)]},
         ]
         session = MagicMock()
         session.post.side_effect = [MagicMock(**{"json.return_value": response}) for response in responses]
-        with patch("engineering_jobs.workday_session") as factory:
+        with patch("engineering_jobs.workday_session") as factory, patch("builtins.print") as log:
             factory.return_value.__enter__.return_value = session
             jobs = list(workday_jobs("tenant", "wd5", "board"))
-        self.assertEqual([job.id for job in jobs], list(map(str, range(41))))
+        self.assertEqual([job.id for job in jobs], list(map(str, range(1, 41))))
+        log.assert_called_once_with("[WARN] tenant returned 1 Workday row(s) with only a requisition ID.")
         self.assertEqual([call.kwargs["json"]["offset"] for call in session.post.call_args_list], [0, 0, 20, 40])
 
     def test_greenhouse_keeps_distinct_postings_with_one_requisition(self):
