@@ -72,11 +72,11 @@ def run_script_with_name(entry, all_current=False):
 
 def read_output_file(filepath):
     print(f"[INFO] Reading output file: {filepath}")
-    if not os.path.exists(filepath):
+    try:
+        return filepath.read_text(encoding="utf-8")
+    except FileNotFoundError:
         print(f"[WARN] Output file not found: {filepath}")
-        return "No output file found."
-    with open(filepath, "r", encoding="utf-8") as f:
-        return f.read()
+        return None
 
 def parse_job_line(line):
     # Try to split line into title and link (format: Title : link)
@@ -85,26 +85,22 @@ def parse_job_line(line):
         return match.group(1).strip(), match.group(2).strip()
     return line.strip(), ''
 
-def make_html_table(lines):
-    rows = []
-    for line in lines:
-        title, link = parse_job_line(line)
+def make_html_table(jobs):
+    rows = ['<tr><th>Job Title</th><th>Job Link</th></tr>']
+    for title, link in jobs:
         title = escape(title)
-        if link:
-            link = escape(link)
-            link_html = f'<a href="{link}" target="_blank" rel="noopener">{link}</a>'
-        else:
-            link_html = ''
-        # If no new jobs found, just show the message spanning both columns
-        if title.lower().startswith('no new jobs'):
-            rows.append(f'<tr><td colspan="2">{title}</td></tr>')
-        else:
-            rows.append(f'<tr><td>{title}</td><td>{link_html}</td></tr>')
-    table = '<table border="1" cellspacing="0" cellpadding="4">'
-    table += '<tr><th>Job Title</th><th>Job Link</th></tr>'
-    table += ''.join(rows)
-    table += '</table>'
-    return table
+        link = escape(link)
+        link_html = f'<a href="{link}" target="_blank" rel="noopener">{link}</a>'
+        rows.append(f'<tr><td>{title}</td><td>{link_html}</td></tr>')
+    return '<table border="1" cellspacing="0" cellpadding="4">' + ''.join(rows) + '</table>'
+
+
+def make_status_table(heading, companies, status_class):
+    if not companies:
+        return ""
+    rows = [f'<tr><th scope="col">{escape(heading)}</th></tr>']
+    rows.extend(f'<tr><td>{escape(company)}</td></tr>' for company in companies)
+    return f'<table class="report-status {status_class}">' + ''.join(rows) + '</table>'
 
 def read_style_block():
     if not os.path.exists(STYLE_PATH):
@@ -191,15 +187,31 @@ def print_progress_bar(completed, total, bar_length=40):
 
 def write_report(successful_collectors, *, archive_previous=True):
     html_sections = []
+    no_new_jobs = []
+    errored = []
     for entry in SCRIPTS:
         name = entry.name
-        if name in successful_collectors:
-            work_dir = collector_dir(entry)
-            output = read_output_file(work_dir / entry.output)
-            lines = [line for line in output.splitlines() if line.strip()]
+        if name not in successful_collectors:
+            errored.append(name)
+            continue
+
+        output = read_output_file(collector_dir(entry) / entry.output)
+        if output is None:
+            errored.append(name)
+            continue
+
+        jobs = []
+        for line in output.splitlines():
+            title, link = parse_job_line(line)
+            if link:
+                jobs.append((title, link))
+        if jobs:
+            html_sections.append(f"<h2>{escape(name)}</h2>\n{make_html_table(jobs)}")
         else:
-            lines = ["The job board could not be checked on this run."]
-        html_sections.append(f"<h2>{escape(name)}</h2>\n{make_html_table(lines)}")
+            no_new_jobs.append(name)
+
+    html_sections.append(make_status_table("No new jobs found", no_new_jobs, "no-jobs"))
+    html_sections.append(make_status_table("Errored out", errored, "errored"))
 
     html_content = read_template().format(
         style_block=read_style_block(), content="".join(html_sections)

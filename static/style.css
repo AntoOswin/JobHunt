@@ -21,4 +21,17 @@ th {
   background-color: #04AA6D;
   color: white;
 }
+
+.report-status {
+  margin-top: 24px;
+}
+
+.report-status.no-jobs th {
+  background-color: #ffeb3b;
+  color: black;
+}
+
+.report-status.errored th {
+  background-color: #b91c1c;
+}
 </style>
