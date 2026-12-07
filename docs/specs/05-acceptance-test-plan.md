@@ -17,6 +17,8 @@
 
 ## Collector regression checks
 
+- Join HubSpot feed IDs to the English sitemap and verify the chosen link opens the posting by ID. If the sitemap is missing one ID, use HubSpot’s detail route for that ID.
+
 - Feed Workday a page of valid jobs and a bare requisition ID, followed by a second page. Valid jobs appear, the incomplete row is reported, and the next offset counts all rows the provider returned.
 - Verify that a transient Workday search POST can retry, a provider’s retry delay is respected, and the runner keeps its concurrency and attempt limits.
 

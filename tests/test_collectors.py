@@ -8,6 +8,7 @@ from atlassian.atlassian_jobs import role_location
 from engineering_jobs import ashby_jobs, greenhouse_jobs, request_session, workday_jobs, workday_session
 from google.google_jobs import collect_jobs as google_jobs
 from hpe.hpe_jobs import accepts_posting
+from hubspot.hubspot_jobs import collect_jobs as hubspot_jobs
 from job_locations import workday_location_ids
 from job_postings import is_relevant_role, matches_locations
 from servicenow.servicenow_jobs import parse_office_jobs, parse_posting
@@ -39,6 +40,25 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(role_location({**job, "overview": "This position is remote in the United States."}),
                          "U.S. remote")
         self.assertIsNone(role_location({**job, "overview": "This role is based in Bengaluru."}))
+
+    def test_hubspot_uses_official_posting_urls_by_job_id(self):
+        example = "https://careers.hubspot.com/en/jobs/8175197/principal-software-engineer-breeze/"
+        feed = {"data": {"jobs": [
+            {"id": 8175197, "title": "Principal Software Engineer, Breeze", "location": {"name": "Remote - USA"}},
+            {"id": 999, "title": "Software Engineer", "office": {"location": "Seattle, WA"}},
+        ]}}
+        sitemap = f"""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>{example}</loc></url>
+            <url><loc>https://elsewhere.example/en/jobs/8175197/wrong/</loc></url>
+        </urlset>""".encode()
+        with patch("hubspot.hubspot_jobs.fetch_jobs", return_value=feed), patch(
+            "hubspot.hubspot_jobs.requests.get", return_value=MagicMock(content=sitemap),
+        ):
+            jobs = list(hubspot_jobs())
+        self.assertEqual([job.id for job in jobs], ["8175197", "999"])
+        self.assertEqual(jobs[0].url, example)
+        self.assertEqual(jobs[0].locations, ("Remote - USA", ""))
+        self.assertEqual(jobs[1].url, "https://careers.hubspot.com/en/jobs/999/job/")
 
     def test_workday_retries_rate_limited_search_posts_only_in_workday_sessions(self):
         with request_session() as session:
