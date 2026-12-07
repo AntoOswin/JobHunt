@@ -6,7 +6,9 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from atlassian.atlassian_jobs import role_location
 from engineering_jobs import ashby_jobs, greenhouse_jobs, workday_jobs
+from google.google_jobs import collect_jobs as google_jobs
 from job_postings import is_relevant_role, matches_locations
+from snap.snap_jobs import parse_results as parse_snap_results
 
 
 class CollectorTests(unittest.TestCase):
@@ -82,6 +84,34 @@ class CollectorTests(unittest.TestCase):
             factory.return_value.__enter__.return_value.get.return_value = response
             jobs = list(ashby_jobs("board"))
         self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)], ["nationwide", "west"])
+
+    def test_google_follows_washington_search_pages(self):
+        pages = [
+            '<main><a aria-label="Learn more about Senior Software Engineer" '
+            'href="jobs/results/123-senior-software-engineer?location=Washington,+USA"></a>'
+            '<a aria-label="Go to next page" href="?page=2"></a></main>',
+            '<main><a aria-label="Learn more about Cloud Platform Engineer" '
+            'href="jobs/results/456-cloud-platform-engineer"></a></main>',
+        ]
+        with patch("google.google_jobs.request_session") as factory:
+            session = factory.return_value.__enter__.return_value
+            session.get.side_effect = [MagicMock(text=page) for page in pages]
+            jobs = list(google_jobs())
+        self.assertEqual([job.id for job in jobs], ["123", "456"])
+        self.assertTrue(jobs[0].url.endswith("/jobs/results/123-senior-software-engineer"))
+        self.assertEqual([call.kwargs["params"] for call in session.get.call_args_list], [
+            {"location": "Washington, USA", "page": 1},
+            {"location": "Washington, USA", "page": 2},
+        ])
+
+    def test_snap_checks_each_listed_office(self):
+        jobs = parse_snap_results(
+            '<main><table><tr><th>Role</th><th>Location</th></tr>'
+            '<tr><td><a href="/job?id=Q123">Backend Engineer</a></td><td>Los Angeles; Bellevue</td></tr>'
+            '<tr><td><a href="/job?id=Q456">Platform Engineer</a></td><td>Washington</td></tr>'
+            '</table></main>'
+        )
+        self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)], ["Q123"])
 
 
 if __name__ == "__main__":

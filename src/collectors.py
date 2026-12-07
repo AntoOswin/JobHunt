@@ -75,6 +75,16 @@ COLLECTORS = (
     shared("robinhood", "Robinhood", "greenhouse_jobs", "robinhood"),
     shared("supabase", "Supabase", "ashby_jobs", "supabase"),
     shared("tailscale", "Tailscale", "greenhouse_jobs", "tailscale"),
+    shared("adobe", "Adobe", "workday_jobs", "adobe", "wd5", "external_experienced"),
+    shared("block", "Block", "greenhouse_jobs", "block"),
+    shared("cisco", "Cisco", "workday_jobs", "cisco", "wd5", "Cisco_Careers"),
+    company("google", "Google", "google_jobs", "google_last_results"),
+    shared("remitly", "Remitly", "workday_jobs", "remitly", "wd5", "Remitly_Careers"),
+    shared("smartsheet", "Smartsheet", "greenhouse_jobs", "smartsheet"),
+    company("snap", "Snap", "snap_jobs", "snap_last_results"),
+    shared("thetradedesk", "The Trade Desk", "greenhouse_jobs", "thetradedesk"),
+    shared("zillow", "Zillow", "workday_jobs", "zillow", "wd5", "zillow_group_external"),
+    shared("zoom", "Zoom", "workday_jobs", "zoom", "wd5", "Zoom"),
     # Vikram currently works at Microsoft.
     shared("microsoft", "Microsoft", "microsoft_jobs", enabled=False),
 )
