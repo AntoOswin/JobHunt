@@ -10,7 +10,7 @@ from google.google_jobs import collect_jobs as google_jobs
 from hpe.hpe_jobs import accepts_posting
 from job_locations import workday_location_ids
 from job_postings import is_relevant_role, matches_locations
-from servicenow.servicenow_jobs import parse_office_jobs
+from servicenow.servicenow_jobs import parse_office_jobs, parse_posting
 from snap.snap_jobs import parse_results as parse_snap_results
 
 
@@ -145,6 +145,18 @@ class CollectorTests(unittest.TestCase):
         ))
         self.assertEqual(jobs[0].id, "jbr0003517")
         self.assertTrue(matches_locations(*jobs[0].locations))
+
+
+    def test_servicenow_detail_uses_locations_from_the_posting_header(self):
+        url = "https://careers.servicenow.com/jobs/jbr0001232/inference-software-engineer/"
+        header = '<main><section class="hero-job"><h1>Inference Software Engineer</h1>'
+        related = '</section><article><span class="job-location-item">Kirkland</span></article></main>'
+        self.assertIsNone(parse_posting(
+            header + '<span class="job-location-item">Santa Clara</span>' + related, url,
+        ))
+        job = parse_posting(header + '<span class="job-location-item">Kirkland</span>' + related, url)
+        self.assertEqual(job.locations, ("Kirkland",))
+        self.assertEqual(job.id, "jbr0001232")
 
 
 if __name__ == "__main__":

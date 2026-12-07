@@ -74,7 +74,7 @@ def workday_session(base_url, board, transport):
 
 
 def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
-                 location_facet="locations", verify_posting=None):
+                 location_facet="locations", verify_posting=None, required_facet=None):
     base_url = f"https://{tenant}.{host}.myworkdayjobs.com"
     api_base = f"{base_url}/wday/cxs/{tenant}/{board}"
     page_size = 20
@@ -90,10 +90,17 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
             return response.json()
 
         for keyword in queries:
-            locations = workday_location_ids(fetch_page(keyword, 0, {}), matches_locations, location_facet)
+            initial = fetch_page(keyword, 0, {})
+            locations = workday_location_ids(initial, matches_locations, location_facet)
             if not locations:
                 continue
             facets = {location_facet: locations}
+            if required_facet is not None:
+                parameter, label = required_facet
+                values = workday_location_ids(initial, lambda descriptor: descriptor == label, parameter)
+                if not values:
+                    continue
+                facets[parameter] = values
             page = fetch_page(keyword, 0, facets)
             # Workday omits the count on later pages and can wrap to page 1
             # after the final offset. Use the total from the first page.

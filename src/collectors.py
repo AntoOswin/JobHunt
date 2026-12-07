@@ -18,8 +18,8 @@ class Collector:
     enabled: bool = True
 
 
-def company(key, name, script, output, history=None):
-    return Collector(key, name, f"{key}.{script}", f"{output}.txt", f"{history or script}_visited.json")
+def company(key, name, script, output, history=None, *, enabled=True):
+    return Collector(key, name, f"{key}.{script}", f"{output}.txt", f"{history or script}_visited.json", enabled=enabled)
 
 
 def shared(key, name, provider, *args, enabled=True):
@@ -51,7 +51,7 @@ COLLECTORS = (
     Collector("databricks", "Databricks", "engineering_jobs:greenhouse_jobs", "databricks_california_last_results.txt", "databricks_california_jobs_visited.json", ("databricks", "internal_job_id")),
     company("paloalto", "Palo Alto Networks", "paloalto_california_jobs", "paloalto_california_last_results"),
     company("stripe", "Stripe", "stripe_california_jobs", "stripe_california_last_results"),
-    Collector("rubrik", "Rubrik", "engineering_jobs:greenhouse_jobs", "rubrik_california_last_results.txt", "rubrik_california_jobs_visited.json", ("rubrik",)),
+    Collector("rubrik", "Rubrik", "engineering_jobs:greenhouse_jobs", "rubrik_california_last_results.txt", "rubrik_california_jobs_visited.json", ("rubrik",), enabled=False),
     workday("salesforce", "Salesforce", "salesforce", "wd12", "External_Career_Site", "salesforce_california_jobs_last_results.txt", "salesforce_california_jobs_visited.json"),
     company("palantir", "Palantir", "palantir_california_jobs", "palantir_california_last_results"),
     shared("f5", "F5", "workday_jobs", "ffive", "wd5", "f5jobs", ("", "software")),
@@ -85,7 +85,7 @@ COLLECTORS = (
     shared("thetradedesk", "The Trade Desk", "greenhouse_jobs", "thetradedesk"),
     shared("zillow", "Zillow", "workday_jobs", "zillow", "wd5", "zillow_group_external"),
     shared("zoom", "Zoom", "workday_jobs", "zoom", "wd5", "Zoom"),
-    company("hpe", "HPE / Juniper", "hpe_jobs", "hpe_last_results"),
+    company("hpe", "HPE / Juniper", "hpe_jobs", "hpe_last_results", enabled=False),
     company("redhat", "Red Hat", "redhat_jobs", "redhat_last_results"),
     company("servicenow", "ServiceNow", "servicenow_jobs", "servicenow_last_results"),
     company("walmart", "Walmart Global Tech", "walmart_jobs", "walmart_last_results"),
