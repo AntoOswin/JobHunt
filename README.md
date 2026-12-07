@@ -2,6 +2,17 @@
 
 The report collects current engineering and adjacent technical openings from company career sites. It targets Washington and U.S. remote openings. Oracle is searched nationwide. Microsoft is disabled in Vikram's report.
 
+## Specifications
+
+Update the relevant spec and acceptance criteria before changing JobHunt. The setup instructions below cover the current Washington branch. The specs also define the proposed shared-profile release.
+
+1. [Business requirements and one-pager](docs/specs/01-business-one-pager.md)
+2. [Product requirements](docs/specs/02-product-requirements.md)
+3. [Design and UX specification](docs/specs/03-design-ux.md)
+4. [Technical specification and RFC](docs/specs/04-technical-rfc.md)
+5. [Acceptance criteria and test plan](docs/specs/05-acceptance-test-plan.md)
+6. [Runbook and release plan](docs/specs/06-runbook-release-plan.md)
+
 ## Run the report
 
 From the project directory in PowerShell, set up the Python environment and run the report.
