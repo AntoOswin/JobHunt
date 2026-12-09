@@ -50,6 +50,23 @@ def matches_location(*locations):
     return False
 
 
+REMOTE_EXCLUSIONS = re.compile(
+    r"\b(?:not eligible to be hired in|cannot be based in|not currently hiring in|"
+    r"not available in|excludes?|excluding|except(?: for)?)\s+([^\n;]+?)(?=\.(?:\s|$)|[;\n]|$)",
+    re.IGNORECASE,
+)
+WASHINGTON_ELIGIBILITY = re.compile(r"\b(?:Washington(?!\s*,?\s*D\.?\s*C\.?)|WA)\b", re.IGNORECASE)
+
+
+def washington_eligible_locations(locations, description):
+    """Apply explicit hiring exclusions to remote locations only."""
+    locations = tuple(locations)
+    restrictions = REMOTE_EXCLUSIONS.findall("\n".join((*locations, description)))
+    if any(WASHINGTON_ELIGIBILITY.search(text) for text in restrictions):
+        return tuple(place for place in locations if not REMOTE.search(place))
+    return locations
+
+
 def workday_location_ids(response, matches=matches_location, facet_parameter="locations"):
     """Return matching IDs from a Workday location facet, including nested facets."""
     facets = response["facets"]

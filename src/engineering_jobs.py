@@ -1,11 +1,14 @@
 from collections import Counter
+from html import unescape
 from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
 
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from job_locations import workday_location_ids
+from job_locations import washington_eligible_locations, workday_location_ids
 from job_postings import Job, matches_locations
 from microsoft.microsoft_search import search_jobs as microsoft_search
 
@@ -18,25 +21,37 @@ def request_session(allowed_methods=Retry.DEFAULT_ALLOWED_METHODS):
     return session
 
 
-def greenhouse_jobs(board, previous_id_field=None):
+def greenhouse_jobs(board, previous_id_field=None, check_remote=False):
     url = f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs"
     with request_session() as session:
-        response = session.get(url, timeout=20)
+        response = session.get(url + ("?content=true" if check_remote else ""), timeout=20)
         response.raise_for_status()
         jobs = response.json()["jobs"]
         previous_ids = Counter(job.get(previous_id_field) for job in jobs) if previous_id_field else {}
         for job in jobs:
             location = (job.get("location") or {}).get("name") or ""
+            locations = (location,)
+            posting_url = job["absolute_url"]
+            if board == "elastic":
+                # Elastic's country-only U.S. listing is its distributed office.
+                if location == "United States":
+                    locations = ("United States (Remote)",)
+                posting_url = f"https://job-boards.greenhouse.io/elastic/jobs/{job['id']}"
+            if check_remote:
+                description = BeautifulSoup(unescape(job.get("content") or ""), "html.parser").get_text("\n", strip=True)
+                locations = washington_eligible_locations(
+                    tuple(place for value in locations for place in value.split(";")), description,
+                )
             previous_id = job.get(previous_id_field) if previous_id_field else None
             # One requisition can have several listings. Carry over history
             # only when the previous ID identifies a single current posting.
             aliases = (str(previous_id),) if previous_id and previous_ids[previous_id] == 1 else ()
             yield Job(
-                str(job["id"]), job["title"], job["absolute_url"], (location,), previous_ids=aliases,
+                str(job["id"]), job["title"], posting_url, locations, previous_ids=aliases,
             )
 
 
-def ashby_jobs(board):
+def ashby_jobs(board, check_remote=False):
     url = f"https://api.ashbyhq.com/posting-api/job-board/{board}"
     with request_session() as session:
         response = session.get(url, timeout=25)
@@ -54,6 +69,8 @@ def ashby_jobs(board):
                     f"{location} (Remote)" if location.strip().lower() in {"united states", "usa", "us"} else location
                     for location in locations
                 ]
+            if check_remote:
+                locations = washington_eligible_locations(locations, job.get("descriptionPlain") or "")
             yield Job(job["id"], title, job["jobUrl"], tuple(locations))
 
 

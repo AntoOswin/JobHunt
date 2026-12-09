@@ -23,8 +23,9 @@ def company(key, name, script, output, history=None, *, enabled=True):
 
 
 def shared(key, name, provider, *args, enabled=True):
+    source = provider if ":" in provider else f"engineering_jobs:{provider}"
     return Collector(
-        key, name, f"engineering_jobs:{provider}", f"{key}_engineering_last_results.txt",
+        key, name, source, f"{key}_engineering_last_results.txt",
         f"{key}_engineering_jobs_visited.json", args, enabled,
     )
 
@@ -89,6 +90,18 @@ COLLECTORS = (
     company("redhat", "Red Hat", "redhat_jobs", "redhat_last_results"),
     company("servicenow", "ServiceNow", "servicenow_jobs", "servicenow_last_results"),
     company("walmart", "Walmart Global Tech", "walmart_jobs", "walmart_last_results"),
+    shared("bytedance", "ByteDance", "career_site_jobs:bytedance_jobs"),
+    shared("plaid", "Plaid", "ashby_jobs", "plaid", True),
+    shared("brex", "Brex", "greenhouse_jobs", "brex", None, True),
+    shared("axon", "Axon", "greenhouse_jobs", "axon", None, True),
+    shared("costco", "Costco IT", "career_site_jobs:taleo_jobs", "COSTCO", 51),
+    shared("disney", "Disney / ESPN", "career_site_jobs:disney_jobs"),
+    shared("finvari", "Finvari", "ashby_jobs", "finvari", True),
+    shared("render", "Render", "ashby_jobs", "render", True),
+    shared("coinbase", "Coinbase", "greenhouse_jobs", "coinbase", None, True),
+    shared("akamai", "Akamai", "career_site_jobs:oracle_ce_jobs", "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com", "CX_1"),
+    shared("twilio", "Twilio", "greenhouse_jobs", "twilio", None, True),
+    shared("elastic", "Elastic", "greenhouse_jobs", "elastic", None, True),
     # Vikram currently works at Microsoft.
     shared("microsoft", "Microsoft", "microsoft_jobs", enabled=False),
 )

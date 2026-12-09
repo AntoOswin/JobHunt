@@ -26,7 +26,8 @@ ROLE = re.compile(
 )
 UNRELATED = re.compile(
     r"\b(?:sales engineer|sales engineering|"
-    r"customer success engineer|software sales|technical marketing|recruiter|intern(?:ship)?|"
+    r"customer success engineer|software sales|technical marketing|strategic finance|"
+    r"developer (?:advocate|evangelist|relations)|recruiter|intern(?:ship)?|"
     r"new grads?|graduate (?:program|rotation)|electrical engineer|mechanical engineer|"
     r"facilities engineer|civil engineer|structural engineer)\b",
     re.IGNORECASE,

@@ -17,6 +17,8 @@
 
 ## Collector regression checks
 
+- Employer expansion: verify all 12 added boards are enabled in the shared runner. Check a Washington or U.S. remote role and a direct posting URL for each employer. Confirm overseas, other-state office-only, and Washington-excluded remote listings stay out. Use ByteDance’s Experienced category to exclude its campus posts.
+
 - Join HubSpot feed IDs to the English sitemap and verify the chosen link opens the posting by ID. If the sitemap is missing one ID, use HubSpot’s detail route for that ID.
 
 - Feed Workday a page of valid jobs and a bare requisition ID, followed by a second page. Valid jobs appear, the incomplete row is reported, and the next offset counts all rows the provider returned.

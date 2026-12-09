@@ -9,7 +9,7 @@ from engineering_jobs import ashby_jobs, greenhouse_jobs, request_session, workd
 from google.google_jobs import collect_jobs as google_jobs
 from hpe.hpe_jobs import accepts_posting
 from hubspot.hubspot_jobs import collect_jobs as hubspot_jobs
-from job_locations import workday_location_ids
+from job_locations import washington_eligible_locations, workday_location_ids
 from job_postings import is_relevant_role, matches_locations
 from servicenow.servicenow_jobs import parse_office_jobs, parse_posting
 from snap.snap_jobs import parse_results as parse_snap_results
@@ -33,6 +33,17 @@ class CollectorTests(unittest.TestCase):
         for location in ("Remote", "Remote - California", "Remote - India", "Remote, APAC", "Washington, DC", "Portland, OR"):
             with self.subTest(location=location):
                 self.assertFalse(matches_locations(location))
+
+    def test_remote_exclusions_keep_seattle_offices_and_distinguish_washington_dc(self):
+        locations = ("Remote - US", "Seattle Office", "New York, NY")
+        self.assertEqual(
+            washington_eligible_locations(locations, "This role is not eligible to be hired in CA or Washington."),
+            ("Seattle Office", "New York, NY"),
+        )
+        self.assertEqual(
+            washington_eligible_locations(locations, "Remote, except Washington D.C."), locations,
+        )
+        self.assertEqual(washington_eligible_locations(("Remote - US (excluding WA)",), ""), ())
 
     def test_atlassian_role_requires_us_remote_or_washington_evidence(self):
         job = {"locations": ["Remote - Americas - Remote"]}
