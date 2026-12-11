@@ -102,6 +102,13 @@ COLLECTORS = (
     shared("akamai", "Akamai", "career_site_jobs:oracle_ce_jobs", "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com", "CX_1"),
     shared("twilio", "Twilio", "greenhouse_jobs", "twilio", None, True),
     shared("elastic", "Elastic", "greenhouse_jobs", "elastic", None, True),
+    shared("deloitte", "Deloitte", "deloitte.deloitte_jobs:collect_jobs"),
+    shared("ukg", "UKG", "career_site_jobs:ukg_jobs"),
+    shared("amperity", "Amperity", "greenhouse_jobs", "amperity", None, True),
+    shared("gusto", "Gusto", "greenhouse_jobs", "gusto", None, True),
+    shared("vercel", "Vercel", "greenhouse_jobs", "vercel", None, True),
+    shared("datagrail", "DataGrail", "greenhouse_jobs", "datagrail", None, True),
+    shared("engine", "Engine", "greenhouse_jobs", "engine", None, True),
     # Vikram currently works at Microsoft.
     shared("microsoft", "Microsoft", "microsoft_jobs", enabled=False),
 )

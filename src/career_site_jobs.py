@@ -1,3 +1,4 @@
+import json
 from urllib.parse import parse_qs, urljoin, urlsplit
 import re
 
@@ -210,4 +211,60 @@ def bytedance_jobs():
 
                 offset += len(rows)
                 if offset >= total:
+                    break
+
+
+UKG_CAREERS = "https://apply.ukg.com"
+
+
+def ukg_locations(position):
+    locations = position.get("locations") or ()
+    if position.get("workLocationOption") in {"remote", "remote_local"}:
+        return tuple(
+            "United States (Remote)" if place.strip().casefold() in {"united states", "us", "usa"} else place
+            for place in locations
+        )
+    return tuple(locations)
+
+
+def ukg_jobs():
+    seen = set()
+    with request_session() as session:
+        for search_location in ("Washington, United States", "Remote"):
+            offset = 0
+            page_ids = set()
+            while True:
+                response = session.get(f"{UKG_CAREERS}/api/pcsx/search", params={
+                    "domain": "ukg.com", "query": "", "location": search_location, "start": offset,
+                }, timeout=20)
+                response.raise_for_status()
+                data = response.json()["data"]
+                positions = data["positions"]
+                ids = {position["id"] for position in positions}
+                if not ids - page_ids and offset < data["count"]:
+                    raise ValueError("UKG returned an incomplete or repeated results page")
+                page_ids.update(ids)
+                for position in positions:
+                    title = position["name"]
+                    job_id = position["id"]
+                    locations = ukg_locations(position)
+                    if job_id in seen or not is_relevant_role(title) or not matches_locations(*locations):
+                        continue
+                    seen.add(job_id)
+                    url = urljoin(UKG_CAREERS, position["positionUrl"])
+                    if any("remote" in place.casefold() for place in locations):
+                        detail = session.get(url, timeout=20)
+                        if detail.status_code in (404, 410):
+                            continue
+                        detail.raise_for_status()
+                        soup = BeautifulSoup(detail.content, "html.parser")
+                        description = soup.select_one('script[type="application/ld+json"]')
+                        if description is None:
+                            raise ValueError("UKG did not return the remote posting details")
+                        posting = json.loads(description.get_text())
+                        description = BeautifulSoup(posting.get("description") or "", "html.parser").get_text("\n", strip=True)
+                        locations = washington_eligible_locations(locations, description)
+                    yield Job(str(job_id), title, url, locations)
+                offset += len(positions)
+                if offset >= data["count"]:
                     break

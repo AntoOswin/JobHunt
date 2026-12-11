@@ -4,7 +4,9 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from career_site_jobs import bytedance_jobs, disney_jobs, oracle_ce_jobs, taleo_jobs
+from career_site_jobs import bytedance_jobs, disney_jobs, oracle_ce_jobs, taleo_jobs, ukg_locations
+from deloitte.deloitte_jobs import posting_locations as deloitte_posting_locations
+from deloitte.deloitte_jobs import search_jobs as deloitte_search_jobs
 from job_postings import Job, is_relevant_role, matches_locations
 
 
@@ -91,3 +93,49 @@ class CareerSiteTests(unittest.TestCase):
         self.assertFalse(is_relevant_role("Strategic Finance Lead, Product & Engineering"))
         self.assertFalse(is_relevant_role("Developer Evangelist"))
         self.assertTrue(is_relevant_role("Senior Software Engineer, Developer Productivity"))
+
+    def test_deloitte_checks_secondary_offices_and_requires_remote_evidence(self):
+        listing = ("Multiple Locations",)
+        offices = b"""
+        <main>
+            <div class="article__header--locations">
+                <p>Washington, District of Columbia, United States</p>
+                <p>Seattle, Washington, United States</p>
+            </div>
+            <div class="article__content--wysiwyg">Join our infrastructure engineering team.</div>
+        </main>
+        """
+        office_locations = deloitte_posting_locations(offices, listing)
+        self.assertIn("Seattle, Washington, United States", office_locations)
+        self.assertTrue(matches_locations(*office_locations))
+        texas_only = b"<main>Join a remote team at our Dallas office.</main>"
+        self.assertFalse(matches_locations(*deloitte_posting_locations(texas_only, ("Dallas, Texas",))))
+        national = b"<main>This role may be performed remotely from anywhere in the United States.</main>"
+        self.assertTrue(matches_locations(*deloitte_posting_locations(national, listing)))
+        excluded = b"<main>This position is remote in the United States, excluding Washington.</main>"
+        self.assertFalse(matches_locations(*deloitte_posting_locations(excluded, listing)))
+
+    def test_deloitte_paginates_even_when_a_page_has_no_engineering_titles(self):
+        posting = Job("3", "Software Engineer", "https://apply.deloitte.com/careers/JobDetail/3", ("Seattle, WA",))
+        pages = {
+            0: ({"1"}, [], 21),
+            10: ({"2"}, [], 21),
+            20: ({"3"}, [posting], 21),
+        }
+
+        with patch("deloitte.deloitte_jobs.search_page", side_effect=lambda params, offset: pages[offset]):
+            self.assertEqual(list(deloitte_search_jobs({"search": "software"})), [posting])
+
+    def test_ukg_distinguishes_remote_country_scope_from_hybrid_and_local_remote(self):
+        self.assertTrue(matches_locations(*ukg_locations({
+            "workLocationOption": "remote_local", "locations": ["United States"],
+        })))
+        self.assertFalse(matches_locations(*ukg_locations({
+            "workLocationOption": "hybrid", "locations": ["Lowell,MA,United States", "United States"],
+        })))
+        self.assertFalse(matches_locations(*ukg_locations({
+            "workLocationOption": "remote_local", "locations": ["Lowell,MA,United States"],
+        })))
+        self.assertTrue(matches_locations(*ukg_locations({
+            "workLocationOption": "hybrid", "locations": ["Lowell,MA,United States", "Seattle,WA,United States"],
+        })))

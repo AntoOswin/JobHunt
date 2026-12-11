@@ -17,6 +17,8 @@
 
 ## Collector regression checks
 
+- Deloitte and UKG expansion: check a Washington posting from each board and its direct job link. Verify secondary offices and nationwide U.S. remote evidence. Exclude U.S.-based hybrid postings without a Washington office.
+
 - Employer expansion: verify all 12 added boards are enabled in the shared runner. Check a Washington or U.S. remote role and a direct posting URL for each employer. Confirm overseas, other-state office-only, and Washington-excluded remote listings stay out. Use ByteDance’s Experienced category to exclude its campus posts.
 
 - Join HubSpot feed IDs to the English sitemap and verify the chosen link opens the posting by ID. If the sitemap is missing one ID, use HubSpot’s detail route for that ID.
