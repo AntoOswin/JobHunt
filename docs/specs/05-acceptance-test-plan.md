@@ -17,7 +17,9 @@
 
 ## Collector regression checks
 
-- Check that Amperity report links open the named posting and its application. For Vercel, include U.S. office listings with an explicit remote option in the role description. Exclude office-only roles, generic remote-friendly language, and postings that exclude Washington.
+- Check that Amperity report links open the named posting and its application. For Vercel, require a listed Washington location or explicit U.S. remote eligibility. Exclude hybrid roles that mention remote work without confirming the eligible geography.
+
+- An advertised U.S. remote role must respect mandatory state, region, and time-zone residence requirements in the posting. A preference or required working hours alone does not restrict residence. A home-office flag with only an out-of-state Apple city does not establish eligibility.
 
 - Deloitte and UKG expansion: check a Washington posting from each board and its direct job link. Verify secondary offices and nationwide U.S. remote evidence. Exclude U.S.-based hybrid postings without a Washington office.
 

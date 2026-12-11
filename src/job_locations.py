@@ -51,18 +51,50 @@ def matches_location(*locations):
 
 
 REMOTE_EXCLUSIONS = re.compile(
-    r"\b(?:not eligible to be hired in|cannot be based in|not currently hiring in|"
+    r"\b(?:not eligible (?:to be hired )?in|cannot (?:be based|hire|employ) in|not currently hiring in|"
     r"not available in|excludes?|excluding|except(?: for)?)\s+([^\n;]+?)(?=\.(?:\s|$)|[;\n]|$)",
     re.IGNORECASE,
 )
-WASHINGTON_ELIGIBILITY = re.compile(r"\b(?:Washington(?!\s*,?\s*D\.?\s*C\.?)|WA)\b", re.IGNORECASE)
+WASHINGTON_ELIGIBILITY = re.compile(r"\b(?:Washington(?!\s*,?\s*D\.?\s*C\.?)|WA|Seattle)\b", re.IGNORECASE)
+REMOTE_RESIDENCY_REQUIREMENT = re.compile(
+    r"\b(?:(?:must|(?:is|are) required to)\s+(?:currently\s+)?(?:live|reside|be (?:based|located))"
+    r"\s+(?:in|within|on)|(?:remote (?:work|hiring)|(?:this|the) (?:remote )?(?:role|position))"
+    r"\s+(?:(?:is|are)\s+)?(?:only (?:available|open|eligible)|limited)\s+(?:to|in))\s+([^\n;.!?]+)",
+    re.IGNORECASE,
+)
+NON_WASHINGTON_REGION = re.compile(
+    r"\b(?:east(?:ern)? coast|north[- ]?east(?:ern)?|midwest(?:ern)?|"
+    r"(?:eastern|central|mountain) time(?: ?zones?)?|"
+    r"alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|"
+    r"georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|"
+    r"massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|"
+    r"new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|"
+    r"oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|"
+    r"texas|utah|vermont|virginia|west virginia|wisconsin|wyoming|"
+    r"san francisco|boston|austin|dallas|district of columbia)\b",
+    re.IGNORECASE,
+)
+WASHINGTON_REMOTE_REGION = re.compile(
+    r"\b(?:pacific time(?: ?zones?)?|west coast|anywhere in the united states)\b", re.IGNORECASE,
+)
 
 
 def washington_eligible_locations(locations, description):
-    """Apply explicit hiring exclusions to remote locations only."""
+    """Keep Washington offices and remove remote options with incompatible hiring requirements."""
     locations = tuple(locations)
-    restrictions = REMOTE_EXCLUSIONS.findall("\n".join((*locations, description)))
-    if any(WASHINGTON_ELIGIBILITY.search(text) for text in restrictions):
+    if not any(REMOTE.search(place) for place in locations):
+        return locations
+    text = "\n".join((*locations, description))
+    exclusions = REMOTE_EXCLUSIONS.findall(text)
+    requirements = REMOTE_RESIDENCY_REQUIREMENT.findall(text)
+    washington_excluded = any(WASHINGTON_ELIGIBILITY.search(place) for place in exclusions)
+    incompatible_residence = any(
+        NON_WASHINGTON_REGION.search(place)
+        and not WASHINGTON_ELIGIBILITY.search(place)
+        and not WASHINGTON_REMOTE_REGION.search(place)
+        for place in requirements
+    )
+    if washington_excluded or incompatible_residence:
         return tuple(place for place in locations if not REMOTE.search(place))
     return locations
 

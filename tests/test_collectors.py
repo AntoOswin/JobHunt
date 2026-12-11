@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from apple.apple_jobs import collect_jobs as apple_jobs
 from atlassian.atlassian_jobs import role_location
 from engineering_jobs import ashby_jobs, greenhouse_jobs, request_session, workday_jobs, workday_session
 from google.google_jobs import collect_jobs as google_jobs
@@ -44,6 +45,19 @@ class CollectorTests(unittest.TestCase):
             washington_eligible_locations(locations, "Remote, except Washington D.C."), locations,
         )
         self.assertEqual(washington_eligible_locations(("Remote - US (excluding WA)",), ""), ())
+
+    def test_remote_residency_rules_keep_washington_and_optional_preferences(self):
+        remote = "Remote - United States"
+        for description, expected in (
+            ("Must be based in California or Massachusetts.", False),
+            ("This role is only open to candidates based in Colorado and Arizona.", False),
+            ("Must reside in the Eastern or Pacific time zone.", True),
+            ("Must work Eastern time zone hours.", True),
+            ("Applicants based on the East Coast are preferred.", True),
+            ("Must reside in Washington or Oregon.", True),
+        ):
+            with self.subTest(description=description):
+                self.assertEqual(matches_locations(*washington_eligible_locations((remote,), description)), expected)
 
     def test_atlassian_role_requires_us_remote_or_washington_evidence(self):
         job = {"locations": ["Remote - Americas - Remote"]}
@@ -126,7 +140,7 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(job.id, "7931915")
         self.assertEqual(job.url, "https://job-boards.greenhouse.io/embed/job_app?for=amperity&token=7931915")
 
-    def test_vercel_checks_hybrid_job_descriptions_for_an_explicit_remote_option(self):
+    def test_vercel_hybrid_and_unscoped_remote_wording_do_not_prove_us_remote(self):
         commute = "If you&rsquo;re located beyond that distance, the role is fully remote."
         options = "You will be located onsite, hybrid, or remote."
         response = MagicMock()
@@ -141,14 +155,48 @@ class CollectorTests(unittest.TestCase):
                 ("backend", "Hybrid - San Francisco", "This is a hybrid role with 3 in-office days per week."),
                 ("generic", "Hybrid - San Francisco", "In-office days apply even if the role is listed as remote."),
                 ("outside_us", "Hybrid - London", commute),
-                ("restricted", "Hybrid - San Francisco", f"{commute} Remote hiring excludes Washington."),
+                ("restricted", "Remote - United States", "Remote hiring excludes Washington."),
             )
         ]}
         with patch("engineering_jobs.request_session") as factory:
             factory.return_value.__enter__.return_value.get.return_value = response
             jobs = list(greenhouse_jobs("vercel", check_remote=True))
         self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)],
-                         ["cdn", "platform", "remote", "seattle"])
+                         ["remote", "seattle"])
+
+    def test_greenhouse_and_ashby_apply_residence_requirements_by_default(self):
+        northeast = "The candidate must reside in the Northeast part of the United States."
+        eastern = "Location: Must reside in the Eastern Time Zone."
+        greenhouse_posting = {
+            "id": 8941364002, "title": "Solutions Architect", "absolute_url": "https://example.com/gitlab",
+            "location": {"name": "Remote, United States"}, "content": f"<p>{northeast}</p>",
+        }
+        ashby_posting = {
+            "id": "temporal", "title": "Senior Developer Success Engineer", "jobUrl": "https://example.com/temporal",
+            "isListed": True, "isRemote": True, "location": "United States", "descriptionPlain": eastern,
+        }
+        for adapter, posting in ((greenhouse_jobs, greenhouse_posting), (ashby_jobs, ashby_posting)):
+            with self.subTest(adapter=adapter.__name__), patch("engineering_jobs.request_session") as factory:
+                session = factory.return_value.__enter__.return_value
+                session.get.return_value.json.return_value = {"jobs": [posting]}
+                job, = adapter("board")
+                self.assertFalse(matches_locations(*job.locations))
+
+    def test_home_office_requires_apple_to_list_a_compatible_location(self):
+        def posting(job_id, place, home_office):
+            return {
+                "positionId": job_id, "postingTitle": "Software Engineer", "transformedPostingTitle": "software-engineer",
+                "homeOffice": home_office, "locations": [{"name": place, "countryName": "United States of America"}],
+            }
+
+        rows = [
+            [posting("wa", "Seattle", False)],
+            [posting("ca", "Cupertino", True), posting("national", "United States of America", True)],
+        ]
+        with patch("apple.apple_jobs.fetch_jobs", side_effect=[
+            {"res": {"searchResults": batch, "totalRecords": len(batch)}} for batch in rows
+        ]):
+            self.assertEqual([job.id for job in apple_jobs()], ["wa", "national"])
 
     def test_ashby_respects_explicit_east_coast_restriction(self):
         response = MagicMock()
