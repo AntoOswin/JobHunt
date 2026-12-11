@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from html import unescape
 from urllib.parse import urljoin
@@ -21,6 +22,20 @@ def request_session(allowed_methods=Retry.DEFAULT_ALLOWED_METHODS):
     return session
 
 
+VERCEL_US_OFFICES = {"austin", "new york city", "san francisco"}
+VERCEL_REMOTE_OPTION = re.compile(
+    r"\b(?:if you['’]re located beyond that distance,\s*the role is fully remote"
+    r"|will be located onsite,\s*hybrid,\s*or remote)\b",
+    re.IGNORECASE,
+)
+
+
+def vercel_offers_us_remote(location, description):
+    mode, _, office_names = location.casefold().partition(" - ")
+    offices = {office.strip() for office in office_names.split(",")}
+    return mode == "hybrid" and offices <= VERCEL_US_OFFICES and bool(VERCEL_REMOTE_OPTION.search(description))
+
+
 def greenhouse_jobs(board, previous_id_field=None, check_remote=False):
     url = f"https://boards-api.greenhouse.io/v1/boards/{board}/jobs"
     with request_session() as session:
@@ -32,16 +47,20 @@ def greenhouse_jobs(board, previous_id_field=None, check_remote=False):
             location = (job.get("location") or {}).get("name") or ""
             locations = (location,)
             posting_url = job["absolute_url"]
-            if board == "elastic":
+            if board == "amperity":
+                # Open the job form Amperity embeds, without the careers index or its cookie prompt.
+                posting_url = f"https://job-boards.greenhouse.io/embed/job_app?for=amperity&token={job['id']}"
+            elif board == "elastic":
                 # Elastic's country-only U.S. listing is its distributed office.
                 if location == "United States":
                     locations = ("United States (Remote)",)
                 posting_url = f"https://job-boards.greenhouse.io/elastic/jobs/{job['id']}"
             if check_remote:
                 description = BeautifulSoup(unescape(job.get("content") or ""), "html.parser").get_text("\n", strip=True)
-                locations = washington_eligible_locations(
-                    tuple(place for value in locations for place in value.split(";")), description,
-                )
+                locations = tuple(place for value in locations for place in value.split(";"))
+                if board == "vercel" and vercel_offers_us_remote(location, description):
+                    locations = (*locations, "Remote - United States")
+                locations = washington_eligible_locations(locations, description)
             previous_id = job.get(previous_id_field) if previous_id_field else None
             # One requisition can have several listings. Carry over history
             # only when the previous ID identifies a single current posting.

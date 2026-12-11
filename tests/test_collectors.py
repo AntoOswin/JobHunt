@@ -113,6 +113,43 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([job.id for job in jobs], ["100", "101", "102"])
         self.assertEqual([job.previous_ids for job in jobs], [(), (), ("11",)])
 
+    def test_greenhouse_uses_amperitys_standalone_job_application(self):
+        response = MagicMock()
+        response.json.return_value = {"jobs": [{
+            "id": 7931915, "title": "Lead Software Development Engineer",
+            "absolute_url": "https://amperity.com/careers?gh_jid=7931915#openpositions",
+            "location": {"name": "Seattle, WA"},
+        }]}
+        with patch("engineering_jobs.request_session") as factory:
+            factory.return_value.__enter__.return_value.get.return_value = response
+            job, = greenhouse_jobs("amperity", check_remote=True)
+        self.assertEqual(job.id, "7931915")
+        self.assertEqual(job.url, "https://job-boards.greenhouse.io/embed/job_app?for=amperity&token=7931915")
+
+    def test_vercel_checks_hybrid_job_descriptions_for_an_explicit_remote_option(self):
+        commute = "If you&rsquo;re located beyond that distance, the role is fully remote."
+        options = "You will be located onsite, hybrid, or remote."
+        response = MagicMock()
+        response.json.return_value = {"jobs": [
+            {"id": key, "title": "Software Engineer", "absolute_url": f"https://example.com/{key}",
+             "location": {"name": location}, "content": description}
+            for key, location, description in (
+                ("cdn", "Hybrid - San Francisco, New York City", commute),
+                ("platform", "Hybrid - San Francisco, New York City", options),
+                ("remote", "Remote - United States", ""),
+                ("seattle", "Seattle, WA", ""),
+                ("backend", "Hybrid - San Francisco", "This is a hybrid role with 3 in-office days per week."),
+                ("generic", "Hybrid - San Francisco", "In-office days apply even if the role is listed as remote."),
+                ("outside_us", "Hybrid - London", commute),
+                ("restricted", "Hybrid - San Francisco", f"{commute} Remote hiring excludes Washington."),
+            )
+        ]}
+        with patch("engineering_jobs.request_session") as factory:
+            factory.return_value.__enter__.return_value.get.return_value = response
+            jobs = list(greenhouse_jobs("vercel", check_remote=True))
+        self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)],
+                         ["cdn", "platform", "remote", "seattle"])
+
     def test_ashby_respects_explicit_east_coast_restriction(self):
         response = MagicMock()
         response.json.return_value = {"jobs": [
