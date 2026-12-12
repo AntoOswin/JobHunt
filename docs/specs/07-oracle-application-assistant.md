@@ -1,0 +1,52 @@
+# Oracle application assistant
+
+**Status** — Implemented as an unpacked Chrome extension for a one-requisition pilot.
+
+## Purpose
+
+Reduce the repetitive input and page changes in Oracle’s three-section application. The applicant chooses each requisition, reviews Oracle’s terms, verifies their email, and signs and submits the application. The first pilot uses requisition 353259 if Oracle still accepts applications for it.
+
+## Applicant workflow
+
+| Screen | Helper behavior | Applicant action |
+| --- | --- | --- |
+| Oracle job posting | Open **Apply Now** on the current Oracle tab and fill the configured email when the email field appears. | Review and accept the terms, then request the code. |
+| Email verification | Resume when the verified application form appears. | Enter the code and click **Verify**. |
+| 1. Contact and address | Check the visible prefilled fields and click **Next** once they are ready. Show any missing required fields or validation messages. | Correct missing or unexpected information if prompted. |
+| 2. Education and experience | Wait for the active section, visible saved Education and Experience cards, and the end of loading. Check other visible required fields, then click **Next**. | Review the section if saved entries fail to load or a field needs input. |
+| 3. Questions and disclosures | Offer **Fill saved choices** for the applicant’s configured voluntary responses. Verify each selected response, flag unanswered required questions, and open the e-signature statement for review. | Review requisition-specific answers and disclosures. Read the statement, enter the signature, and click **Submit**. |
+
+## Implementation
+
+- Use a local Chrome extension with a toolbar action on the active Oracle tab. Validate the Oracle careers origin, application path, and requisition before every action. Start a new run from a deliberate click on one job.
+- Use the current page indicator and visible controls together. The export for section 1 already contains hidden Education, Experience, and e-signature markup. An element’s presence alone is insufficient to identify the screen.
+- In section 2, scope the saved profile cards to the visible Education and Experience blocks. Distinguish a loaded record from the empty **Add** tile. Use DOM changes and a bounded wait so slow loading pauses on the current page with a useful message.
+- Use accessible field labels and visible option text for the voluntary answers. The Gender and Veteran Status controls in the export are Oracle comboboxes with a grid popup. Use their visible selections and read back the result.
+- Keep saved email and optional presets local to the applicant’s Chrome profile. Store no verification codes and collect only stage and error diagnostics. Maintain a separate run for each job tab.
+- Keep JobHunt’s report links as the entry point. Oracle remains the source for the applicant’s profile and application confirmation.
+
+## Load in Chrome
+
+1. In the applicant’s Chrome profile, open `chrome://extensions`. Enable **Developer mode**, select **Load unpacked**, and choose the repository folder `tools/oracle-apply-helper`.
+2. Open **Oracle Apply Helper** from the toolbar. Expand **Applicant settings** and save the email and any voluntary choices the applicant wants the helper to enter. Use Oracle’s exact option labels for Gender and Veteran Status.
+3. Open an Oracle job from JobHunt and select **Prepare application**. Read and accept the terms and complete email verification in Oracle. If Oracle reloads into a new page during verification, reopen the toolbar and select **Prepare application** again.
+4. On section 3, select **Fill saved choices**, review the fields and the signature statement, and finish in Oracle.
+
+## Verification
+
+1. Build synthetic test pages from the observed form structure with dummy values. The supplied exports show a job listing, active section 1, and active section 3. Use the hidden section 2 markup as a starting point and verify its actual load transition in the pilot.
+2. Verify that sections 1 and 2 advance once. Test late profile cards, an empty required section, a validation error, a closed posting, and an unexpected page or requisition.
+3. Verify that saved choices select the intended visible options and that a new required question pauses the workflow. Verify that the helper lands on the review screen with the signature and submission under the applicant’s control.
+4. Pilot one job in the applicant’s Chrome profile before adding a shortcut from the report. The applicant enters the code and reviews the final page during the pilot.
+
+### Run the browser tests
+
+Install Playwright in a test environment and run `python -m playwright install chromium`. From the repository root run `python tests/oracle_apply_helper_smoke.py` for the synthetic workflow. Add `--live` to verify that the real extension opens requisition 353259’s email and consent screen with a blank test profile. The live test stops at that screen so the applicant can complete consent and verification during the pilot.
+
+On December 11, 2026 the Chrome fixture passed through all three sections. The real extension also opened requisition 353259 and reached its email and consent screen. The signed-in Oracle sections still need the first live pilot after manual verification.
+
+## Scope for later
+
+Email verification remains manual in the pilot. Gmail integration would be a separate design decision with its own access and verification checks.
+
+[Chrome documentation on active-tab access](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab)

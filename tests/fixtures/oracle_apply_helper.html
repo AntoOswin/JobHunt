@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Oracle application test</title>
+<h1>Example Engineering Role</h1>
+<main>
+  <button type="button" class="apply-now-button--apply-now" id="apply">Apply Now</button>
+  <div id="email-screen" hidden>
+    <label for="email">Email Address</label>
+    <input id="email" name="primary-email" type="email" autocomplete="email">
+    <label><input id="terms" type="checkbox"> I agree with the terms and conditions</label>
+    <button type="button" id="request">Next</button>
+  </div>
+  <div id="verify-screen" hidden>
+    <label for="otp">Verification code</label>
+    <input id="otp" autocomplete="one-time-code">
+    <button type="button" id="verify">Verify</button>
+  </div>
+  <div class="apply-flow-section" id="contact" hidden>
+    <div class="apply-flow-block">
+      <h2 class="apply-flow-block__title">Contact Information</h2>
+      <label for="last">Last Name</label><input id="last" required value="Example">
+      <label for="postal">Postal Code</label><input id="postal" required value="00000">
+    </div>
+  </div>
+  <div class="apply-flow-section" id="profile" hidden aria-busy="true">
+    <div class="apply-flow-block">
+      <h2 class="apply-flow-block__title">Education</h2>
+      <div class="apply-flow-profile-item-tile__summary">Example degree</div>
+    </div>
+    <div class="apply-flow-block">
+      <h2 class="apply-flow-block__title">Experience</h2>
+      <div class="apply-flow-profile-item-tile__new-tile">
+        <div class="apply-flow-profile-item-tile__summary">Add experience</div>
+      </div>
+      <div class="apply-flow-profile-item-tile__summary" id="saved-experience" hidden>Example work</div>
+    </div>
+  </div>
+  <div class="apply-flow-section" id="review" hidden>
+    <div class="apply-flow-block">
+      <h2 class="apply-flow-block__title">Application Questions</h2>
+      <label for="question">Example job question</label><input id="question" required>
+    </div>
+    <div class="apply-flow-block">
+      <h2 class="apply-flow-block__title">Diversity Information</h2>
+      <label><input type="checkbox" id="hispanic"> I am Hispanic or Latino.</label>
+      <label><input type="checkbox" id="race-1"> American Indian or Alaska Native</label>
+      <label><input type="checkbox" id="race-2"> Asian</label>
+      <label><input type="checkbox" id="race-3"> Black or African American</label>
+      <label><input type="checkbox" id="race-4"> Native Hawaiian or other Pacific Islander</label>
+      <label><input type="checkbox" id="race-5"> White</label>
+      <label class="input-row__label--required" for="gender-field">Gender</label>
+      <div class="input-field-container">
+        <input id="gender-field" role="combobox" aria-controls="gender-options" aria-expanded="false" required>
+        <button type="button" class="icon-dropdown-arrow" aria-label="Open Gender options"></button>
+        <div id="gender-options" role="grid" hidden>
+          <div role="row"><span role="gridcell">Example gender response</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="apply-flow-block">
+      <h2 class="apply-flow-block__title">Veteran Information - United States</h2>
+      <label for="veteran-field">Veteran Status</label>
+      <div class="input-field-container">
+        <input id="veteran-field" role="combobox" aria-controls="veteran-options" aria-expanded="false">
+        <button type="button" class="icon-dropdown-arrow" aria-label="Open Veteran Status options"></button>
+        <div id="veteran-options" role="grid" hidden>
+          <div role="row"><span role="gridcell">Example veteran response</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="apply-flow-block apply-flow-block--apply-flow-e-signature">
+      <h2 class="apply-flow-block__title">E-Signature</h2>
+      <button type="button" id="expand">Show More</button>
+      <p id="statement" hidden>Example signature statement</p>
+      <label class="input-row__label--required" for="signature">Full Name</label>
+      <input id="signature" required>
+    </div>
+  </div>
+  <div class="apply-flow-pagination" id="pagination" hidden>
+    <span class="apply-flow-navigation-pages__link--current" id="step">1</span>
+    <button type="button" id="next">Next</button>
+    <button type="button" id="submit" hidden>Submit</button>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const postingPath = location.pathname.replace(/\/$/, "");
+window.actions = { apply: 0, request: 0, verify: 0, next: 0, submit: 0 };
+function showStep(number) {
+  history.pushState(null, "", postingPath + "/apply/section/" + number);
+  $("verify-screen").hidden = true;
+  $("pagination").hidden = false;
+  $("contact").hidden = number !== 1;
+  $("profile").hidden = number !== 2;
+  $("review").hidden = number !== 3;
+  $("next").hidden = number === 3;
+  $("submit").hidden = number !== 3;
+  $("step").textContent = number;
+}
+$("apply").onclick = () => {
+  actions.apply++;
+  $("apply").hidden = true;
+  $("email-screen").hidden = false;
+  history.pushState(null, "", postingPath + "/apply/email");
+};
+$("request").onclick = () => {
+  actions.request++;
+  $("email-screen").hidden = true;
+  $("verify-screen").hidden = false;
+  history.pushState(null, "", postingPath + "/apply/verify");
+};
+$("verify").onclick = () => {
+  actions.verify++;
+  showStep(1);
+};
+$("next").onclick = () => {
+  actions.next++;
+  showStep(Number($("step").textContent) + 1);
+};
+$("submit").onclick = () => { actions.submit++; };
+$("expand").onclick = () => {
+  $("statement").hidden = false;
+  $("expand").hidden = true;
+};
+for (const name of ["gender", "veteran"]) {
+  const field = $(name + "-field");
+  const options = $(name + "-options");
+  field.parentElement.querySelector("button").onclick = () => {
+    options.hidden = false;
+    field.setAttribute("aria-expanded", "true");
+  };
+  options.querySelector('[role="row"]').onclick = (event) => {
+    field.value = event.currentTarget.textContent.trim();
+    options.hidden = true;
+    field.setAttribute("aria-expanded", "false");
+  };
+}
+</script>
