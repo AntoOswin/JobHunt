@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Apply Helper settings</title>
+<link rel="stylesheet" href="options.css">
+<script defer src="oracle.js"></script>
+<script defer src="options.js"></script>
+<main>
+  <h1>Oracle Apply Helper</h1>
+  <p>The helper’s settings apply only to this Chrome profile.</p>
+  <form>
+    <label>Email address <input name="email" type="email" autocomplete="email"></label>
+    <label>Ethnicity
+      <select name="ethnicity">
+        <option value="">Keep Oracle’s current choice</option>
+        <option value="yes">Hispanic or Latino</option>
+        <option value="no">Not Hispanic or Latino</option>
+      </select>
+    </label>
+    <fieldset>
+      <legend>Race</legend>
+      <div id="race-choices"></div>
+      <p class="note">Leave all unchecked to keep Oracle’s current choices.</p>
+    </fieldset>
+    <label>Gender
+      <select name="gender"><option value="">Keep Oracle’s current choice</option></select>
+    </label>
+    <label>Veteran status
+      <select name="veteran"><option value="">Keep Oracle’s current choice</option></select>
+    </label>
+    <label class="check"><input type="checkbox" name="autoMode"> Auto mode after Oracle verification</label>
+    <p class="note">With Auto mode on, open Apply Now on Oracle and verify your email. The helper prepares all three sections. You review, sign and submit.</p>
+    <button type="submit" disabled>Save settings</button>
+    <p id="status" role="status"></p>
+  </form>
+</main>
+</html>

@@ -48,6 +48,8 @@
     return ["1", "2", "3"].includes(value) ? Number(value) : 0;
   }
 
+  globalThis.oracleVerifiedFirstSection = () => sectionNumber() === 1 && Boolean(block("Contact Information"));
+
   function checkJob(run) {
     if (run.controller.signal.aborted) throw new Error("Stopped. Use the toolbar to continue.");
     const job = oracleJob(location.href);
@@ -74,16 +76,27 @@
     element.click();
   }
 
-  function showStatus(message, run = null) {
+  function showStatus(message, run = null, { details = [], options = false } = {}) {
     if (!notice?.host.isConnected) {
       const host = document.createElement("div");
       host.id = "oracle-apply-helper-notice";
       const shadow = host.attachShadow({ mode: "open" });
-      shadow.innerHTML = '<style>:host{all:initial;position:fixed;top:12px;right:12px;z-index:2147483647;pointer-events:none;width:min(350px,calc(100vw - 24px));font:14px/1.4 system-ui,sans-serif;color:#182530}.box{background:#fff;border:1px solid #8798a6;border-radius:8px;padding:11px;box-shadow:0 3px 12px #17252d30}strong{display:block;margin-bottom:4px}p{margin:0 0 8px}button{font:inherit;cursor:pointer;pointer-events:auto}</style><div class="box"><strong>Oracle Apply Helper</strong><p role="status"></p><button type="button"></button></div>';
-      notice = { host, text: shadow.querySelector("p"), button: shadow.querySelector("button") };
+      shadow.innerHTML = '<style>:host{all:initial;position:fixed;top:12px;right:12px;z-index:2147483647;pointer-events:none;width:min(350px,calc(100vw - 24px));font:14px/1.4 system-ui,sans-serif;color:#182530}.box{background:#fff;border:1px solid #8798a6;border-radius:8px;padding:11px;box-shadow:0 3px 12px #17252d30}strong{display:block;margin-bottom:4px}p{margin:0 0 8px}ul{margin:0 0 8px;padding-left:20px}button{font:inherit;cursor:pointer;pointer-events:auto}</style><div class="box"><strong>Oracle Apply Helper</strong><div role="status"><p></p><ul hidden></ul></div><button type="button"></button> <button type="button" hidden>Applicant settings</button></div>';
+      notice = {
+        host, text: shadow.querySelector("p"), details: shadow.querySelector("ul"),
+        button: shadow.querySelector("button"), options: shadow.querySelector("button:last-child"),
+      };
+      notice.options.onclick = () => chrome.runtime.sendMessage({ command: "options" });
       document.body.append(host);
     }
     notice.text.textContent = message;
+    notice.details.hidden = details.length === 0;
+    notice.details.replaceChildren(...details.map((detail) => {
+      const item = document.createElement("li");
+      item.textContent = detail;
+      return item;
+    }));
+    notice.options.hidden = !options;
     notice.button.textContent = run ? "Stop" : "Dismiss";
     notice.button.onclick = () => {
       if (run) run.controller.abort();
@@ -96,6 +109,12 @@
     const group = field.closest(".input-row, fieldset");
     return (label?.textContent || field.getAttribute("aria-label") ||
       group?.querySelector("label, legend")?.textContent || "required field").replace(/\s*\*\s*$/, "").trim();
+  }
+
+  function shortQuestion(label) {
+    const text = label.textContent.replace(/\s*\*\s*$/, "").replace(/\s+/g, " ").trim();
+    const end = text.indexOf("?");
+    return (end >= 0 ? text.slice(0, end + 1) : text) || "required field";
   }
 
   function fieldShown(field) {
@@ -111,9 +130,14 @@
     for (const label of findAll(section, ".input-row__label--required")) {
       if (excludeSignature && label.closest(signatureSelector)) continue;
       const group = label.closest(".input-row, fieldset");
+      const radios = group?.querySelector('[role="radiogroup"]');
+      if (radios) {
+        if (!findAll(radios, '[role="radio"][aria-checked="true"]').length) missing.push(shortQuestion(label));
+        continue;
+      }
       const control = label.control || group?.querySelector(fieldSelector);
       if (control) fields.add(control);
-      else missing.push(label.textContent.replace(/\s*\*\s*$/, "").trim() || "required field");
+      else missing.push(shortQuestion(label));
     }
 
     for (const field of fields) {
@@ -172,7 +196,7 @@
       return available(button) && button;
     }, timeout);
     if (!next) {
-      if (missing.length) throw new Error("Review these fields on section " + step + ": " + missing.join(", ") + ".");
+      if (missing.length) throw new Error("Section " + step + " needs " + missing.join(", ") + " before it can advance.");
       throw new Error(expectedSectionSeen ? "Section " + step + " is still loading or Next is unavailable." : pendingMessage);
     }
     click(run, next);
@@ -180,7 +204,7 @@
     if (!changed) {
       const section = getSection();
       const problems = section ? missingFields(section) : [];
-      throw new Error(problems.length ? "Review these fields on section " + step + ": " + problems.join(", ") + "." :
+      throw new Error(problems.length ? "Section " + step + " needs " + problems.join(", ") + " before it can advance." :
         "Oracle stayed on section " + step + ". Review any message on the page and continue from there.");
     }
   }
@@ -229,7 +253,7 @@
       if (!sectionNumber()) {
         showStatus("Complete Oracle’s email, terms and verification steps. Click Verify to continue.", run);
         if (!await until(run, sectionNumber, wait.verification)) {
-          throw new Error("After you verify your email, open the toolbar and select Prepare application again.");
+          throw new Error("Click the Oracle Apply Helper icon after verifying your email.");
         }
       }
     }
@@ -247,11 +271,11 @@
     if (!await until(run, () => sectionNumber() === 3 && block("E-Signature"), wait.page)) {
       throw new Error("Oracle’s review section could not be recognized.");
     }
-    showStatus("Section 3 is ready. Use Fill saved choices in the toolbar, then review the application.");
+    await review(run, settings);
   }
 
   function labelledControl(scope, name) {
-    const label = unique(findAll(scope, "label")
+    const label = scope && unique(findAll(scope, "label")
       .filter((item) => normalize(item.textContent.replace(/\s*\*\s*$/, "")) === normalize(name)));
     if (!label?.control) throw new Error("Oracle’s " + name + " control could not be found. Review section 3 manually.");
     return { label, field: label.control };
@@ -264,8 +288,7 @@
     if (field.checked !== checked) throw new Error("Oracle did not retain the " + name + " selection.");
   }
 
-  async function chooseOption(run, scope, name, value) {
-    const { field } = labelledControl(scope, name);
+  async function chooseOption(run, field, name, value) {
     if (normalize(field.value) === normalize(value)) return;
     const container = field.closest(".input-field-container");
     const open = container?.querySelector("button.icon-dropdown-arrow");
@@ -286,50 +309,103 @@
     }
   }
 
+  async function setEarliestDate(run) {
+    const fields = findAll(document, '.apply-flow-block--extra-information input[name="earliestAvailableDate"]');
+    if (!fields.length) return "";
+    const start = oracleEarliestDate();
+    const values = {
+      year: String(start.getFullYear()),
+      month: start.toLocaleDateString("en-US", { month: "long" }),
+      day: String(start.getDate()),
+    };
+    const selections = Object.entries(values).map(([part, value]) => {
+      const field = unique(fields.filter((item) => item.id.startsWith(part + "-earliestAvailableDate-")));
+      if (!field) throw new Error("Review Earliest Available Date. Oracle’s " + part + " picker could not be found.");
+      return { field, value, part };
+    });
+    for (const { field, value, part } of selections) {
+      await chooseOption(run, field, "Earliest Available Date " + part, value);
+    }
+    if (selections.some(({ field, value }) => !field.isConnected || normalize(field.value) !== normalize(value))) {
+      throw new Error("Review Earliest Available Date. Oracle changed part of the date during selection.");
+    }
+    return start.toLocaleDateString("en-US", { dateStyle: "long" });
+  }
+
   async function review(run, settings) {
-    if (sectionNumber() !== 3) throw new Error("Fill saved choices is available on section 3.");
     const signature = block("E-Signature");
     const section = signature?.closest(sectionSelector);
     if (!section) throw new Error("Oracle’s E-Signature block could not be recognized.");
-    showStatus("Applying the saved voluntary choices. Review them on the page.", run);
     const diversity = block("Diversity Information");
-    if ((settings.ethnicity || settings.useRaces || settings.gender) && !diversity) {
-      throw new Error("Oracle’s Diversity Information block could not be recognized.");
-    }
+    const veteran = block("Veteran Information - United States");
+    const choices = [];
     if (settings.ethnicity === "yes" || settings.ethnicity === "no") {
-      setCheckbox(run, diversity, "I am Hispanic or Latino.", settings.ethnicity === "yes");
+      choices.push(() => setCheckbox(run, diversity, "I am Hispanic or Latino.", settings.ethnicity === "yes"));
     }
-    if (settings.useRaces) {
-      for (const choice of oracleRaceChoices) {
-        setCheckbox(run, diversity, choice, (settings.races ?? []).includes(choice));
-      }
+    if (settings.useRaces && settings.races?.length) {
+      choices.push(() => {
+        for (const choice of oracleRaceChoices) {
+          setCheckbox(run, diversity, choice, settings.races.includes(choice));
+        }
+      });
     }
-    if (settings.gender) await chooseOption(run, diversity, "Gender", settings.gender);
+    if (settings.gender) {
+      choices.push(() => chooseOption(run, labelledControl(diversity, "Gender").field, "Gender", settings.gender));
+    }
     if (settings.veteran) {
-      const veteran = block("Veteran Information - United States");
-      if (!veteran) throw new Error("Oracle’s U.S. Veteran Information block could not be recognized.");
-      await chooseOption(run, veteran, "Veteran Status", settings.veteran);
+      choices.push(() => chooseOption(run, labelledControl(veteran, "Veteran Status").field, "Veteran Status", settings.veteran));
+    }
+
+    const errors = [];
+    let date = "";
+    try {
+      date = await setEarliestDate(run);
+    } catch (error) {
+      checkJob(run);
+      errors.push(error.message);
+    }
+    const dateErrors = errors.length;
+    if (choices.length) showStatus("Applying your saved voluntary choices.", run);
+    for (const applyChoice of choices) {
+      checkJob(run);
+      try {
+        await applyChoice();
+      } catch (error) {
+        checkJob(run);
+        errors.push(error.message);
+      }
     }
 
     const expand = namedButton(signature, "Show More");
     if (available(expand)) click(run, expand);
     const missing = missingFields(section, true);
-    showStatus(missing.length ? "Review the saved choices and answer these fields before signing: " + missing.join(", ") + "." :
-      "Review the application and the e-signature statement. Sign and submit in Oracle when ready.");
+    const outcome = !choices.length ? "Save voluntary choices in Applicant settings to fill them automatically." :
+      errors.length > dateErrors ? "Some saved choices need review." : "Saved voluntary choices applied.";
+    const instruction = missing.length ? "Complete the fields below before signing." :
+      "Review the application, then sign and submit in Oracle.";
+    const dateStatus = date ? " Earliest available date set to " + date + "." : "";
+    showStatus(outcome + dateStatus + " " + instruction, null, {
+      details: [...missing, ...errors],
+      options: !choices.length || errors.length > dateErrors,
+    });
   }
 
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
-    if (sender.id !== chrome.runtime.id || !["prepare", "review"].includes(message.command)) return;
+    if (sender.id !== chrome.runtime.id || message.command !== "prepare") return;
     if (activeRun) {
-      respond({ message: "A helper action is already running. See the status on the Oracle page." });
+      respond({ started: false });
       return;
     }
-    const run = { origin: message.origin, jobId: message.jobId, controller: new AbortController() };
+    const run = {
+      origin: message.origin, jobId: message.jobId, runId: message.runId, controller: new AbortController(),
+    };
     activeRun = run;
-    const operation = message.command === "prepare" ? prepare : review;
-    respond({ message: "Started. Follow the status on the Oracle page." });
-    Promise.resolve().then(() => checkJob(run)).then(() => operation(run, message.settings ?? {}))
+    respond({ started: true });
+    Promise.resolve().then(() => checkJob(run)).then(() => prepare(run, message.settings ?? {}))
       .catch((error) => showStatus(error.message))
-      .finally(() => { activeRun = null; });
+      .finally(() => {
+        activeRun = null;
+        chrome.runtime.sendMessage({ command: "finished", runId: run.runId }).catch(() => {});
+      });
   });
 })();

@@ -1,11 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Oracle Apply Helper",
-  "version": "0.1.0",
+  "version": "0.3.1",
   "description": "Prepare one Oracle application in the current tab and pause for applicant review.",
-  "permissions": ["activeTab", "scripting", "storage"],
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
-    "default_title": "Oracle Apply Helper",
-    "default_popup": "popup.html"
-  }
+    "default_title": "Prepare Oracle application"
+  },
+  "options_page": "options.html",
+  "optional_host_permissions": [
+    "https://eeho.fa.us2.oraclecloud.com/*",
+    "https://careers.oracle.com/*"
+  ]
 }

@@ -1,0 +1,85 @@
+const form = document.querySelector("form");
+const status = document.getElementById("status");
+const autoScript = "oracle-auto-mode";
+const origins = Object.keys(oracleJobPrefixes).map((origin) => origin + "/*");
+
+for (const choice of oracleRaceChoices) {
+  const label = document.createElement("label");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.name = "race";
+  checkbox.value = choice;
+  label.className = "check";
+  label.append(checkbox, choice);
+  document.getElementById("race-choices").append(label);
+}
+const raceInputs = [...form.querySelectorAll('[name="race"]')];
+
+for (const [field, choices] of Object.entries(oracleDisclosureOptions)) {
+  for (const choice of choices) form.elements[field].add(new Option(choice, choice));
+}
+
+async function initialize() {
+  const { settings = {} } = await chrome.storage.local.get("settings");
+  for (const key of ["email", "ethnicity"]) form.elements[key].value = settings[key] ?? "";
+  for (const [field, choices] of Object.entries(oracleDisclosureOptions)) {
+    const saved = settings[field]?.trim().toLowerCase();
+    form.elements[field].value = choices.find((choice) => choice.toLowerCase() === saved) ?? "";
+  }
+  for (const checkbox of raceInputs) {
+    checkbox.checked = Boolean(settings.useRaces && settings.races?.includes(checkbox.value));
+  }
+  form.elements.autoMode.checked = Boolean(settings.autoMode) && await chrome.permissions.contains({ origins });
+  form.querySelector('[type="submit"]').disabled = false;
+}
+
+async function configureAutoMode(enabled) {
+  if (enabled && !await chrome.permissions.request({ origins })) return false;
+  const [registered] = await chrome.scripting.getRegisteredContentScripts({ ids: [autoScript] });
+  if (enabled && !registered) {
+    await chrome.scripting.registerContentScripts([{
+      id: autoScript,
+      matches: Object.entries(oracleJobPrefixes).map(([origin, prefix]) => origin + prefix + "*"),
+      js: ["oracle.js", "flow.js", "auto.js"],
+      runAt: "document_idle",
+    }]);
+  }
+  if (!enabled && registered) {
+    await chrome.scripting.unregisterContentScripts({ ids: [autoScript] });
+    // Disabling the script succeeds even when Chrome manages the site grant separately.
+    await chrome.permissions.remove({ origins }).catch(() => false);
+  }
+  return enabled;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const values = new FormData(form);
+  const races = values.getAll("race");
+  const settings = {
+    email: values.get("email").trim(),
+    ethnicity: values.get("ethnicity"),
+    useRaces: races.length > 0,
+    races,
+    gender: values.get("gender"),
+    veteran: values.get("veteran"),
+  };
+  const requestedAutoMode = values.has("autoMode");
+  const save = form.querySelector('[type="submit"]');
+  save.disabled = true;
+  try {
+    settings.autoMode = await configureAutoMode(requestedAutoMode);
+    await chrome.storage.local.set({ settings });
+    form.elements.autoMode.checked = settings.autoMode;
+    status.textContent = requestedAutoMode && !settings.autoMode ?
+      "Choices saved. Allow Oracle site access to turn on Auto mode." : "Saved in this Chrome profile.";
+  } catch {
+    status.textContent = "Chrome could not save the applicant settings.";
+  } finally {
+    save.disabled = false;
+  }
+});
+
+initialize().catch(() => {
+  status.textContent = "Chrome could not read the applicant settings.";
+});

@@ -37,9 +37,38 @@
     </div>
   </div>
   <div class="apply-flow-section" id="review" hidden>
+    <div class="apply-flow-block apply-flow-block--extra-information">
+      <h2 class="apply-flow-block__title">Extra Information</h2>
+      <p>Earliest Available Date</p>
+      <div class="input-field-container">
+        <input name="earliestAvailableDate" id="month-earliestAvailableDate-39" role="combobox"
+          value="January" aria-controls="month-options" aria-expanded="false">
+        <button type="button" class="icon-dropdown-arrow" aria-label="Open month options"></button>
+        <div id="month-options" role="grid" hidden></div>
+      </div>
+      <div class="input-field-container">
+        <input name="earliestAvailableDate" id="day-earliestAvailableDate-39" role="combobox"
+          value="1" aria-controls="day-options" aria-expanded="false">
+        <button type="button" class="icon-dropdown-arrow" aria-label="Open day options"></button>
+        <div id="day-options" role="grid" hidden></div>
+      </div>
+      <div class="input-field-container">
+        <input name="earliestAvailableDate" id="year-earliestAvailableDate-39" role="combobox"
+          value="2027" aria-controls="year-options" aria-expanded="false">
+        <button type="button" class="icon-dropdown-arrow" aria-label="Open year options"></button>
+        <div id="year-options" role="grid" hidden></div>
+      </div>
+    </div>
     <div class="apply-flow-block">
       <h2 class="apply-flow-block__title">Application Questions</h2>
-      <label for="question">Example job question</label><input id="question" required>
+      <div class="input-row">
+        <label class="input-row__label--required" for="unanswered">Example job question? Additional instructions.</label>
+        <div id="unanswered" role="radiogroup"><button role="radio" aria-checked="false">Yes</button></div>
+      </div>
+      <div class="input-row">
+        <label class="input-row__label--required" for="answered">Already answered question?</label>
+        <div id="answered" role="radiogroup"><button role="radio" aria-checked="true">Yes</button></div>
+      </div>
     </div>
     <div class="apply-flow-block">
       <h2 class="apply-flow-block__title">Diversity Information</h2>
@@ -54,7 +83,7 @@
         <input id="gender-field" role="combobox" aria-controls="gender-options" aria-expanded="false" required>
         <button type="button" class="icon-dropdown-arrow" aria-label="Open Gender options"></button>
         <div id="gender-options" role="grid" hidden>
-          <div role="row"><span role="gridcell">Example gender response</span></div>
+          <div role="row"><span role="gridcell">Male</span></div>
         </div>
       </div>
     </div>
@@ -65,7 +94,7 @@
         <input id="veteran-field" role="combobox" aria-controls="veteran-options" aria-expanded="false">
         <button type="button" class="icon-dropdown-arrow" aria-label="Open Veteran Status options"></button>
         <div id="veteran-options" role="grid" hidden>
-          <div role="row"><span role="gridcell">Example veteran response</span></div>
+          <div role="row"><span role="gridcell">I CHOOSE NOT TO SELF-IDENTIFY</span></div>
         </div>
       </div>
     </div>
@@ -85,7 +114,9 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const postingPath = location.pathname.replace(/\/$/, "");
+const postingPath = location.pathname.split("/apply")[0].replace(/\/$/, "");
+const reloadOnVerify = new URLSearchParams(location.search).has("reload");
+const resumedAfterVerify = location.pathname.endsWith("/apply/section/1");
 window.actions = { apply: 0, request: 0, verify: 0, next: 0, submit: 0 };
 function showStep(number) {
   history.pushState(null, "", postingPath + "/apply/section/" + number);
@@ -112,7 +143,11 @@ $("request").onclick = () => {
 };
 $("verify").onclick = () => {
   actions.verify++;
-  showStep(1);
+  if (reloadOnVerify) {
+    location.assign(postingPath + "/apply/section/1");
+  } else {
+    showStep(1);
+  }
 };
 $("next").onclick = () => {
   actions.next++;
@@ -123,17 +158,36 @@ $("expand").onclick = () => {
   $("statement").hidden = false;
   $("expand").hidden = true;
 };
-for (const name of ["gender", "veteran"]) {
-  const field = $(name + "-field");
+const dateOptions = {
+  month: Array.from({length: 12}, (_, index) => new Date(2026, index, 1).toLocaleDateString("en-US", {month:"long"})),
+  day: Array.from({length: 31}, (_, index) => index + 1),
+  year: Array.from({length: 3}, (_, index) => new Date().getFullYear() - 1 + index),
+};
+for (const [part, values] of Object.entries(dateOptions)) {
+  for (const value of values) {
+    const row = document.createElement("div");
+    row.setAttribute("role", "row");
+    const cell = document.createElement("span");
+    cell.setAttribute("role", "gridcell");
+    cell.textContent = value;
+    row.append(cell);
+    $(part + "-options").append(row);
+  }
+}
+for (const name of ["gender", "veteran", "month", "day", "year"]) {
+  const field = $(name + "-field") || $(name + "-earliestAvailableDate-39");
   const options = $(name + "-options");
   field.parentElement.querySelector("button").onclick = () => {
     options.hidden = false;
     field.setAttribute("aria-expanded", "true");
   };
-  options.querySelector('[role="row"]').onclick = (event) => {
-    field.value = event.currentTarget.textContent.trim();
+  options.onclick = (event) => {
+    const row = event.target.closest('[role="row"]');
+    if (!row) return;
+    field.value = row.textContent.trim();
     options.hidden = true;
     field.setAttribute("aria-expanded", "false");
   };
 }
+if (resumedAfterVerify) showStep(1);
 </script>

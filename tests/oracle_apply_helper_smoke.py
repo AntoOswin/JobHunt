@@ -1,9 +1,11 @@
-"""Run the actual toolbar popup in a disposable Chrome for Testing profile."""
+"""Run the one-click Oracle extension in a disposable Chrome for Testing profile."""
 
 import argparse
 import json
 from contextlib import contextmanager, suppress
+from datetime import date, timedelta
 from pathlib import Path
+from shutil import copytree
 from subprocess import CREATE_NO_WINDOW, DEVNULL, Popen, TimeoutExpired
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
@@ -18,14 +20,24 @@ JOB = "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jo
 
 
 @contextmanager
-def chrome_with_helper(chromium):
+def chrome_with_helper(chromium, *, preauthorize_auto=False):
     with TemporaryDirectory(prefix="jobhunt-oracle-smoke-", ignore_cleanup_errors=True) as profile:
+        extension_folder = EXTENSION
+        if preauthorize_auto:
+            # The synthetic Oracle origin stands in for Chrome's permission prompt.
+            # The loaded production extension keeps its optional permissions.
+            extension_folder = Path(profile) / "fixture-extension"
+            copytree(EXTENSION, extension_folder)
+            manifest_file = extension_folder / "manifest.json"
+            data = json.loads(manifest_file.read_text(encoding="utf-8"))
+            data["host_permissions"] = data["optional_host_permissions"]
+            manifest_file.write_text(json.dumps(data), encoding="utf-8")
         process = Popen(
             [
                 chromium.executable_path, "--headless=new", f"--user-data-dir={profile}",
                 "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0",
                 "--enable-unsafe-extension-debugging", "--no-first-run", "--disable-background-networking",
-                f"--load-extension={EXTENSION}", "about:blank",
+                f"--load-extension={extension_folder}", "about:blank",
             ],
             stdout=DEVNULL, stderr=DEVNULL, creationflags=CREATE_NO_WINDOW,
         )
@@ -52,141 +64,169 @@ def chrome_with_helper(chromium):
                 process.wait(timeout=8)
 
 
-def run_popup(cdp, extension_id, page, command, *, save_settings=False):
+def trigger_action(cdp, extension_id, page):
     page.bring_to_front()
     targets = cdp.send("Target.getTargets", {"filter": [{"type": "tab"}, {"exclude": True}]})["targetInfos"]
     target, = (entry for entry in targets if entry["url"] == page.url)
-    popup_url = f"chrome-extension://{extension_id}/popup.html"
-    old_popups = {entry["targetId"] for entry in cdp.send("Target.getTargets")["targetInfos"]
-                  if entry["url"] == popup_url}
     cdp.send("Extensions.triggerAction", {"id": extension_id, "targetId": target["targetId"]})
-    deadline = monotonic() + 8
-    while monotonic() < deadline:
-        popup = next((item for item in cdp.send("Target.getTargets")["targetInfos"]
-                      if item["url"] == popup_url and item["targetId"] not in old_popups), None)
-        if popup:
-            break
-        page.wait_for_timeout(75)
+
+
+def save_choices(context, extension_id, *, auto=False):
+    options = context.new_page()
+    options.goto(f"chrome-extension://{extension_id}/options.html")
+    save = options.get_by_role("button", name="Save settings")
+    expect(save).to_be_enabled()
+    assert options.evaluate("""() => {
+      const deadline = new Date(2026, 11, 25, 12);
+      const start = oracleEarliestDate(deadline);
+      return start.getFullYear() === 2027 && start.getMonth() === 0 && start.getDate() === 9 &&
+        deadline.getDate() === 25;
+    }"""), "Start date did not roll into the next year"
+    options.get_by_label("Email address").fill("candidate@example.test")
+    options.get_by_label("Ethnicity").select_option("no")
+    options.get_by_label("Asian", exact=True).check()
+    options.get_by_label("Gender").select_option("Male")
+    options.get_by_label("Veteran status").select_option("I CHOOSE NOT TO SELF-IDENTIFY")
+    options.get_by_label("Auto mode after Oracle verification").set_checked(auto)
+    save.click()
+    expect(options.get_by_role("status")).to_have_text("Saved in this Chrome profile.")
+    registered = options.evaluate("async () => await chrome.scripting.getRegisteredContentScripts()")
+    assert any(script["id"] == "oracle-auto-mode" for script in registered) == auto
+    options.close()
+
+
+def verify_email(page, *, entered_by_helper=True):
+    if entered_by_helper:
+        expect(page.locator("#email")).to_have_value("candidate@example.test")
     else:
-        raise AssertionError("The Oracle toolbar action did not open its popup")
+        expect(page.locator("#email")).to_have_value("")
+        page.locator("#email").fill("candidate@example.test")
+    expect(page.locator("#terms")).not_to_be_checked()
+    assert page.evaluate("actions") == {"apply": 1, "request": 0, "verify": 0, "next": 0, "submit": 0}
+    page.locator("#terms").check()
+    page.locator("#request").click()
+    expect(page.locator("#otp")).to_be_visible()
+    expect(page.locator("#otp")).to_have_value("")
+    assert page.evaluate("actions.verify") == 0
 
-    session = cdp.send("Target.attachToTarget", {"targetId": popup["targetId"], "flatten": False})["sessionId"]
-    responses = {}
+    page.locator("#otp").fill("123456")
+    page.locator("#verify").click()
 
-    def receive(message):
-        if message["sessionId"] == session:
-            data = json.loads(message["message"])
-            if "id" in data:
-                responses[data["id"]] = data
 
-    cdp.on("Target.receivedMessageFromTarget", receive)
-    try:
-        popup_run = """
-        async ({command, save}) => {
-          const waitFor = async predicate => {
-            for (let attempt = 0; attempt < 100; attempt++) {
-              const value = predicate();
-              if (value) return value;
-              await new Promise(resolve => setTimeout(resolve, 50));
-            }
-            throw new Error(document.querySelector('#status')?.textContent || 'Popup timed out');
-          };
-          const form = await waitFor(() => document.getElementById('race-choices')?.children.length &&
-            document.querySelector('form'));
-          if (save) {
-            form.elements.email.value = 'candidate@example.test';
-            form.elements.ethnicity.value = 'no';
-            form.elements.useRaces.checked = true;
-            form.querySelector('[name="race"][value="Asian"]').checked = true;
-            form.elements.gender.value = 'Example gender response';
-            form.elements.veteran.value = 'Example veteran response';
-            form.requestSubmit();
-            await waitFor(() => document.getElementById('status').textContent.includes('Saved'));
-          }
-          document.querySelector('[data-command="' + command + '"]').click();
-          await waitFor(() => document.getElementById('status').textContent.includes('Started'));
-          return true;
-        }
-        """
-        expression = f"({popup_run})({json.dumps({'command': command, 'save': save_settings})})"
-        message = {"id": 1, "method": "Runtime.evaluate", "params": {
-            "expression": expression, "awaitPromise": True, "returnByValue": True,
-        }}
-        cdp.send("Target.sendMessageToTarget", {"sessionId": session, "message": json.dumps(message)})
-        deadline = monotonic() + 8
-        while 1 not in responses and monotonic() < deadline:
-            page.wait_for_timeout(75)
-        assert responses.get(1, {}).get("result", {}).get("result", {}).get("value") is True, responses
-    finally:
-        cdp.remove_listener("Target.receivedMessageFromTarget", receive)
+def expect_start_date(page):
+    start = date.today() + timedelta(days=15)
+    expect(page.locator("#year-earliestAvailableDate-39")).to_have_value(str(start.year))
+    expect(page.locator("#month-earliestAvailableDate-39")).to_have_value(start.strftime("%B"))
+    expect(page.locator("#day-earliestAvailableDate-39")).to_have_value(str(start.day))
 
+
+def finish_profile(page, badge):
+    expect(page.locator("#step")).to_have_text("2")
+    expect(badge).to_contain_text("Waiting for your saved Education and Experience records")
+    assert page.evaluate("actions.next") == 1
+    page.locator("#saved-experience").evaluate("(element) => { element.hidden = false; }")
+    page.locator("#profile").evaluate("(element) => { element.removeAttribute('aria-busy'); }")
+    expect(page.locator("#step")).to_have_text("3")
+    expect(badge).to_contain_text("Saved voluntary choices applied")
 
 
 def local_checks(chromium):
     with chrome_with_helper(chromium) as (context, cdp, extension_id):
         page = context.pages[0]
         context.route("https://eeho.fa.us2.oraclecloud.com/**", lambda route: route.fulfill(path=FIXTURE))
-        page.goto(JOB)
-        run_popup(cdp, extension_id, page, "prepare", save_settings=True)
-
-        expect(page.locator("#email")).to_have_value("candidate@example.test")
-        expect(page.locator("#terms")).not_to_be_checked()
-        assert page.evaluate("actions") == {"apply": 1, "request": 0, "verify": 0, "next": 0, "submit": 0}
-        page.locator("#terms").check()
-        page.locator("#request").click()
-        expect(page.locator("#otp")).to_be_visible()
-        expect(page.locator("#otp")).to_have_value("")
-        assert page.evaluate("actions.verify") == 0
-
-        page.locator("#otp").fill("123456")
-        page.locator("#verify").click()
-        expect(page.locator("#step")).to_have_text("2")
         badge = page.locator("#oracle-apply-helper-notice").get_by_role("status")
-        expect(badge).to_contain_text("Waiting for your saved Education and Experience records")
-        assert page.evaluate("actions.next") == 1
-        page.locator("#saved-experience").evaluate("(element) => { element.hidden = false; }")
-        page.locator("#profile").evaluate("(element) => { element.removeAttribute('aria-busy'); }")
-        expect(page.locator("#step")).to_have_text("3")
-        expect(badge).to_contain_text("Section 3 is ready")
-        assert page.evaluate("actions.next") == 2
-        expect(page.locator("#race-2")).not_to_be_checked()
-        expect(page.locator("#signature")).to_have_value("")
 
-        run_popup(cdp, extension_id, page, "review")
-        expect(badge).to_contain_text("Example job question")
+        page.goto(JOB)
+        page.evaluate("showStep(3)")
+        trigger_action(cdp, extension_id, page)
+        expect(badge).to_contain_text("Save voluntary choices in Applicant settings")
+        expect(page.get_by_role("button", name="Applicant settings")).to_be_visible()
+        expect(page.locator("#race-2")).not_to_be_checked()
+        print("PASS: a run without presets says how to set them up.", flush=True)
+
+        save_choices(context, extension_id)
+        page.goto(JOB)
+        trigger_action(cdp, extension_id, page)
+        verify_email(page)
+        finish_profile(page, badge)
+        assert page.evaluate("actions.next") == 2
+        expect(badge).to_contain_text("Example job question?")
+        expect(badge).not_to_contain_text("Additional instructions")
+        expect(badge).not_to_contain_text("Already answered question")
         expect(page.locator("#race-2")).to_be_checked()
         expect(page.locator("#hispanic")).not_to_be_checked()
-        expect(page.locator("#gender-field")).to_have_value("Example gender response")
-        expect(page.locator("#veteran-field")).to_have_value("Example veteran response")
+        expect_start_date(page)
+        expect(page.locator("#gender-field")).to_have_value("Male")
+        expect(page.locator("#veteran-field")).to_have_value("I CHOOSE NOT TO SELF-IDENTIFY")
         expect(page.locator("#statement")).to_be_visible()
-        expect(page.locator("#question")).to_have_value("")
+        expect(page.locator("#unanswered [role=radio]")).to_have_attribute("aria-checked", "false")
         expect(page.locator("#signature")).to_have_value("")
         assert page.evaluate("actions.submit") == 0
-        print("PASS: real extension popup, saved settings, manual terms and OTP, delayed profile cards, "
-              "voluntary choices, required questions, and manual signature and submit.", flush=True)
+        print("PASS: one toolbar click prepared sections 1–3 with manual terms, OTP, signature, and submit.", flush=True)
+
+        page.goto(JOB)
+        page.evaluate("showStep(3)")
+        trigger_action(cdp, extension_id, page)
+        expect(badge).to_contain_text("Saved voluntary choices applied")
+        expect(page.locator("#race-2")).to_be_checked()
+        expect(page.locator("#gender-field")).to_have_value("Male")
+        print("PASS: one click also fills an already-open section 3.", flush=True)
+
+        page.goto(JOB + "?reload=1")
+        trigger_action(cdp, extension_id, page)
+        verify_email(page)
+        finish_profile(page, badge)
+        expect(page.locator("#gender-field")).to_have_value("Male")
+        print("PASS: the initial click survives a same-origin document reload after verification.", flush=True)
 
         page.goto(JOB)
         page.evaluate("showStep(1); document.getElementById('postal').value = '';")
-        run_popup(cdp, extension_id, page, "prepare")
+        trigger_action(cdp, extension_id, page)
         expect(badge).to_contain_text("Postal Code", timeout=15000)
         assert page.evaluate("actions.next") == 0
-        print("PASS: a missing contact field pauses on section 1.", flush=True)
 
         page.goto(JOB)
         page.evaluate("showStep(2)")
-        run_popup(cdp, extension_id, page, "prepare")
+        trigger_action(cdp, extension_id, page)
         expect(badge).to_contain_text("Waiting for your saved Education and Experience records")
         page.evaluate("history.pushState(null, '', location.pathname.replace('353259', '353260'));")
         expect(badge).to_contain_text("changed jobs")
         assert page.evaluate("actions.next") == 0
-        print("PASS: changing requisitions cancels the active run.", flush=True)
 
         page.goto(JOB)
         page.locator("#apply").evaluate("(button) => { button.disabled = true; }")
-        run_popup(cdp, extension_id, page, "prepare")
+        trigger_action(cdp, extension_id, page)
         expect(badge).to_contain_text("Apply Now is unavailable", timeout=18000)
         assert page.evaluate("actions.apply") == 0
-        print("PASS: an unavailable Apply Now control leaves the job untouched.", flush=True)
+        print("PASS: missing fields, changed jobs, and unavailable postings pause the helper.", flush=True)
+
+
+def auto_checks(chromium):
+    with chrome_with_helper(chromium, preauthorize_auto=True) as (context, cdp, extension_id):
+        page = context.pages[0]
+        context.route("https://eeho.fa.us2.oraclecloud.com/**", lambda route: route.fulfill(path=FIXTURE))
+        badge = page.locator("#oracle-apply-helper-notice").get_by_role("status")
+        save_choices(context, extension_id, auto=True)
+
+        for reloads in (False, True):
+            url = JOB.replace("353259", "353260") + "?reload=1" if reloads else JOB
+            page.goto(url)
+            page.get_by_role("button", name="Apply Now").click()
+            expect(badge).to_have_count(0)
+            verify_email(page, entered_by_helper=False)
+            finish_profile(page, badge)
+            expect_start_date(page)
+            expect(page.locator("#signature")).to_have_value("")
+            assert page.evaluate("actions.submit") == 0
+        print("PASS: Auto mode starts after manual OTP, including a full page reload, and sets the elapsed 15-day date. The date calculation also passed a year boundary.", flush=True)
+
+        save_choices(context, extension_id, auto=False)
+        page.goto(JOB.replace("353259", "353261"))
+        page.get_by_role("button", name="Apply Now").click()
+        verify_email(page, entered_by_helper=False)
+        expect(page.locator("#step")).to_have_text("1")
+        expect(badge).to_have_count(0)
+        print("PASS: turning Auto mode off returns preparation to the toolbar.", flush=True)
 
 
 def live_check(chromium):
@@ -196,7 +236,7 @@ def live_check(chromium):
         expect(page.get_by_role("heading", name="Senior Core Infrastructure Engineer, FastConnect")).to_be_visible(
             timeout=25000,
         )
-        run_popup(cdp, extension_id, page, "prepare")
+        trigger_action(cdp, extension_id, page)
         expect(page.get_by_role("textbox", name="Email Address")).to_have_value("", timeout=18000)
         expect(page.locator("#legal-disclaimer-checkbox")).not_to_be_checked()
         expect(page.locator("#oracle-apply-helper-notice").get_by_role("status")).to_contain_text(
@@ -212,4 +252,8 @@ if __name__ == "__main__":
     parser.add_argument("--live", action="store_true", help="Check Oracle requisition 353259 through the email screen")
     args = parser.parse_args()
     with sync_playwright() as playwright:
-        (live_check if args.live else local_checks)(playwright.chromium)
+        if args.live:
+            live_check(playwright.chromium)
+        else:
+            local_checks(playwright.chromium)
+            auto_checks(playwright.chromium)
