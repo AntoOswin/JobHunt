@@ -3,8 +3,14 @@ from dataclasses import dataclass
 from datetime import datetime
 import importlib
 import json
+import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+
+if __package__:
+    from .career_response import CareerBoardUnavailable, BOARD_UNAVAILABLE_EXIT_CODE
+else:
+    from career_response import CareerBoardUnavailable, BOARD_UNAVAILABLE_EXIT_CODE
 
 
 @dataclass(frozen=True)
@@ -168,7 +174,11 @@ def main(key=None):
         parser.add_argument("board", choices=BY_KEY)
     parser.add_argument("--all-current", action="store_true", help="include previously seen postings")
     args = parser.parse_args()
-    collect(BY_KEY[key or args.board], args.all_current)
+    try:
+        collect(BY_KEY[key or args.board], args.all_current)
+    except CareerBoardUnavailable as error:
+        print(error, file=sys.stderr)
+        raise SystemExit(BOARD_UNAVAILABLE_EXIT_CODE) from None
 
 
 if __name__ == "__main__":

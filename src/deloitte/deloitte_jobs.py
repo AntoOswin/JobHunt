@@ -1,8 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
+from itertools import chain
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
+from career_response import CareerBoardUnavailable, check_board_availability
 from career_site_jobs import NATIONWIDE_REMOTE
 from engineering_jobs import request_session
 from job_locations import washington_eligible_locations
@@ -30,6 +32,7 @@ def search_page(params, offset):
         response = session.get(SEARCH_URL, params={
             **params, "jobSort": "relevancy", "jobRecordsPerPage": PAGE_SIZE, "jobOffset": offset,
         }, timeout=20)
+        check_board_availability(response, "Deloitte")
         response.raise_for_status()
     page = BeautifulSoup(response.text, "html.parser")
     cards = page.select(".article__content--result")
@@ -57,16 +60,25 @@ def search_page(params, offset):
     return ids, jobs, int(total.get_text(strip=True))
 
 
-def search_jobs(params):
-    seen, jobs, total = search_page(params, 0)
-    yield from jobs
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        offsets = range(PAGE_SIZE, total, PAGE_SIZE)
-        for ids, jobs, _ in pool.map(lambda start: search_page(params, start), offsets):
-            if ids <= seen:
-                raise ValueError("Deloitte repeated a search results page")
-            seen.update(ids)
-            yield from jobs
+def search_jobs(queries, pool):
+    # Check availability once before queueing the remaining searches.
+    first_page = search_page(queries[0], 0)
+    pending_first_pages = [pool.submit(search_page, query, 0) for query in queries[1:]]
+    first_pages = chain((first_page,), (future.result() for future in pending_first_pages))
+    pages = []
+    for query, (seen, jobs, total) in zip(queries, first_pages):
+        pages.extend(
+            (seen, pool.submit(search_page, query, offset))
+            for offset in range(PAGE_SIZE, total, PAGE_SIZE)
+        )
+        yield from jobs
+
+    for seen, page in pages:
+        ids, jobs, _ = page.result()
+        if ids <= seen:
+            raise ValueError("Deloitte repeated a search results page")
+        seen.update(ids)
+        yield from jobs
 
 
 def posting_locations(html, listing_locations):
@@ -87,6 +99,7 @@ def verify_posting(job):
         response = session.get(job.url, timeout=20)
         if response.status_code in (404, 410):
             return None
+        check_board_availability(response, "Deloitte")
         response.raise_for_status()
     locations = posting_locations(response.content, job.locations)
     return Job(job.id, job.title, job.url, locations) if matches_locations(*locations) else None
@@ -95,10 +108,18 @@ def verify_posting(job):
 def collect_jobs():
     queries = [{"search": f"remote AND {terms}"} for terms in ROLE_SEARCHES]
     queries.extend({"search": terms, **WASHINGTON_FACET} for terms in ROLE_SEARCHES)
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        results = pool.map(lambda params: list(search_jobs(params)), queries)
-        unique = {job.id: job for jobs in results for job in jobs}
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        for job in pool.map(verify_posting, unique.values()):
-            if job is not None:
-                yield job
+    # Keep detail checks moving while the small search pages are still loading.
+    with ThreadPoolExecutor(max_workers=3) as searches, ThreadPoolExecutor(max_workers=4) as details:
+        checks = {}
+        try:
+            for job in search_jobs(queries, searches):
+                if job.id not in checks:
+                    checks[job.id] = details.submit(verify_posting, job)
+            for result in checks.values():
+                job = result.result()
+                if job is not None:
+                    yield job
+        except CareerBoardUnavailable:
+            searches.shutdown(wait=False, cancel_futures=True)
+            details.shutdown(wait=False, cancel_futures=True)
+            raise

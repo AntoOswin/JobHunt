@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from career_response import career_json
 from collectors import main
 from job_postings import Job
 
@@ -24,8 +25,7 @@ def fetch_page(offset):
         f"locationId={US_LOCATION_ID},sortBy=POSTING_DATES_DESC,offset={offset}"
     )
     response = requests.get(API_URL, params={"onlyData": "true", "expand": EXPAND, "finder": finder}, timeout=20)
-    response.raise_for_status()
-    return response.json()["items"][0]
+    return career_json(response, "Oracle")["items"][0]
 
 
 def collect_jobs():

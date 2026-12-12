@@ -1,9 +1,13 @@
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from requests import Response
+
+from career_response import CareerBoardUnavailable, career_json
 from career_site_jobs import bytedance_jobs, disney_jobs, oracle_ce_jobs, taleo_jobs, ukg_locations
 from deloitte.deloitte_jobs import posting_locations as deloitte_posting_locations
 from deloitte.deloitte_jobs import search_jobs as deloitte_search_jobs
@@ -71,6 +75,30 @@ class CareerSiteTests(unittest.TestCase):
         self.assertEqual([job.id for job in jobs], ["1", "3"])
         self.assertTrue(matches_locations(*jobs[1].locations))
 
+    def test_known_maintenance_pages_are_reported_before_json_parsing(self):
+        for provider, status, url, page in (
+            ("Workday", 200, "https://static.community.workday.com/maintenance-page.html", b"<h1>Unavailable</h1>"),
+            ("Oracle", 302, "https://oracle.example/jobs", b"<title>Planned Outage</title>"),
+            ("Deloitte", 406, "https://deloitte.example/jobs", b"<p>Please try again later.</p>"),
+        ):
+            with self.subTest(provider=provider):
+                response = Response()
+                response.status_code = status
+                response.url = url
+                response.headers["Content-Type"] = "text/html"
+                response._content = page
+                with self.assertRaisesRegex(CareerBoardUnavailable, provider):
+                    career_json(response, provider)
+
+    def test_known_workday_outage_redirect_can_end_on_a_company_careers_page(self):
+        redirect = Response()
+        redirect.headers["Location"] = "https://wd5.myworkday.com/wday/drs/outage?t=example"
+        response = Response()
+        response.history = [redirect]
+        response.url = "https://company.example/careers"
+        with self.assertRaises(CareerBoardUnavailable):
+            career_json(response, "Workday")
+
     def test_oracle_recruiting_only_treats_country_level_jobs_as_remote_when_marked(self):
         postings = [
             {"Id": "1", "Title": "Software Engineer", "PrimaryLocation": "United States", "WorkplaceTypeCode": "ORA_REMOTE"},
@@ -115,6 +143,17 @@ class CareerSiteTests(unittest.TestCase):
         excluded = b"<main>This position is remote in the United States, excluding Washington.</main>"
         self.assertFalse(matches_locations(*deloitte_posting_locations(excluded, listing)))
 
+    def test_deloitte_stops_after_the_first_unavailable_search(self):
+        from deloitte.deloitte_jobs import collect_jobs
+
+        with patch("deloitte.deloitte_jobs.search_page", side_effect=CareerBoardUnavailable("Try later")) as search, \
+             patch("deloitte.deloitte_jobs.verify_posting") as detail:
+            with self.assertRaises(CareerBoardUnavailable):
+                list(collect_jobs())
+
+        search.assert_called_once()
+        detail.assert_not_called()
+
     def test_deloitte_paginates_even_when_a_page_has_no_engineering_titles(self):
         posting = Job("3", "Software Engineer", "https://apply.deloitte.com/careers/JobDetail/3", ("Seattle, WA",))
         pages = {
@@ -123,8 +162,9 @@ class CareerSiteTests(unittest.TestCase):
             20: ({"3"}, [posting], 21),
         }
 
-        with patch("deloitte.deloitte_jobs.search_page", side_effect=lambda params, offset: pages[offset]):
-            self.assertEqual(list(deloitte_search_jobs({"search": "software"})), [posting])
+        with patch("deloitte.deloitte_jobs.search_page", side_effect=lambda params, offset: pages[offset]), \
+             ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(list(deloitte_search_jobs([{"search": "software"}], pool)), [posting])
 
     def test_ukg_distinguishes_remote_country_scope_from_hybrid_and_local_remote(self):
         self.assertTrue(matches_locations(*ukg_locations({

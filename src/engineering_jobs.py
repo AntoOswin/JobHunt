@@ -8,6 +8,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from career_response import career_json, check_board_availability
 from job_locations import REMOTE, washington_eligible_locations, workday_location_ids
 from job_postings import Job, matches_locations
 from microsoft.microsoft_search import search_jobs as microsoft_search
@@ -85,7 +86,11 @@ def workday_session(base_url, board, transport):
 
     session = Session(impersonate="chrome")
     site = f"{base_url}/{board}"
-    session.get(site, timeout=20)
+    try:
+        check_board_availability(session.get(site, timeout=20), "Workday")
+    except Exception:
+        session.close()
+        raise
     session.headers.update({
         "Referer": site,
         "Origin": base_url,
@@ -108,8 +113,7 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
                 json={"appliedFacets": facets, "limit": page_size, "offset": offset, "searchText": keyword},
                 timeout=20,
             )
-            response.raise_for_status()
-            return response.json()
+            return career_json(response, "Workday")
 
         for keyword in queries:
             initial = fetch_page(keyword, 0, {})
@@ -152,8 +156,7 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
                     seen_paths.add(path)
                     if verify_posting is not None:
                         detail = session.get(f"{api_base}{path}", timeout=20)
-                        detail.raise_for_status()
-                        if not verify_posting(detail.json()["jobPostingInfo"]):
+                        if not verify_posting(career_json(detail, "Workday")["jobPostingInfo"]):
                             continue
                     ids = job.get("bulletFields") or []
                     job_id = next((field for field in ids if path.endswith(f"_{field}")), None)

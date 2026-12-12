@@ -17,6 +17,8 @@
 
 ## Collector regression checks
 
+- When Oracle or Workday returns a known maintenance page, or Deloitte asks to try again later, mark the board unavailable in the error table, skip immediate retries, and keep its seen-job history. Verify that the progress bar names the last outstanding board and the console records its duration.
+
 - Check that Amperity report links open the named posting and its application. For Vercel, require a listed Washington location or explicit U.S. remote eligibility. Exclude hybrid roles that mention remote work without confirming the eligible geography.
 
 - An advertised U.S. remote role must respect mandatory state, region, and time-zone residence requirements in the posting. A preference or required working hours alone does not restrict residence. A home-office flag with only an out-of-state Apple city does not establish eligibility.

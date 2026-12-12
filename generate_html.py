@@ -8,9 +8,10 @@ import threading
 from pathlib import Path
 from datetime import datetime
 from html import escape
-from time import sleep
+from time import monotonic, sleep
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+from src.career_response import BOARD_UNAVAILABLE_EXIT_CODE
 from src.collectors import COLLECTORS
 
 
@@ -24,7 +25,7 @@ ARCHIVE_DIR = OUTPUT_DIR + "archives"
 COLLECTOR_DIR = Path(OUTPUT_DIR, "washington", "collectors")
 MAX_CONCURRENT_COLLECTORS = 8
 SCRIPT_TIMEOUT = 120  # 2 minutes in seconds
-MAX_RETRIES = 3  # Total attempts for non-timeout failures
+MAX_RETRIES = 3  # Total attempts for retryable failures
 
 def collector_dir(collector):
     return COLLECTOR_DIR / collector.key
@@ -49,9 +50,9 @@ def run_script(collector, all_current=False):
     )
     return result.stdout, result.stderr
 
-def run_script_with_name(entry, all_current=False):
+def run_script_with_name(entry, all_current=False, *, log_retry=print):
     """Wrapper function to run script and return the entry for tracking.
-    Retries up to MAX_RETRIES times for non-timeout failures."""
+    Retry failures other than timeouts and confirmed site unavailability."""
     last_stdout, last_stderr, last_failure_type = "", "", None
     for attempt in range(1, MAX_RETRIES + 1):
         try:
@@ -63,6 +64,8 @@ def run_script_with_name(entry, all_current=False):
         except subprocess.CalledProcessError as e:
             last_stdout = e.stdout or ""
             last_stderr = e.stderr or str(e)
+            if e.returncode == BOARD_UNAVAILABLE_EXIT_CODE:
+                return entry, False, last_stdout, last_stderr, "unavailable"
             last_failure_type = "error"
         except Exception as e:
             last_stdout = ""
@@ -70,7 +73,7 @@ def run_script_with_name(entry, all_current=False):
             last_failure_type = "error"
         if attempt < MAX_RETRIES:
             delay = 2 ** attempt
-            print(f"[RETRY] {entry.name} - Attempt {attempt}/{MAX_RETRIES} failed, retrying in {delay}s...")
+            log_retry(f"[RETRY] {entry.name} - Attempt {attempt}/{MAX_RETRIES} failed, retrying in {delay}s...")
             sleep(delay)
     return entry, False, last_stdout, last_stderr, last_failure_type
 
@@ -178,26 +181,21 @@ def open_report_in_chrome(report):
         print(f"[WARN] Could not open the report in Google Chrome: {error}")
 
 
-def print_progress_bar(completed, total, bar_length=40):
-    """Print a progress bar to the console, overwriting the current line."""
+def format_progress_bar(completed, total, bar_length=40):
     fraction = completed / total
     filled = int(bar_length * fraction)
-    bar = '█' * filled + '░' * (bar_length - filled)
-    percent = fraction * 100
-    sys.stdout.write(f'\r[PROGRESS] |{bar}| {completed}/{total} ({percent:.0f}%)')
-    sys.stdout.flush()
-    if completed == total:
-        sys.stdout.write('\n')
+    bar = "█" * filled + "░" * (bar_length - filled)
+    return f"[PROGRESS] |{bar}| {completed}/{total} ({fraction:.0%})"
 
 
-def write_report(successful_collectors, *, archive_previous=True):
+def write_report(successful_collectors, *, unavailable_collectors=(), archive_previous=True):
     html_sections = []
     no_new_jobs = []
     errored = []
     for entry in SCRIPTS:
         name = entry.name
         if name not in successful_collectors:
-            errored.append(name)
+            errored.append(f"{name} (site unavailable)" if name in unavailable_collectors else name)
             continue
 
         output = read_output_file(collector_dir(entry) / entry.output)
@@ -238,46 +236,71 @@ def main():
     workers = min(total, MAX_CONCURRENT_COLLECTORS)
     print(f"[INFO] Running {total} collectors with up to {workers} in parallel "
           f"({SCRIPT_TIMEOUT}s per attempt, up to {MAX_RETRIES} attempts each).")
-    completed_count = 0
+    interactive = sys.stdout.isatty()
     progress_lock = threading.Lock()
+    bar = ""
+    if interactive:
+        columns = shutil.get_terminal_size().columns
+        label_width = len(f"[PROGRESS] || {total}/{total} (100%)")
+        bar_length = max(0, min(40, columns - label_width - 1))
+        bar = format_progress_bar(0, total, bar_length)
+        print(bar, end="", flush=True)
 
-    # Show initial progress bar
-    print_progress_bar(0, total)
+    def log_status(message):
+        with progress_lock:
+            if interactive:
+                print(f"\r{' ' * len(bar)}\r{message}\n{bar}", end="", flush=True)
+            else:
+                print(message, flush=True)
 
-    # Run all scripts in parallel and collect results
+    def run_timed(entry):
+        start = monotonic()
+        result = run_script_with_name(entry, args.all_current, log_retry=log_status)
+        return (*result, monotonic() - start)
+
     results = []
     successful_collectors = set()
+    unavailable_collectors = set()
     with ThreadPoolExecutor(max_workers=workers) as executor:
-        # Submit all scripts
-        futures = {executor.submit(run_script_with_name, entry, args.all_current): entry for entry in SCRIPTS}
+        pending = {executor.submit(run_timed, entry): entry for entry in SCRIPTS}
 
-        # Wait for all to complete
-        for future in as_completed(futures):
-            entry, success, stdout, stderr, failure_type = future.result()
-            results.append((entry, success, stdout, stderr, failure_type))
-
-            with progress_lock:
-                completed_count += 1
-                print_progress_bar(completed_count, total)
+        for completed, future in enumerate(as_completed(pending), start=1):
+            del pending[future]
+            entry, success, stdout, stderr, failure_type, elapsed = future.result()
+            results.append((entry, success, stdout, stderr, failure_type, elapsed))
 
             if success:
                 successful_collectors.add(entry.name)
-                print(f"[SUCCESS] Completed {entry.name}")
+                status = f"[SUCCESS] Completed {entry.name}"
+            elif failure_type == "unavailable":
+                unavailable_collectors.add(entry.name)
+                status = f"[UNAVAILABLE] {entry.name} - {stderr.strip()}"
+            elif failure_type == "timeout":
+                status = f"[TIMEOUT] {entry.name} - Script exceeded {SCRIPT_TIMEOUT} seconds"
             else:
-                if failure_type == "timeout":
-                    print(f"[TIMEOUT] {entry.name} - Script exceeded {SCRIPT_TIMEOUT} seconds")
-                else:
-                    print(f"[ERROR] {entry.name} - Script failed after {MAX_RETRIES} attempt(s)")
-    
+                status = f"[ERROR] {entry.name} - Script failed after {MAX_RETRIES} attempt(s)"
+
+            if interactive:
+                if not success:
+                    log_status(status)
+                with progress_lock:
+                    waiting = f" | Waiting for {next(iter(pending.values())).name}" if len(pending) == 1 else ""
+                    width = max(0, min(bar_length, columns - label_width - len(waiting) - 1))
+                    updated = (format_progress_bar(completed, total, width) + waiting)[:columns - 1]
+                    print(f"\r{updated.ljust(len(bar))}", end="\n" if completed == total else "", flush=True)
+                    bar = updated
+            else:
+                log_status(f"[PROGRESS] {completed}/{total} {status}")
+
     print("\n" + "="*80)
     print("DETAILED OUTPUT FROM EACH SCRIPT:")
     print("="*80 + "\n")
     
     # Print outputs sequentially after all scripts complete
-    for entry, success, stdout, stderr, failure_type in results:
+    for entry, success, stdout, stderr, failure_type, elapsed in results:
         print(f"\n{'='*80}")
         print(f"OUTPUT FROM: {entry.name} ({entry.source})")
-        print(f"STATUS: {'SUCCESS' if success else 'FAILED (' + (failure_type or 'unknown') + ')'}")
+        print(f"STATUS: {'SUCCESS' if success else 'FAILED (' + (failure_type or 'unknown') + ')'} [{elapsed:.1f}s]")
         print(f"{'='*80}")
         if stdout:
             print(stdout)
@@ -286,7 +309,7 @@ def main():
         print(f"{'='*80}\n")
     
     print("[INFO] All scripts completed. Generating HTML...")
-    write_report(successful_collectors)
+    write_report(successful_collectors, unavailable_collectors=unavailable_collectors)
 
     # Summary
     total = len(SCRIPTS)
@@ -295,6 +318,8 @@ def main():
     time = datetime.now()
     print(f"\n{'='*80}")
     print(f"SUMMARY: {successful}/{total} scripts completed successfully at {time}")
+    last_entry, *_, last_elapsed = results[-1]
+    print(f"[INFO] Last collector to finish: {last_entry.name} ({last_elapsed:.1f}s).")
     if failed > 0:
         print(f"WARNING: {failed} collector(s) could not be checked. See their status in the report.")
     print(f"{'='*80}\n")

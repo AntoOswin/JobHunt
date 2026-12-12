@@ -4,6 +4,7 @@ import re
 
 from bs4 import BeautifulSoup
 
+from career_response import career_json
 from engineering_jobs import request_session
 from job_locations import washington_eligible_locations
 from job_postings import Job, is_relevant_role, matches_locations
@@ -114,8 +115,7 @@ def oracle_ce_jobs(base_url, site):
             response = session.get(url, params={
                 "onlyData": "true", "expand": "requisitionList.secondaryLocations", "finder": finder,
             }, timeout=20)
-            response.raise_for_status()
-            page = response.json()["items"][0]
+            page = career_json(response, "Oracle")["items"][0]
             postings = page["requisitionList"]
             total = page["TotalJobsCount"]
             if not postings and offset < total:
