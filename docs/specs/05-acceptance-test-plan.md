@@ -17,6 +17,9 @@
 
 ## Collector regression checks
 
+- Resolve every registered adapter. Compare enabled keys, state paths and filenames before and after a layout change. Test the single-board command against isolated state and preserve legacy IDs.
+- Exercise simultaneous workers, queued jobs, retries, the final worker, a narrow console and redirected logs. Verify summary totals and jump links with mixed results and empty sections.
+
 - When Oracle or Workday returns a known maintenance page, or Deloitte asks to try again later, mark the board unavailable in the error table, skip immediate retries, and keep its seen-job history. Verify that the progress bar names the last outstanding board and the console records its duration.
 
 - Check that Amperity report links open the named posting and its application. For Vercel, require a listed Washington location or explicit U.S. remote eligibility. Exclude hybrid roles that mention remote work without confirming the eligible geography.

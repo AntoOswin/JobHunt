@@ -1,37 +1,29 @@
 <style>
-table {
-  font-family: Arial, Helvetica, sans-serif;
-  border-collapse: collapse;
-  width: 100%;
+body {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1rem clamp(.75rem, 3vw, 2.5rem) 3rem;
+  color: #19253a;
+  font: 1rem/1.5 system-ui, sans-serif;
 }
-
-td, th {
-  border: 1px solid #ddd;
-  padding: 8px;
-}
-
-tr:nth-child(even){background-color: #f2f2f2;}
-
-tr:hover {background-color: #ddd;}
-
-th {
-  padding-top: 12px;
-  padding-bottom: 12px;
-  text-align: left;
-  background-color: #04AA6D;
-  color: white;
-}
-
-.report-status {
-  margin-top: 24px;
-}
-
-.report-status.no-jobs th {
-  background-color: #ffeb3b;
-  color: black;
-}
-
-.report-status.errored th {
-  background-color: #b91c1c;
+header { padding-bottom: 1rem; border-bottom: 1px solid #cbd5e1; }
+header p { margin: .4rem 0; color: #43536b; }
+h1 { margin: 0; font-size: 1.9rem; }
+h2 { margin: 1.6rem 0 .4rem; font-size: 1.3rem; }
+nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+a { color: #134fa4; text-underline-offset: .16em; }
+a:visited { color: #673995; }
+a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+td, th { border: 1px solid #d6dee8; padding: .55rem .7rem; overflow-wrap: anywhere; }
+tr:nth-child(even) { background: #f5f8fa; }
+tr:hover { background: #eaf2fc; }
+th { text-align: left; background: #06744e; color: white; }
+.report-status { margin-top: 1.5rem; scroll-margin-top: 1rem; }
+.report-status.no-jobs th { background: #ffeb3b; color: black; }
+.report-status.errored th { background: #b91c1c; }
+@media (max-width: 40rem) {
+  td, th { padding: .45rem; font-size: .9rem; }
+  td a { font-size: .8rem; }
 }
 </style>

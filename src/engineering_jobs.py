@@ -1,6 +1,5 @@
 from collections import Counter
 from html import unescape
-from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
@@ -8,10 +7,9 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from career_response import career_json, check_board_availability
-from job_locations import REMOTE, washington_eligible_locations, workday_location_ids
-from job_postings import Job, matches_locations
-from microsoft.microsoft_search import search_jobs as microsoft_search
+from src.career_response import career_json, check_board_availability
+from src.job_locations import REMOTE, washington_eligible_locations, workday_location_ids
+from src.job_postings import Job, matches_locations
 
 
 def request_session(allowed_methods=Retry.DEFAULT_ALLOWED_METHODS):
@@ -172,18 +170,3 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
                 page = fetch_page(keyword, offset, facets)
     if incomplete_rows:
         print(f"[WARN] {tenant} returned {incomplete_rows} Workday row(s) with only a requisition ID.")
-
-
-def microsoft_jobs():
-    base_url = "https://apply.careers.microsoft.com"
-    with request_session() as session:
-        for job in microsoft_search(session, "software engineering", sort_by="timestamp"):
-            yield Job(
-                str(job["id"]), job["name"], urljoin(base_url, job["positionUrl"]),
-                scope="WA or eligible U.S. remote",
-            )
-
-
-if __name__ == "__main__":
-    from collectors import main
-    main()

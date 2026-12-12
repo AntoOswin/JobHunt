@@ -25,11 +25,19 @@ python -m venv venv
 
 The default run shows newly seen postings. Run `generate_html.py --all-current` with the same Python executable to include every current match. Both modes keep the existing seen-job history in `output/washington/collectors/` and archive earlier reports in `output/archives/`.
 
+While a run is in progress, the bar names active employers, with `+N` for any others. The last employer gets a running timer. Use `--verbose` for individual durations and collector output, or `--no-browser` to save the report without opening Chrome. Both options still update seen-job history.
+
 The report opens `output/jobhunt_results.html` in Google Chrome, and job links open in the same profile. On a laptop with multiple Chrome profiles, set `$env:JOBHUNT_CHROME_PROFILE = "Profile 1"` before running the report. Use the final folder name shown under **Profile Path** on that profile's `chrome://version` page. Applications are submitted manually.
 
 ## Collectors
 
-Register each employer in `src/collectors.py`. Workday, Greenhouse, and Ashby use the shared adapters in `src/engineering_jobs.py`. For a company with its own API, supply a `collect_jobs()` adapter that yields the `Job` records defined in `src/job_postings.py`. The registry runner applies the common role and geography filters, deduplicates postings, and saves the results and history. The original filenames remain available as direct script entry points.
+Register each employer in `src/collectors.py`. Workday, Greenhouse, and Ashby use the shared adapters in `src/engineering_jobs.py`. For a company with its own API, supply a `collect_jobs()` adapter that yields the `Job` records defined in `src/job_postings.py`. The registry runner applies the common role and geography filters, deduplicates postings, and saves the results and history. Company-specific adapters live in `src/adapters/<key>.py`. The old per-company launchers are replaced by one command from the repository root.
+
+```powershell
+.\venv\report-runtime\Scripts\python.exe -m src.collectors oracle --state-dir output/check-oracle --all-current
+```
+
+Omitting `--state-dir` uses the same history and results as a regular run for that employer. Some state filenames still say California or Folsom to preserve seen IDs. Search eligibility comes from the active code. Historical snapshots remain on `main`. Standalone tools are under `tools/`, including the Uber bookmarklet and optional Microsoft searches (for example, `python -m tools.microsoft.microsoft_software_careers`).
 
 Adapters use live location facets or all available posting locations, including secondary locations. The shared role filter includes software, platform, cloud, infrastructure, data, security, and reliability roles across seniority levels. U.S. remote postings can have additional state eligibility rules in the job details. Atlassian also checks the posting's location requirements and uses its canonical job details link.
 

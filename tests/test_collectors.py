@@ -1,22 +1,45 @@
-import sys
-import unittest
+import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
 from unittest.mock import MagicMock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from apple.apple_jobs import collect_jobs as apple_jobs
-from atlassian.atlassian_jobs import role_location
-from engineering_jobs import ashby_jobs, greenhouse_jobs, request_session, workday_jobs, workday_session
-from google.google_jobs import collect_jobs as google_jobs
-from hpe.hpe_jobs import accepts_posting
-from hubspot.hubspot_jobs import collect_jobs as hubspot_jobs
-from job_locations import washington_eligible_locations, workday_location_ids
-from job_postings import is_relevant_role, matches_locations
-from servicenow.servicenow_jobs import parse_office_jobs, parse_posting
-from snap.snap_jobs import parse_results as parse_snap_results
+from src.adapters.apple import collect_jobs as apple_jobs
+from src.adapters.atlassian import role_location
+from src.engineering_jobs import ashby_jobs, greenhouse_jobs, request_session, workday_jobs, workday_session
+from src.adapters.google import collect_jobs as google_jobs
+from src.adapters.hpe import accepts_posting
+from src.adapters.hubspot import collect_jobs as hubspot_jobs
+from src.job_locations import washington_eligible_locations, workday_location_ids
+from src.job_postings import Job, is_relevant_role, matches_locations
+from src.collectors import BY_KEY, COLLECTORS, collect
+from src.adapters.servicenow import parse_office_jobs, parse_posting
+from src.adapters.snap import parse_results as parse_snap_results
 
 
 class CollectorTests(unittest.TestCase):
+    def test_every_registration_resolves_and_has_a_unique_key(self):
+        self.assertEqual(len(BY_KEY), len(COLLECTORS))
+        self.assertEqual(len({c.name for c in COLLECTORS}), len(COLLECTORS))
+        for entry in COLLECTORS:
+            with self.subTest(company=entry.key):
+                self.assertTrue(callable(entry.adapter()))
+
+    def test_single_board_reuses_historical_ids_in_an_isolated_directory(self):
+        entry = BY_KEY["uber"]
+        job = Job("current", "Software Engineer", "https://example.org/job", ("Seattle, WA",),
+                  previous_ids=("old",))
+        with TemporaryDirectory() as directory, patch("src.adapters.uber.collect_jobs", return_value=[job, job]), \
+             patch("builtins.print"):
+            folder = Path(directory)
+            history = folder / "uber_california_jobs_visited.json"
+            history.write_text('{"old":{"visited":"original"}}', encoding="utf-8")
+            collect(entry, state_dir=folder)
+            self.assertEqual((folder / entry.output).read_text(), "No new jobs found.")
+            self.assertEqual(json.loads(history.read_text())["current"]["visited"], "original")
+            collect(entry, all_current=True, state_dir=folder)
+            self.assertEqual((folder / entry.output).read_text(), f"{job.title} : {job.url}")
+
     def test_relevant_titles_can_use_adjacent_roles_or_unusual_seniority(self):
         for title in (
             "Member of Technical Staff, Compute",
@@ -76,8 +99,8 @@ class CollectorTests(unittest.TestCase):
             <url><loc>{example}</loc></url>
             <url><loc>https://elsewhere.example/en/jobs/8175197/wrong/</loc></url>
         </urlset>""".encode()
-        with patch("hubspot.hubspot_jobs.fetch_jobs", return_value=feed), patch(
-            "hubspot.hubspot_jobs.requests.get", return_value=MagicMock(content=sitemap),
+        with patch("src.adapters.hubspot.fetch_jobs", return_value=feed), patch(
+            "src.adapters.hubspot.requests.get", return_value=MagicMock(content=sitemap),
         ):
             jobs = list(hubspot_jobs())
         self.assertEqual([job.id for job in jobs], ["8175197", "999"])
@@ -107,7 +130,7 @@ class CollectorTests(unittest.TestCase):
         ]
         session = MagicMock()
         session.post.side_effect = [MagicMock(**{"json.return_value": response}) for response in responses]
-        with patch("engineering_jobs.workday_session") as factory, patch("builtins.print") as log:
+        with patch("src.engineering_jobs.workday_session") as factory, patch("builtins.print") as log:
             factory.return_value.__enter__.return_value = session
             jobs = list(workday_jobs("tenant", "wd5", "board"))
         self.assertEqual([job.id for job in jobs], list(map(str, range(1, 41))))
@@ -121,7 +144,7 @@ class CollectorTests(unittest.TestCase):
              "absolute_url": f"https://example.com/{post_id}", "location": {"name": "Seattle, WA"}}
             for post_id, requisition_id in ((100, 10), (101, 10), (102, 11))
         ]}
-        with patch("engineering_jobs.request_session") as factory:
+        with patch("src.engineering_jobs.request_session") as factory:
             factory.return_value.__enter__.return_value.get.return_value = response
             jobs = list(greenhouse_jobs("board", "internal_job_id"))
         self.assertEqual([job.id for job in jobs], ["100", "101", "102"])
@@ -134,7 +157,7 @@ class CollectorTests(unittest.TestCase):
             "absolute_url": "https://amperity.com/careers?gh_jid=7931915#openpositions",
             "location": {"name": "Seattle, WA"},
         }]}
-        with patch("engineering_jobs.request_session") as factory:
+        with patch("src.engineering_jobs.request_session") as factory:
             factory.return_value.__enter__.return_value.get.return_value = response
             job, = greenhouse_jobs("amperity", check_remote=True)
         self.assertEqual(job.id, "7931915")
@@ -158,7 +181,7 @@ class CollectorTests(unittest.TestCase):
                 ("restricted", "Remote - United States", "Remote hiring excludes Washington."),
             )
         ]}
-        with patch("engineering_jobs.request_session") as factory:
+        with patch("src.engineering_jobs.request_session") as factory:
             factory.return_value.__enter__.return_value.get.return_value = response
             jobs = list(greenhouse_jobs("vercel", check_remote=True))
         self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)],
@@ -176,7 +199,7 @@ class CollectorTests(unittest.TestCase):
             "isListed": True, "isRemote": True, "location": "United States", "descriptionPlain": eastern,
         }
         for adapter, posting in ((greenhouse_jobs, greenhouse_posting), (ashby_jobs, ashby_posting)):
-            with self.subTest(adapter=adapter.__name__), patch("engineering_jobs.request_session") as factory:
+            with self.subTest(adapter=adapter.__name__), patch("src.engineering_jobs.request_session") as factory:
                 session = factory.return_value.__enter__.return_value
                 session.get.return_value.json.return_value = {"jobs": [posting]}
                 job, = adapter("board")
@@ -193,7 +216,7 @@ class CollectorTests(unittest.TestCase):
             [posting("wa", "Seattle", False)],
             [posting("ca", "Cupertino", True), posting("national", "United States of America", True)],
         ]
-        with patch("apple.apple_jobs.fetch_jobs", side_effect=[
+        with patch("src.adapters.apple.fetch_jobs", side_effect=[
             {"res": {"searchResults": batch, "totalRecords": len(batch)}} for batch in rows
         ]):
             self.assertEqual([job.id for job in apple_jobs()], ["wa", "national"])
@@ -209,7 +232,7 @@ class CollectorTests(unittest.TestCase):
                 ("west", "Software Engineer, Platform (West Coast Preferred)"),
             )
         ]}
-        with patch("engineering_jobs.request_session") as factory:
+        with patch("src.engineering_jobs.request_session") as factory:
             factory.return_value.__enter__.return_value.get.return_value = response
             jobs = list(ashby_jobs("board"))
         self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)], ["nationwide", "west"])
@@ -222,7 +245,7 @@ class CollectorTests(unittest.TestCase):
             '<main><a aria-label="Learn more about Cloud Platform Engineer" '
             'href="jobs/results/456-cloud-platform-engineer"></a></main>',
         ]
-        with patch("google.google_jobs.request_session") as factory:
+        with patch("src.adapters.google.request_session") as factory:
             session = factory.return_value.__enter__.return_value
             session.get.side_effect = [MagicMock(text=page) for page in pages]
             jobs = list(google_jobs())

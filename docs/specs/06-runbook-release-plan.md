@@ -24,6 +24,8 @@ Open the **JobHunt (PyCharm)** shortcut, select **Generate JobHunt Report**, and
 
 On the shared laptop, **Generate JobHunt Report** uses the verified interpreter at `venv/report-runtime/Scripts/python.exe`. PyCharm uses the project interpreter for other configurations. The Washington report is at `output/jobhunt_results.html`. The last command runs a real search and updates seen history. Add `--all-current` to include previously seen open jobs. Set `JOBHUNT_CHROME_PROFILE` to the folder name shown under **Profile Path** on Chrome’s `chrome://version` page. Run the legacy California search from a separate checkout of `main` if it’s needed before cutover.
 
+For a single board, use `python -m src.collectors oracle --state-dir output/check-oracle` from the repository root. Use a separate directory for diagnostics. Without `--state-dir`, that command updates the regular Oracle history. For the full report, `--verbose` includes individual collector logs and `--no-browser` suppresses the Chrome launch. Neither option isolates history.
+
 ## Roll out the shared-profile release
 
 | Stage | Action and verification |

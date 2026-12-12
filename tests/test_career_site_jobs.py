@@ -1,17 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from requests import Response
 
-from career_response import CareerBoardUnavailable, career_json
-from career_site_jobs import bytedance_jobs, disney_jobs, oracle_ce_jobs, taleo_jobs, ukg_locations
-from deloitte.deloitte_jobs import posting_locations as deloitte_posting_locations
-from deloitte.deloitte_jobs import search_jobs as deloitte_search_jobs
-from job_postings import Job, is_relevant_role, matches_locations
+from src.career_response import CareerBoardUnavailable, career_json
+from src.career_site_jobs import bytedance_jobs, disney_jobs, oracle_ce_jobs, taleo_jobs, ukg_locations
+from src.adapters.deloitte import posting_locations as deloitte_posting_locations
+from src.adapters.deloitte import search_jobs as deloitte_search_jobs
+from src.job_postings import Job, is_relevant_role, matches_locations
 
 
 class CareerSiteTests(unittest.TestCase):
@@ -25,7 +22,7 @@ class CareerSiteTests(unittest.TestCase):
             {"count": 2, "job_post_list": [{"id": "b", "title": "Software Engineer", "city_info": washington}]},
             {"count": 0, "job_post_list": []},
         ]
-        with patch("career_site_jobs.request_session") as factory:
+        with patch("src.career_site_jobs.request_session") as factory:
             session = factory.return_value.__enter__.return_value
             session.post.side_effect = [
                 MagicMock(**{"json.return_value": {"code": 0, "data": payload}}) for payload in payloads
@@ -47,7 +44,7 @@ class CareerSiteTests(unittest.TestCase):
         </div>
         """
         link = '<a href="?next&amp;rowFrom=10&currentTime=123">Next</a>'
-        with patch("career_site_jobs.request_session") as factory:
+        with patch("src.career_site_jobs.request_session") as factory:
             session = factory.return_value.__enter__.return_value
             session.get.side_effect = [
                 MagicMock(url=base, content=(rows + link).encode()),
@@ -63,8 +60,8 @@ class CareerSiteTests(unittest.TestCase):
         seattle = Job("1", "Software Engineer", "https://www.disneycareers.com/en/job/seattle/a", ("Seattle, WA",))
         california = Job("2", "Software Engineer", "https://www.disneycareers.com/en/job/glendale/b", ("Glendale, CA",))
         national = Job("3", "Software Engineer", "https://www.disneycareers.com/en/job/orlando/c", ("Orlando, FL",))
-        with patch("career_site_jobs.disney_listing", side_effect=[[seattle], [california, national]]), patch(
-            "career_site_jobs.request_session"
+        with patch("src.career_site_jobs.disney_listing", side_effect=[[seattle], [california, national]]), patch(
+            "src.career_site_jobs.request_session"
         ) as factory:
             session = factory.return_value.__enter__.return_value
             session.get.side_effect = [
@@ -107,7 +104,7 @@ class CareerSiteTests(unittest.TestCase):
             {"Id": "4", "Title": "Software Engineer", "PrimaryLocation": "Boston, MA",
              "secondaryLocations": [{"Name": "Bellevue, WA"}]},
         ]
-        with patch("career_site_jobs.request_session") as factory:
+        with patch("src.career_site_jobs.request_session") as factory:
             session = factory.return_value.__enter__.return_value
             session.get.return_value.json.return_value = {
                 "items": [{"TotalJobsCount": len(postings), "requisitionList": postings}],
@@ -144,10 +141,10 @@ class CareerSiteTests(unittest.TestCase):
         self.assertFalse(matches_locations(*deloitte_posting_locations(excluded, listing)))
 
     def test_deloitte_stops_after_the_first_unavailable_search(self):
-        from deloitte.deloitte_jobs import collect_jobs
+        from src.adapters.deloitte import collect_jobs
 
-        with patch("deloitte.deloitte_jobs.search_page", side_effect=CareerBoardUnavailable("Try later")) as search, \
-             patch("deloitte.deloitte_jobs.verify_posting") as detail:
+        with patch("src.adapters.deloitte.search_page", side_effect=CareerBoardUnavailable("Try later")) as search, \
+             patch("src.adapters.deloitte.verify_posting") as detail:
             with self.assertRaises(CareerBoardUnavailable):
                 list(collect_jobs())
 
@@ -162,7 +159,7 @@ class CareerSiteTests(unittest.TestCase):
             20: ({"3"}, [posting], 21),
         }
 
-        with patch("deloitte.deloitte_jobs.search_page", side_effect=lambda params, offset: pages[offset]), \
+        with patch("src.adapters.deloitte.search_page", side_effect=lambda params, offset: pages[offset]), \
              ThreadPoolExecutor(max_workers=2) as pool:
             self.assertEqual(list(deloitte_search_jobs([{"search": "software"}], pool)), [posting])
 

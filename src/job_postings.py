@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import re
 
-from job_locations import is_us_remote, is_washington
+from src.job_locations import is_us_remote, is_washington
 
 
 @dataclass(frozen=True)

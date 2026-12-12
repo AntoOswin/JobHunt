@@ -10,6 +10,12 @@
 
 The command line offers the same profile choices. If automatic opening fails, the console gives the exact saved file path and explains whether Chrome or its configured profile could be found.
 
+## Washington console and report
+
+- Show completed employers, total, and percentage on one line. Name the most recently started active employer and others that fit, then give the remaining active count. Queued and completed employers are excluded. When one remains, show its name until completion.
+- Print retries and errors above the bar. Redirected logs use ordinary lines. Keep full diagnostics available with `--verbose`.
+- Show the run mode, time, job and employer counts, and links to populated status sections above the tables. Keep the two job columns and status order on small screens.
+
 ## Report layout
 
 | Order | Section | Display |

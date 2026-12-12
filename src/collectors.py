@@ -7,10 +7,12 @@ import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-if __package__:
-    from .career_response import CareerBoardUnavailable, BOARD_UNAVAILABLE_EXIT_CODE
-else:
-    from career_response import CareerBoardUnavailable, BOARD_UNAVAILABLE_EXIT_CODE
+from src.career_response import CareerBoardUnavailable, BOARD_UNAVAILABLE_EXIT_CODE
+from src.job_postings import is_relevant_role, matches_locations
+
+
+ROOT = Path(__file__).resolve().parents[1]
+COLLECTOR_DIR = ROOT / "output" / "washington" / "collectors"
 
 
 @dataclass(frozen=True)
@@ -23,9 +25,16 @@ class Collector:
     args: tuple = ()
     enabled: bool = True
 
+    def adapter(self):
+        module, _, function = self.source.partition(":")
+        return getattr(importlib.import_module(f"src.{module}"), function or "collect_jobs")
 
-def company(key, name, script, output, history=None, *, enabled=True):
-    return Collector(key, name, f"{key}.{script}", f"{output}.txt", f"{history or script}_visited.json", enabled=enabled)
+
+# Existing state filenames are part of the on-disk format, independent of module names.
+def company(key, name, *, stem=None, output=None, enabled=True):
+    stem = stem or key
+    return Collector(key, name, f"adapters.{key}", output or f"{stem}_last_results.txt",
+                     f"{stem}_jobs_visited.json", enabled=enabled)
 
 
 def shared(key, name, provider, *args, enabled=True):
@@ -41,26 +50,26 @@ def workday(key, name, tenant, host, board, output, history, queries=("",), tran
 
 
 COLLECTORS = (
-    company("oracle", "Oracle", "oracle_jobs", "oracle_last_results"),
+    company("oracle", "Oracle"),
     workday("intel", "Intel", "intel", "wd1", "External", "intel_folsom_last_results.txt", "intel_folsom_jobs_visited.json"),
-    company("airbnb", "Airbnb", "airbnb_jobs", "airbnb_last_results"),
-    company("amd", "AMD", "amd_jobs", "amd_last_results"),
-    company("apple", "Apple", "apple_jobs", "apple_jobs_last_results"),
-    company("facebook", "Facebook", "facebook_jobs", "facebook_last_results"),
-    company("atlassian", "Atlassian", "atlassian_jobs", "atlassian_last_results"),
+    company("airbnb", "Airbnb"),
+    company("amd", "AMD"),
+    company("apple", "Apple", output="apple_jobs_last_results.txt"),
+    company("facebook", "Facebook"),
+    company("atlassian", "Atlassian"),
     workday("crowdstrike", "CrowdStrike", "crowdstrike", "wd5", "crowdstrikecareers", "crowdstrike_jobs_last_results.txt", "crowdstrike_jobs_visited.json", transport="chrome"),
     workday("nvidia", "Nvidia", "nvidia", "wd5", "NVIDIAExternalCareerSite", "nvidia_jobs_last_results.txt", "nvidia_jobs_visited.json", transport="chrome"),
-    company("hubspot", "HubSpot", "hubspot_jobs", "hubspot_last_results"),
+    company("hubspot", "HubSpot"),
     Collector("doordash", "DoorDash", "engineering_jobs:greenhouse_jobs", "doordash_california_last_results.txt", "doordash_california_jobs_visited.json", ("doordashusa", "internal_job_id")),
     Collector("snowflake", "Snowflake", "engineering_jobs:ashby_jobs", "snowflake_california_last_results.txt", "snowflake_california_jobs_visited.json", ("snowflake",)),
     Collector("lyft", "Lyft", "engineering_jobs:greenhouse_jobs", "lyft_california_last_results.txt", "lyft_california_jobs_visited.json", ("lyft",)),
-    company("uber", "Uber", "uber_california_jobs", "uber_california_last_results"),
+    company("uber", "Uber", stem="uber_california"),
     Collector("databricks", "Databricks", "engineering_jobs:greenhouse_jobs", "databricks_california_last_results.txt", "databricks_california_jobs_visited.json", ("databricks", "internal_job_id")),
-    company("paloalto", "Palo Alto Networks", "paloalto_california_jobs", "paloalto_california_last_results"),
-    company("stripe", "Stripe", "stripe_california_jobs", "stripe_california_last_results"),
+    company("paloalto", "Palo Alto Networks", stem="paloalto_california"),
+    company("stripe", "Stripe", stem="stripe_california"),
     Collector("rubrik", "Rubrik", "engineering_jobs:greenhouse_jobs", "rubrik_california_last_results.txt", "rubrik_california_jobs_visited.json", ("rubrik",), enabled=False),
     workday("salesforce", "Salesforce", "salesforce", "wd12", "External_Career_Site", "salesforce_california_jobs_last_results.txt", "salesforce_california_jobs_visited.json"),
-    company("palantir", "Palantir", "palantir_california_jobs", "palantir_california_last_results"),
+    company("palantir", "Palantir", stem="palantir_california"),
     shared("f5", "F5", "workday_jobs", "ffive", "wd5", "f5jobs", ("", "software")),
     shared("openai", "OpenAI", "ashby_jobs", "openai"),
     shared("coreweave", "CoreWeave", "greenhouse_jobs", "coreweave"),
@@ -85,17 +94,17 @@ COLLECTORS = (
     shared("adobe", "Adobe", "workday_jobs", "adobe", "wd5", "external_experienced"),
     shared("block", "Block", "greenhouse_jobs", "block"),
     shared("cisco", "Cisco", "workday_jobs", "cisco", "wd5", "Cisco_Careers"),
-    company("google", "Google", "google_jobs", "google_last_results"),
+    company("google", "Google"),
     shared("remitly", "Remitly", "workday_jobs", "remitly", "wd5", "Remitly_Careers"),
     shared("smartsheet", "Smartsheet", "greenhouse_jobs", "smartsheet"),
-    company("snap", "Snap", "snap_jobs", "snap_last_results"),
+    company("snap", "Snap"),
     shared("thetradedesk", "The Trade Desk", "greenhouse_jobs", "thetradedesk"),
     shared("zillow", "Zillow", "workday_jobs", "zillow", "wd5", "zillow_group_external"),
     shared("zoom", "Zoom", "workday_jobs", "zoom", "wd5", "Zoom"),
-    company("hpe", "HPE / Juniper", "hpe_jobs", "hpe_last_results", enabled=False),
-    company("redhat", "Red Hat", "redhat_jobs", "redhat_last_results"),
-    company("servicenow", "ServiceNow", "servicenow_jobs", "servicenow_last_results"),
-    company("walmart", "Walmart Global Tech", "walmart_jobs", "walmart_last_results"),
+    company("hpe", "HPE / Juniper", enabled=False),
+    company("redhat", "Red Hat"),
+    company("servicenow", "ServiceNow"),
+    company("walmart", "Walmart Global Tech"),
     shared("bytedance", "ByteDance", "career_site_jobs:bytedance_jobs"),
     shared("plaid", "Plaid", "ashby_jobs", "plaid", True),
     shared("brex", "Brex", "greenhouse_jobs", "brex", None, True),
@@ -108,7 +117,7 @@ COLLECTORS = (
     shared("akamai", "Akamai", "career_site_jobs:oracle_ce_jobs", "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com", "CX_1"),
     shared("twilio", "Twilio", "greenhouse_jobs", "twilio", None, True),
     shared("elastic", "Elastic", "greenhouse_jobs", "elastic", None, True),
-    shared("deloitte", "Deloitte", "deloitte.deloitte_jobs:collect_jobs"),
+    shared("deloitte", "Deloitte", "adapters.deloitte:collect_jobs"),
     shared("ukg", "UKG", "career_site_jobs:ukg_jobs"),
     shared("amperity", "Amperity", "greenhouse_jobs", "amperity", None, True),
     shared("gusto", "Gusto", "greenhouse_jobs", "gusto", None, True),
@@ -116,7 +125,7 @@ COLLECTORS = (
     shared("datagrail", "DataGrail", "greenhouse_jobs", "datagrail", None, True),
     shared("engine", "Engine", "greenhouse_jobs", "engine", None, True),
     # Vikram currently works at Microsoft.
-    shared("microsoft", "Microsoft", "microsoft_jobs", enabled=False),
+    shared("microsoft", "Microsoft", "adapters.microsoft:collect_jobs", enabled=False),
 )
 BY_KEY = {collector.key: collector for collector in COLLECTORS}
 
@@ -141,12 +150,11 @@ def read_history(path):
     return data
 
 
-def collect(collector, all_current=False):
-    from job_postings import is_relevant_role, matches_locations
-
-    module, _, function = collector.source.partition(":")
-    adapter = getattr(importlib.import_module(module), function or "collect_jobs")
-    history_path = Path(collector.history)
+def collect(collector, all_current=False, *, state_dir=None):
+    adapter = collector.adapter()
+    directory = state_dir if state_dir is not None else COLLECTOR_DIR / collector.key
+    directory.mkdir(parents=True, exist_ok=True)
+    history_path = directory / collector.history
     history = read_history(history_path)
     jobs = {}
     for job in adapter(*collector.args):
@@ -163,19 +171,19 @@ def collect(collector, all_current=False):
             label = f" [{job.scope}]" if job.scope else ""
             lines.append(f"{' '.join(job.title.split())}{label} : {job.url}")
         history.setdefault(job_id, history[seen_id] if seen_id is not None else {"visited": now})
-    write_text(collector.output, "\n".join(lines) or "No new jobs found.")
+    write_text(directory / collector.output, "\n".join(lines) or "No new jobs found.")
     write_text(history_path, json.dumps(history, indent=2))
     print(f"{collector.name}: {len(lines)} displayed from {len(jobs)} matching postings")
 
 
-def main(key=None):
+def main():
     parser = argparse.ArgumentParser()
-    if key is None:
-        parser.add_argument("board", choices=BY_KEY)
+    parser.add_argument("board", choices=BY_KEY)
+    parser.add_argument("--state-dir", type=Path, help="override this board's history and result directory")
     parser.add_argument("--all-current", action="store_true", help="include previously seen postings")
     args = parser.parse_args()
     try:
-        collect(BY_KEY[key or args.board], args.all_current)
+        collect(BY_KEY[args.board], args.all_current, state_dir=args.state_dir)
     except CareerBoardUnavailable as error:
         print(error, file=sys.stderr)
         raise SystemExit(BOARD_UNAVAILABLE_EXIT_CODE) from None

@@ -4,10 +4,10 @@ import re
 
 from bs4 import BeautifulSoup
 
-from career_response import career_json
-from engineering_jobs import request_session
-from job_locations import washington_eligible_locations
-from job_postings import Job, is_relevant_role, matches_locations
+from src.career_response import career_json
+from src.engineering_jobs import request_session
+from src.job_locations import washington_eligible_locations
+from src.job_postings import Job, is_relevant_role, matches_locations
 
 
 TALEO_BASE = "https://phf.tbe.taleo.net/phf02/ats/careers/v2/"
