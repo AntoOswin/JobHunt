@@ -30,21 +30,26 @@ async function initialize() {
     checkbox.checked = Boolean(settings.useRaces && settings.races?.includes(checkbox.value));
   }
   form.elements.autoMode.checked = Boolean(settings.autoMode) && await chrome.permissions.contains({ origins });
+  form.elements.autoRequestCode.checked = Boolean(settings.autoRequestCode);
   form.elements.autoSubmit.checked = Boolean(settings.autoSubmit);
-  updateAutoSubmit();
+  updateAutoOptions();
   form.querySelector('[type="submit"]').disabled = false;
 }
 
-function updateAutoSubmit() {
-  const { autoMode, autoSubmit, fullName } = form.elements;
-  autoSubmit.disabled = !autoMode.checked;
-  if (autoSubmit.disabled) autoSubmit.checked = false;
+function updateAutoOptions() {
+  const { autoMode, autoRequestCode, autoSubmit, email, fullName } = form.elements;
+  for (const option of [autoRequestCode, autoSubmit]) {
+    option.disabled = !autoMode.checked;
+    if (option.disabled) option.checked = false;
+  }
+  email.required = autoRequestCode.checked;
   fullName.required = autoSubmit.checked;
   fullName.setCustomValidity("");
 }
 
-form.elements.autoMode.addEventListener("change", updateAutoSubmit);
-form.elements.autoSubmit.addEventListener("change", updateAutoSubmit);
+for (const field of ["autoMode", "autoRequestCode", "autoSubmit"]) {
+  form.elements[field].addEventListener("change", updateAutoOptions);
+}
 form.elements.fullName.addEventListener("input", () => form.elements.fullName.setCustomValidity(""));
 
 async function configureAutoMode(enabled) {
@@ -91,11 +96,13 @@ form.addEventListener("submit", async (event) => {
   save.disabled = true;
   try {
     settings.autoMode = await configureAutoMode(requestedAutoMode);
+    settings.autoRequestCode = settings.autoMode && values.has("autoRequestCode");
     settings.autoSubmit = settings.autoMode && requestedAutoSubmit;
     await chrome.storage.local.set({ settings });
     form.elements.autoMode.checked = settings.autoMode;
+    form.elements.autoRequestCode.checked = settings.autoRequestCode;
     form.elements.autoSubmit.checked = settings.autoSubmit;
-    updateAutoSubmit();
+    updateAutoOptions();
     status.textContent = requestedAutoMode && !settings.autoMode ?
       "Choices saved. Allow Oracle site access to turn on Auto mode." : "Saved in this Chrome profile.";
   } catch {

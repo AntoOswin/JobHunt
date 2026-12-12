@@ -226,10 +226,51 @@
   }
 
   function emailField() {
-    const job = oracleJob(location.href);
-    if (!job?.applying || !/\/apply\/email\/?$/.test(location.pathname)) return null;
+    if (!oracleJob(location.href)?.emailScreen) return null;
     return unique(findAll(document, 'input[type="email"][name="primary-email"], input[type="email"][autocomplete="email"]')
       .filter((field) => [...field.labels ?? []].some((label) => normalize(label.textContent) === "email address")));
+  }
+
+  globalThis.oracleEmailReady = () => Boolean(emailField());
+
+  function verificationPrompt() {
+    return visible(document.getElementById("pin-code-1")) && Boolean(namedButton(document, "Verify"));
+  }
+
+  function emailActions(field) {
+    if (emailField() !== field || !field.form) return null;
+    const checkbox = field.form.querySelector('input[type="checkbox"]#legal-disclaimer-checkbox');
+    const label = checkbox && unique([...checkbox.labels].filter((item) =>
+      visible(item) && normalize(item.textContent) === "i agree with the terms and conditions"));
+    const next = namedButton(field.form, "Next", 'button[type="submit"].apply-flow-pagination__button');
+    return checkbox && !checkbox.disabled && label && next ? { checkbox, label, next } : null;
+  }
+
+  async function requestVerificationCode(run, field, email) {
+    if (!email || !available(field) || !field.validity.valid || normalize(field.value) !== normalize(email)) {
+      throw new Error("Check the saved email address or continue from Oracle’s email screen.");
+    }
+    if (!await until(run, () => emailActions(field), wait.fields)) {
+      throw new Error("Oracle’s terms checkbox or email Next button could not be identified. Continue on Oracle.");
+    }
+
+    const reserved = await chrome.runtime.sendMessage({ command: "reserve-code", runId: run.runId, email });
+    checkJob(run);
+    const actions = emailActions(field);
+    if (!reserved || !actions || normalize(field.value) !== normalize(email)) {
+      throw new Error("Auto mode could not request a code. Check whether Oracle sent one or continue on Oracle.");
+    }
+    if (!actions.checkbox.checked) click(run, actions.label);
+    const next = await until(run, () => {
+      const current = emailActions(field);
+      return current?.checkbox.checked && normalize(field.value) === normalize(email) &&
+        available(current.next) && current.next;
+    }, wait.fields);
+    if (!next) throw new Error("Oracle did not enable Next after the terms were checked. Review the email screen.");
+    click(run, next);
+    if (!await until(run, () => !emailField(), wait.page)) {
+      throw new Error("Oracle stayed on the email screen after Next. Review the page before requesting another code.");
+    }
   }
 
   function setInputValue(field, value) {
@@ -250,13 +291,20 @@
   async function prepare(run, settings) {
     await beginApplication(run);
     if (!sectionNumber()) {
-      const ready = await until(run, () => sectionNumber() || emailField(), wait.page);
+      let codeRequested = run.codeRequested;
+      const ready = await until(run, () => sectionNumber() || emailField() || verificationPrompt(), wait.page);
       if (ready instanceof HTMLInputElement) {
         const email = (settings.email ?? "").trim();
         if (email) fillEmail(run, ready, email);
+        if (settings.autoMode && settings.autoRequestCode && !run.codeRequested) {
+          showStatus("Checking Oracle’s terms checkbox and requesting the verification code.", run);
+          await requestVerificationCode(run, ready, email);
+          codeRequested = true;
+        }
       }
       if (!sectionNumber()) {
-        showStatus("Complete Oracle’s email, terms and verification steps. Click Verify to continue.", run);
+        showStatus(codeRequested || verificationPrompt() ? "Enter the code from Oracle and click Verify to continue." :
+          "Complete Oracle’s email, terms and verification steps. Click Verify to continue.", run);
         if (!await until(run, sectionNumber, wait.verification)) {
           throw new Error("Click the Oracle Apply Helper icon after verifying your email.");
         }
@@ -452,7 +500,8 @@
     }
     const run = {
       origin: message.origin, jobId: message.jobId, runId: message.runId,
-      startedBeforeReview: message.startedBeforeReview, controller: new AbortController(),
+      startedBeforeReview: message.startedBeforeReview, codeRequested: message.codeRequested,
+      controller: new AbortController(),
     };
     activeRun = run;
     lastRunId = run.runId;

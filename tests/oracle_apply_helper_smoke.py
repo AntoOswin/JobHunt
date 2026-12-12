@@ -71,7 +71,7 @@ def trigger_action(cdp, extension_id, page):
     cdp.send("Extensions.triggerAction", {"id": extension_id, "targetId": target["targetId"]})
 
 
-def save_choices(context, extension_id, *, auto=False, auto_submit=False):
+def save_choices(context, extension_id, *, auto=False, auto_code=False, auto_submit=False):
     options = context.new_page()
     options.goto(f"chrome-extension://{extension_id}/options.html")
     save = options.get_by_role("button", name="Save settings")
@@ -88,6 +88,8 @@ def save_choices(context, extension_id, *, auto=False, auto_submit=False):
     options.get_by_label("Gender").select_option("Male")
     options.get_by_label("Veteran status").select_option("I CHOOSE NOT TO SELF-IDENTIFY")
     options.get_by_label("Auto mode after Oracle verification").set_checked(auto)
+    if auto_code:
+        options.get_by_label("Accept Oracle’s terms and request the code in Auto mode").check()
     options.get_by_label("Full name for e-signature").fill("Example Candidate")
     if auto_submit:
         options.get_by_label("Sign and submit in Auto mode").check()
@@ -104,15 +106,15 @@ def verify_email(page, *, entered_by_helper=True):
     else:
         expect(page.locator("#email")).to_have_value("")
         page.locator("#email").fill("candidate@example.test")
-    expect(page.locator("#terms")).not_to_be_checked()
+    expect(page.locator("#legal-disclaimer-checkbox")).not_to_be_checked()
     assert page.evaluate("actions") == {"apply": 1, "request": 0, "verify": 0, "next": 0, "submit": 0}
-    page.locator("#terms").check()
+    page.get_by_text("I agree with the terms and conditions", exact=True).click()
     page.locator("#request").click()
-    expect(page.locator("#otp")).to_be_visible()
-    expect(page.locator("#otp")).to_have_value("")
+    expect(page.locator("#pin-code-1")).to_be_visible()
+    expect(page.locator("#pin-code-1")).to_have_value("")
     assert page.evaluate("actions.verify") == 0
 
-    page.locator("#otp").fill("123456")
+    page.locator("#pin-code-1").fill("123456")
     page.locator("#verify").click()
 
 
@@ -232,6 +234,38 @@ def auto_checks(chromium):
         print("PASS: turning Auto mode off returns preparation to the toolbar.", flush=True)
 
 
+def auto_code_checks(chromium):
+    with chrome_with_helper(chromium, preauthorize_auto=True) as (context, cdp, extension_id):
+        context.route("https://eeho.fa.us2.oraclecloud.com/**", lambda route: route.fulfill(path=FIXTURE))
+        save_choices(context, extension_id, auto=True, auto_code=True)
+        page = context.pages[0]
+        badge = page.locator("#oracle-apply-helper-notice").get_by_role("status")
+        for toolbar in (False, True):
+            page.goto(JOB.replace("353259", "353260") + "?reload=1" if toolbar else JOB)
+            if toolbar:
+                trigger_action(cdp, extension_id, page)
+            else:
+                page.get_by_role("button", name="Apply Now").click()
+            expect(page.locator("#pin-code-1")).to_be_visible()
+            assert page.url.endswith("/apply/email")
+            expect(badge).to_contain_text("Enter the code from Oracle and click Verify")
+            expect(page.locator("#email")).to_have_value("candidate@example.test")
+            expect(page.locator("#legal-disclaimer-checkbox")).to_be_checked()
+            expect(page.locator("#pin-code-1")).to_have_value("")
+            assert page.evaluate("actions") == {"apply": 1, "request": 1, "verify": 0, "next": 0, "submit": 0}
+            page.locator("#pin-code-1").fill("123456")
+            page.locator("#verify").click()
+            finish_profile(page, badge)
+
+        page.goto(JOB.replace("353259", "353261"))
+        page.locator("#email").evaluate("(field) => { field.value = 'other@example.test'; }")
+        page.get_by_role("button", name="Apply Now").click()
+        expect(badge).to_contain_text("different email")
+        expect(page.locator("#legal-disclaimer-checkbox")).not_to_be_checked()
+        assert page.evaluate("actions.request") == 0
+        print("PASS: Auto mode checks Oracle’s terms and clicks enabled Next exactly once, then waits for manual OTP. A conflicting email stops before consent.", flush=True)
+
+
 def auto_submit_checks(chromium):
     with chrome_with_helper(chromium, preauthorize_auto=True) as (context, cdp, extension_id):
         context.route("https://eeho.fa.us2.oraclecloud.com/**", lambda route: route.fulfill(path=FIXTURE))
@@ -319,4 +353,5 @@ if __name__ == "__main__":
         else:
             local_checks(playwright.chromium)
             auto_checks(playwright.chromium)
+            auto_code_checks(playwright.chromium)
             auto_submit_checks(playwright.chromium)

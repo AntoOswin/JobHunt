@@ -5,15 +5,18 @@
 <h1>Example Engineering Role</h1>
 <main>
   <button type="button" class="apply-now-button--apply-now" id="apply">Apply Now</button>
-  <div id="email-screen" hidden>
+  <form id="email-screen" hidden>
     <label for="email">Email Address</label>
-    <input id="email" name="primary-email" type="email" autocomplete="email">
-    <label><input id="terms" type="checkbox"> I agree with the terms and conditions</label>
-    <button type="button" id="request">Next</button>
-  </div>
+    <input id="email" name="primary-email" type="email" autocomplete="email" required>
+    <label for="legal-disclaimer-checkbox">
+      <input id="legal-disclaimer-checkbox" type="checkbox" style="display:none">
+      I agree with the terms and conditions
+    </label>
+    <button type="submit" class="apply-flow-pagination__button" id="request" disabled>Next</button>
+  </form>
   <div id="verify-screen" hidden>
-    <label for="otp">Verification code</label>
-    <input id="otp" autocomplete="one-time-code">
+    <label for="pin-code-1">Verification code</label>
+    <input id="pin-code-1" autocomplete="one-time-code">
     <button type="button" id="verify">Verify</button>
   </div>
   <div class="apply-flow-section" id="contact" hidden>
@@ -135,11 +138,19 @@ $("apply").onclick = () => {
   $("email-screen").hidden = false;
   history.pushState(null, "", postingPath + "/apply/email");
 };
-$("request").onclick = () => {
+const emailForm = $("email-screen");
+const terms = $("legal-disclaimer-checkbox");
+function updateRequestButton() {
+  setTimeout(() => { $("request").disabled = !terms.checked || !$("email").validity.valid; }, 150);
+}
+emailForm.addEventListener("input", updateRequestButton);
+emailForm.addEventListener("change", updateRequestButton);
+emailForm.onsubmit = (event) => {
+  event.preventDefault();
+  if ($("request").disabled || !terms.checked) return;
   actions.request++;
   $("email-screen").hidden = true;
   $("verify-screen").hidden = false;
-  history.pushState(null, "", postingPath + "/apply/verify");
 };
 $("verify").onclick = () => {
   actions.verify++;

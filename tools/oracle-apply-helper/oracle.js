@@ -8,7 +8,9 @@ globalThis.oracleJob = function oracleJob(address) {
   const prefix = oracleJobPrefixes[url.origin];
   if (!prefix || !url.pathname.startsWith(prefix)) return null;
   const match = /^(\d+)(?:\/(apply)(?:\/[\w-]+)*)?\/?$/.exec(url.pathname.slice(prefix.length));
-  return match ? { origin: url.origin, id: match[1], applying: Boolean(match[2]) } : null;
+  return match ? {
+    origin: url.origin, id: match[1], applying: Boolean(match[2]), emailScreen: /\/apply\/email\/?$/.test(url.pathname),
+  } : null;
 };
 
 globalThis.oracleRaceChoices = [
