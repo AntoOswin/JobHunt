@@ -4,11 +4,11 @@ Oracle Apply Helper is a Chrome extension for Oracle Careers. It can move throug
 
 ## 1. Load the extension in Chrome
 
-You need Google Chrome and a local copy of JobHunt from the **vikram/washington** branch. If you downloaded it as a ZIP, extract it first. The extension works directly in Chrome and requires no Python or PyCharm setup.
+You need Google Chrome and a local copy of JobHunt. If you downloaded it as a ZIP, extract it first. The extension works directly in Chrome and requires no Python or PyCharm setup.
 
 1. Open the Chrome profile you use to apply for jobs. On a shared computer, check the profile icon in Chrome before continuing.
 2. Type **chrome://extensions** in the address bar. Turn on **Developer mode**, then click **Load unpacked**.
-3. Select **tools/oracle-apply-helper** inside your JobHunt folder. On this laptop that is **A:\Repos\JobHunt\tools\oracle-apply-helper**. Choose the folder containing **manifest.json**.
+3. Select **tools/oracle-apply-helper** inside your JobHunt folder. Choose the folder containing **manifest.json**.
 4. Look for the **Oracle Apply Helper** card. Open Chrome’s **Extensions** menu (the puzzle icon) and pin the helper so you can reach it from the toolbar. [Chrome’s illustrated installation instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
 
 ![Chrome Extensions page with Developer mode on, Load unpacked at the top, and the Oracle Apply Helper card below](images/oracle-apply-helper/chrome-extensions.png)

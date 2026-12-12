@@ -6,6 +6,7 @@ from xml.etree import ElementTree
 from bs4 import BeautifulSoup
 import requests
 
+from src.region import CALIFORNIA
 from src.engineering_jobs import request_session
 from src.job_postings import Job, matches_locations
 
@@ -69,9 +70,10 @@ def fetch_posting(url):
 
 def collect_jobs():
     with request_session() as session:
-        office = session.get(KIRKLAND_URL, timeout=20)
-        office.raise_for_status()
-        yield from parse_office_jobs(office.text)
+        if not CALIFORNIA:
+            office = session.get(KIRKLAND_URL, timeout=20)
+            office.raise_for_status()
+            yield from parse_office_jobs(office.text)
         sitemap = session.get(urljoin(CAREERS_URL, "sitemap.xml"), timeout=20)
         sitemap.raise_for_status()
 

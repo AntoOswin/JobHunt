@@ -4,10 +4,11 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
+from src.region import CALIFORNIA
 from src.career_response import CareerBoardUnavailable, check_board_availability
 from src.career_site_jobs import NATIONWIDE_REMOTE
 from src.engineering_jobs import request_session
-from src.job_locations import washington_eligible_locations
+from src.job_locations import eligible_locations
 from src.job_postings import Job, is_relevant_role, matches_locations
 
 
@@ -89,7 +90,7 @@ def posting_locations(html, listing_locations):
     locations = offices or listing_locations
     if NATIONWIDE_REMOTE.search(body):
         locations = (*locations, "United States (Remote)")
-    return washington_eligible_locations(locations, body)
+    return eligible_locations(locations, body)
 
 
 def verify_posting(job):
@@ -107,7 +108,10 @@ def verify_posting(job):
 
 def collect_jobs():
     queries = [{"search": f"remote AND {terms}"} for terms in ROLE_SEARCHES]
-    queries.extend({"search": terms, **WASHINGTON_FACET} for terms in ROLE_SEARCHES)
+    if CALIFORNIA:
+        queries.extend({"search": f"California AND {terms}"} for terms in ROLE_SEARCHES)
+    else:
+        queries.extend({"search": terms, **WASHINGTON_FACET} for terms in ROLE_SEARCHES)
     # Keep detail checks moving while the small search pages are still loading.
     with ThreadPoolExecutor(max_workers=3) as searches, ThreadPoolExecutor(max_workers=4) as details:
         checks = {}

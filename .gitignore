@@ -1,5 +1,6 @@
 # Default ignored files
 venv/
+.venv/
 .idea/
 .vs/
 __pycache__/
@@ -7,3 +8,8 @@ chromedriver.exe
 msedgedriver.exe
 geckodriver.exe
 output/
+
+data/
+config/*.local.json
+*.db
+*.db-*

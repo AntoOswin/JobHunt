@@ -2,73 +2,68 @@ import os
 import subprocess
 import unittest
 from contextlib import redirect_stdout
+from dataclasses import replace
 from io import StringIO
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
-import generate_html
 from src.career_response import BOARD_UNAVAILABLE_EXIT_CODE
-from src.collectors import company
+from src.collectors import BY_KEY, company
+from src.job_postings import Job
 from src.progress import Progress, progress_line
+from src.report import make_status_table, render
+from src.runner import Result, run_board, run_collectors
+from src.settings import load_settings
 
 
 class ReportTests(unittest.TestCase):
     def test_status_tables_follow_jobs_and_count_enabled_collectors(self):
-        entries = (
-            company("jobs", "Has jobs"),
-            company("empty", "No matches"),
-            company("failed", "Request failed"),
-        )
-        with TemporaryDirectory() as directory:
-            report = Path(directory) / "report.html"
-            with patch.multiple(generate_html, SCRIPTS=entries, HTML_OUTPUT=report), patch(
-                "generate_html.read_output_file",
-                side_effect=["Software Engineer : https://example.com/job", "No new jobs found."],
-            ):
-                generate_html.write_report(
-                    {"Has jobs", "No matches"}, unavailable_collectors={"Request failed"}, archive_previous=False,
-                )
-
-            page = BeautifulSoup(report.read_text(encoding="utf-8"), "html.parser")
-            self.assertEqual(
-                [item.get_text() for item in page.select("h2, .report-status th")],
-                ["Has jobs", "Errored out (1/3)", "No new jobs found (1/3)"],
-            )
-            self.assertIn("1 job across 1 employer", page.header.get_text())
-            self.assertIn("2/3 checked successfully", page.header.get_text())
-            self.assertEqual([link["href"] for link in page.select("nav a")], ["#errored", "#no-jobs"])
-            self.assertEqual(page.select_one(".report-status.errored td").get_text(),
-                             "Request failed (site unavailable)")
+        entries = (company("jobs", "Has jobs"), company("empty", "No matches"),
+                   company("failed", "Request failed"))
+        settings = replace(load_settings(), entries=entries)
+        results = {"jobs": Result([Job("1", "Software Engineer", "https://example.com/job")]),
+                   "empty": Result([]), "failed": Result([], "unavailable")}
+        page = BeautifulSoup(render(settings, results, False), "html.parser")
+        self.assertEqual([item.get_text() for item in page.select("h2, .report-status th")],
+                         ["Has jobs", "Errored out (1/3)", "No new jobs found (1/3)"])
+        self.assertIn("1 job across 1 employer", page.header.get_text())
+        self.assertIn("2/3 checked successfully", page.header.get_text())
+        self.assertEqual([link["href"] for link in page.select("nav a")], ["#errored", "#no-jobs"])
+        self.assertEqual(page.select_one(".report-status.errored td").get_text(),
+                         "Request failed (site unavailable)")
 
     def test_maintenance_skips_retries_and_keeps_the_provider_message(self):
-        entry = company("closed", "Career site")
-        error = subprocess.CalledProcessError(BOARD_UNAVAILABLE_EXIT_CODE, ["collector"], stderr="Under maintenance")
-        with patch("generate_html.run_script", side_effect=error) as runner, patch("generate_html.sleep") as delay:
-            self.assertEqual(
-                generate_html.run_script_with_name(entry),
-                (entry, False, "", "Under maintenance", "unavailable"),
-            )
-        runner.assert_called_once()
-        delay.assert_not_called()
+        response = subprocess.CompletedProcess([], BOARD_UNAVAILABLE_EXIT_CODE, "", "Under maintenance")
+        with patch("src.runner.subprocess.run", return_value=response) as worker:
+            result = run_board(BY_KEY["oracle"], load_settings(), print)
+        self.assertEqual(result, Result([], "unavailable", "Under maintenance"))
+        worker.assert_called_once()
+
+    def test_malformed_worker_output_retries_then_fails(self):
+        response = subprocess.CompletedProcess([], 0, "bad json", "")
+        with patch("src.runner.subprocess.run", return_value=response) as worker, patch("src.runner.sleep"):
+            result = run_board(BY_KEY["apple"], replace(load_settings(), max_attempts=2), lambda _: None)
+        self.assertEqual(worker.call_count, 2)
+        self.assertEqual(result.failure, "error")
+
+    def test_timeout_is_not_an_empty_board(self):
+        with patch("src.runner.subprocess.run", side_effect=subprocess.TimeoutExpired("test", 1)) as worker:
+            result = run_board(BY_KEY["apple"], load_settings(), print)
+        self.assertEqual(result.failure, "timeout")
+        worker.assert_called_once()
 
     def test_all_current_report_omits_empty_navigation_and_escapes_links(self):
-        entry = company("a", "A & B")
-        with TemporaryDirectory() as directory:
-            report = Path(directory) / "report.html"
-            with patch.multiple(generate_html, SCRIPTS=[entry], HTML_OUTPUT=report), patch(
-                "generate_html.read_output_file", return_value="Engineer <II> : https://example.org/?id=1&v=2"
-            ):
-                generate_html.write_report({entry.name}, all_current=True)
-            page = BeautifulSoup(report.read_text(encoding="utf-8"), "html.parser")
-            self.assertIn("All current matches", page.header.get_text())
-            self.assertIsNone(page.nav)
-            self.assertIsNone(page.select_one(".report-status"))
-            self.assertEqual(page.h2.get_text(), "A & B")
-            self.assertEqual(page.td.get_text(), "Engineer <II>")
-            self.assertEqual(page.a["href"], "https://example.org/?id=1&v=2")
+        settings = load_settings("california", only="apple")
+        results = {"apple": Result([Job("1", "Engineer <II>", "https://example.org/?id=1&v=2")])}
+        page = BeautifulSoup(render(settings, results, True), "html.parser")
+        self.assertIn("All current matches", page.header.get_text())
+        self.assertIn("California", page.header.get_text())
+        self.assertNotIn("Oracle", page.header.get_text())
+        self.assertIsNone(page.nav)
+        self.assertIsNone(page.select_one(".report-status"))
+        self.assertEqual(page.td.get_text(), "Engineer <II>")
+        self.assertEqual(page.a["href"], "https://example.org/?id=1&v=2")
 
     def test_active_workers_exclude_queued_and_completed_names(self):
         output = StringIO()
@@ -100,40 +95,32 @@ class ReportTests(unittest.TestCase):
 
     def test_empty_status_table_is_omitted(self):
         self.assertEqual(
-            generate_html.make_status_table("Errored out", [], "errored", 3), ""
+            make_status_table("Errored out", [], "errored", 3), ""
         )
 
     def test_console_redraws_the_bar_only_when_interactive(self):
-        entries = (
-            company("ok", "Worked"),
-            company("failed", "Failed"),
-        )
+        entries = (company("ok", "Worked"), company("failed", "Failed"))
+        settings = replace(load_settings(), entries=entries, max_workers=1)
 
-        def run(entry, all_current, *, log_retry):
+        def run(entry, options, log):
             if entry.key == "failed":
-                log_retry("[RETRY] Failed")
-                return entry, False, "", "Request failed", "error"
-            return entry, True, "", "", None
+                log("[RETRY] Failed")
+                return Result([], "error", "Request failed")
+            return Result([])
 
         for interactive in (True, False):
-            with self.subTest(interactive=interactive):
-                output = StringIO()
-                with patch.object(output, "isatty", return_value=interactive), redirect_stdout(output), patch.multiple(
-                    generate_html, SCRIPTS=entries, MAX_CONCURRENT_COLLECTORS=1,
-                ), patch("sys.argv", ["generate_html.py"]), patch(
-                    "generate_html.run_script_with_name", side_effect=run,
-                ), patch("generate_html.write_report"), patch("generate_html.open_report_in_chrome"), patch(
-                    "src.progress.shutil.get_terminal_size", return_value=os.terminal_size((100, 24)),
-                ):
-                    generate_html.main()
-
-                progress = output.getvalue().split("SUMMARY:")[0]
-                self.assertIn("[RETRY] Failed\n", progress)
-                self.assertIn("[ERROR] Failed - Script failed", progress)
-                if interactive:
-                    self.assertRegex(progress, r"\r\[PROGRESS\] \|[^|]+\| 1/2 \(50%\)")
-                    self.assertRegex(progress, r"2/2 \(100%\) *\n")
-                    self.assertRegex(progress, r"Waiting for (Worked|Failed)")
-                else:
-                    self.assertRegex(progress, r"\[PROGRESS\] [12]/2 \[SUCCESS\] Completed Worked")
-                    self.assertNotIn("\r", progress)
+            output = StringIO()
+            with patch.object(output, "isatty", return_value=interactive), redirect_stdout(output), patch(
+                "src.runner.run_board", side_effect=run,
+            ), patch("src.progress.shutil.get_terminal_size", return_value=os.terminal_size((100, 24))):
+                run_collectors(settings, entries)
+            progress = output.getvalue()
+            self.assertIn("[RETRY] Failed\n", progress)
+            self.assertIn("[ERROR] Failed - Request failed", progress)
+            if interactive:
+                self.assertRegex(progress, r"\r\[PROGRESS\] \|[^|]+\| 1/2 \(50%\)")
+                self.assertRegex(progress, r"2/2 \(100%\) *\n")
+                self.assertIn("Waiting for Failed", progress)
+            else:
+                self.assertIn("[PROGRESS] 1/2 [SUCCESS] Completed Worked", progress)
+                self.assertNotIn("\r", progress)

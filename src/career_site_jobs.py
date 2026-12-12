@@ -4,15 +4,19 @@ import re
 
 from bs4 import BeautifulSoup
 
+from src.region import CALIFORNIA, LABEL
 from src.career_response import career_json
 from src.engineering_jobs import request_session
-from src.job_locations import washington_eligible_locations
+from src.job_locations import eligible_locations
 from src.job_postings import Job, is_relevant_role, matches_locations
 
 
 TALEO_BASE = "https://phf.tbe.taleo.net/phf02/ats/careers/v2/"
 DISNEY_BASE = "https://www.disneycareers.com"
-DISNEY_WASHINGTON = DISNEY_BASE + "/en/location/washington-jobs/391/6252001-5815135/3/"
+DISNEY_STATE = DISNEY_BASE + (
+    "/en/location/california-jobs/391/6252001-5332921/3/" if CALIFORNIA
+    else "/en/location/washington-jobs/391/6252001-5815135/3/"
+)
 DISNEY_REMOTE = DISNEY_BASE + "/en/search-jobs/remote/391/1"
 NATIONWIDE_REMOTE = re.compile(
     r"\b(?:remote(?:ly)?|work from home)\b"
@@ -79,7 +83,7 @@ def disney_listing(session, search_url, *, state_search):
 def disney_jobs():
     with request_session() as session:
         visited = set()
-        for job in disney_listing(session, DISNEY_WASHINGTON, state_search=True):
+        for job in disney_listing(session, DISNEY_STATE, state_search=True):
             visited.add(job.id)
             yield job
 
@@ -101,7 +105,7 @@ def disney_jobs():
                 raise ValueError("Disney did not return the posting details")
             description = page.get_text("\n", strip=True)
             if NATIONWIDE_REMOTE.search(description):
-                locations = washington_eligible_locations(("United States (Remote)",), description)
+                locations = eligible_locations(("United States (Remote)",), description)
                 yield Job(job.id, job.title, job.url, locations)
 
 
@@ -133,7 +137,7 @@ def oracle_ce_jobs(base_url, site):
                         for place in locations
                     ]
                 description = BeautifulSoup(job.get("ShortDescriptionStr") or "", "html.parser").get_text("\n", strip=True)
-                locations = washington_eligible_locations(locations, description)
+                locations = eligible_locations(locations, description)
                 job_url = f"{base_url}/hcmUI/CandidateExperience/en/sites/{site}/job/{job_id}"
                 yield Job(job_id, job["Title"], job_url, locations)
 
@@ -179,12 +183,12 @@ def bytedance_jobs():
         ]
         if not experienced_ids:
             raise ValueError("ByteDance did not return its Experienced recruitment filter")
-        washington_codes = [
+        state_codes = [
             city["code"] for city in filters["city_list"]
             if matches_locations(bytedance_location(city))
         ]
-        searches = [("", washington_codes)] if washington_codes else []
-        # A U.S. remote posting can appear outside the Washington city facet.
+        searches = [("", state_codes)] if state_codes else []
+        # A U.S. remote posting can appear outside the selected city facet.
         searches.append(("remote", []))
         for keyword, codes in searches:
             offset = 0
@@ -206,7 +210,7 @@ def bytedance_jobs():
                         row.get(field) or "" for field in ("description", "responsibility", "job_description")
                     )
                     locations = (city, "United States (Remote)") if NATIONWIDE_REMOTE.search(detail) else (city,)
-                    locations = washington_eligible_locations(locations, detail)
+                    locations = eligible_locations(locations, detail)
                     yield Job(job_id, row["title"], f"{BYTEDANCE_CAREERS}/search/{job_id}", locations)
 
                 offset += len(rows)
@@ -230,7 +234,7 @@ def ukg_locations(position):
 def ukg_jobs():
     seen = set()
     with request_session() as session:
-        for search_location in ("Washington, United States", "Remote"):
+        for search_location in (f"{LABEL}, United States", "Remote"):
             offset = 0
             page_ids = set()
             while True:
@@ -263,7 +267,7 @@ def ukg_jobs():
                             raise ValueError("UKG did not return the remote posting details")
                         posting = json.loads(description.get_text())
                         description = BeautifulSoup(posting.get("description") or "", "html.parser").get_text("\n", strip=True)
-                        locations = washington_eligible_locations(locations, description)
+                        locations = eligible_locations(locations, description)
                     yield Job(str(job_id), title, url, locations)
                 offset += len(positions)
                 if offset >= data["count"]:

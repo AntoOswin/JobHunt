@@ -1,47 +1,62 @@
-# 6. Runbook and release plan
+# Operations and release guide
 
-## For every change
+## Routine use
 
-1. Update the relevant spec and acceptance case first. Small changes can update only the affected sections.
-2. Implement against the agreed behavior. Use fixtures for regression coverage and inspect live providers from isolated state for collector changes.
-3. Record verification and any behavior change before merging. Shared changes must pass the checks for both profiles.
+Follow the [quick start](../../README.md#quick-start). Use the same interpreter for installation, execution and tests. The default profile is Washington. The California profile uses a separate report, archive, lock, database and backup directory.
 
-## Add or repair an employer
+| Artifact | Washington | California |
+| --- | --- | --- |
+| Database | `data/washington.db` | `data/california.db` |
+| Snapshots | `data/backups/washington/` | `data/backups/california/` |
+| Report | `output/jobhunt_results.html` | `output/california/jobhunt_results.html` |
+| Archive | `output/archives/` | `output/california/archives/` |
 
-- Check the employer’s live careers site for relevant roles and eligible locations. Inspect multiple pages or location facets if the site uses them.
-- Reuse a shared provider adapter where possible. Capture a minimal fixture that exercises location fields, pagination, and any failure involved in the change.
-- Run the affected collector against live data in an isolated checkout. Verify a posting link, its reported location, and the selected profile’s employer settings before enabling it.
+## Import legacy history
 
-## Run JobHunt today
+1. Stop the old runner. Make a private copy of the original company folders. Keep that copy until the migrated history and a restored snapshot have been verified.
+2. Choose the folder containing the company subdirectories for exactly one search. Use the Washington collector directory or an exported California source tree. The importer cannot infer a person's identity from job IDs.
+3. Run the appropriate command. Replace `legacy-california/src` with the path to the California export.
 
-Open the **JobHunt (PyCharm)** shortcut, select **Generate JobHunt Report**, and run it from the Washington checkout. The same commands work from that checkout’s PowerShell terminal.
-
-```powershell
-.\venv\Scripts\python.exe -m pip check
-.\venv\Scripts\python.exe -m unittest discover -s tests -v
-.\venv\Scripts\python.exe generate_html.py
+```shell
+python -m src.migrate --profile washington --source output/washington/collectors
+python -m src.migrate --profile california --source legacy-california/src
 ```
 
-On the shared laptop, **Generate JobHunt Report** uses the verified interpreter at `venv/report-runtime/Scripts/python.exe`. PyCharm uses the project interpreter for other configurations. The Washington report is at `output/jobhunt_results.html`. The last command runs a real search and updates seen history. Add `--all-current` to include previously seen open jobs. Set `JOBHUNT_CHROME_PROFILE` to the folder name shown under **Profile Path** on Chrome’s `chrome://version` page. Run the legacy California search from a separate checkout of `main` if it’s needed before cutover.
+The importer accepts registered JSON history filenames and Microsoft ID lists. It preserves first-seen dates where provided, leaves missing dates unknown and ignores IDs already stored. Repeating an unchanged import should add zero records. Compare the reported count with the source’s distinct employer and ID pairs, including disabled employers. Old JSON files are retained and no longer updated.
 
-For a single board, use `python -m src.collectors oracle --state-dir output/check-oracle` from the repository root. Use a separate directory for diagnostics. Without `--state-dir`, that command updates the regular Oracle history. For the full report, `--verbose` includes individual collector logs and `--no-browser` suppresses the Chrome launch. Neither option isolates history.
+## Back up and restore
 
-## Roll out the shared-profile release
+Each run takes a snapshot of the prior database before collection. A successful import also creates a snapshot. The default retention is seven snapshots per profile. Copy the data directory to separate private storage between runs for protection against device loss. Local snapshots share the same disk as the active database.
 
-| Stage | Action and verification |
-| --- | --- |
-| 1. Back up | Make the copy between runs so all history files reflect completed runs. Verify both branch tips on the private remote. Copy Vikram’s live collector state, Anto’s latest legacy histories, and any archived reports the users want to keep to an approved private backup location. Record the source paths and copy time. |
-| 2. Build and rehearse | Implement on a branch from the Washington code. Run the [acceptance checks](05-acceptance-test-plan.md). Import copies into a disposable checkout, compare each employer’s seen-ID set and sample dates, and restore both backups before touching live state. |
-| 3. Cut over | Preserve named references to both pre-cutover tips, then land the shared runner on `main` without rewriting existing history. Import the verified copies into separate profile directories. Configure the two PyCharm entries and confirm their working directory is the repo root. |
-| 4. Verify | With copied state, run `generate_html.py --profile vikram --no-browser` and the corresponding Anto command. Verify filters, paths, counts and error handling. Then confirm each production launch uses its own Chrome profile. Keep the original checkout and backup until both production configurations have passed verification. |
+To restore, close any running search for the profile. Move the current database and any matching journal, WAL and SHM files together to a private recovery folder. Select a snapshot by its UTC timestamp. Substitute the actual filename in this example.
 
-## Troubleshooting and rollback
+```shell
+python -m src.migrate --profile washington --restore data/backups/washington/history-TIMESTAMP.db
+```
+
+The restore command checks integrity and profile identity and refuses to overwrite a database. Compare the restored record count with the snapshot. A rollback can cause newer postings to appear again. Restoring a database leaves the report archive unchanged.
+
+## Troubleshooting
 
 | Symptom | Action |
 | --- | --- |
-| Report lists an errored employer | Read its console error. Check the live career page and adapter response. Confirm pagination and filters before changing them. |
-| Several employers fail with HTTP 429 or 403 | Use the error details to distinguish throttling (429) from a refused request (403). Compare a reproducible failure with the last working interpreter in an isolated checkout if the failures started after a Python update. |
-| Zero new jobs after a successful run | Use all-current to see currently open matches, including seen ones. Check the selected search and its location rules if the list looks wrong. |
-| Chrome does not open, or opens the wrong account | Check the run configuration and Chrome profile folder. The console gives the path to the saved HTML. |
-| History missing, corrupt, or written to the wrong profile | Stop runs for that profile. Copy the affected state for diagnosis. Restore only that profile from its verified backup and validate using an isolated run. |
-| Shared release fails a cutover check | Pause new-profile runs and use the corresponding pre-cutover checkout with its legacy state. Preserve all post-cutover history separately and reconcile it by profile before retrying. |
+| Profile locked | Check for an active run. The OS releases the lock when the process exits. A remaining lock file is normal. |
+| Employer in the red table | Use `--only KEY --verbose` for details or `python -m src.collectors KEY` for a Washington preview. A recognized maintenance response skips immediate retries. |
+| Missing job | Check the profile, employer switch and residency rules. Use `--all-current` to include seen matches. |
+| Publication failed | Check file permissions and available space. Run again once repaired. Previously unpublished postings remain eligible. |
+| Browser did not open | Open the report directly and check the Chrome installation and selected profile folder. |
+
+## Change and release checklist
+
+1. Update the affected requirements and acceptance cases. Register new boards in `src/collectors.py` and add a switch in both profile files. Prefer an existing provider. A custom adapter exposes `collect_jobs()` and yields [Job records](../../src/job_postings.py).
+2. Run the following checks from the repository root.
+
+   ```shell
+   python -m pip check
+   python -m unittest discover -s tests -v
+   git diff --check
+   ```
+
+3. In a disposable copy, rehearse both imports and restores. Run each profile with `--no-browser`, then inspect the saved reports. That flag alone does not isolate history. Confirm the total employer counts, links, remote rules and failure handling.
+4. Review the staged paths for private data. Record the revision and verification results. Keep the previous revision and a pre-release snapshot until both searches pass.
+5. If rollback is necessary, restore the earlier code in a separate checkout. Use matching copies of its state. A legacy JSON runner cannot read newer SQLite history.

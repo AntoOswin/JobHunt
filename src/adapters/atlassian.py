@@ -4,7 +4,8 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
-from src.job_locations import is_washington
+from src.region import LABEL
+from src.job_locations import eligible_locations, in_state
 from src.job_postings import Job
 
 
@@ -31,11 +32,6 @@ LOCATION_REQUIREMENT = re.compile(
     re.IGNORECASE,
 )
 
-WASHINGTON_EXCLUSION = re.compile(
-    r"\b(?:exclud(?:es|ing)|except|not (?:available|eligible) in)\s+(?:the state of\s+)?washington\b",
-    re.IGNORECASE,
-)
-
 def fetch_jobs():
     response = requests.get(BASE_URL, timeout=20)
     response.raise_for_status()
@@ -43,8 +39,8 @@ def fetch_jobs():
 
 def role_location(job):
     locations = job.get("locations") or []
-    washington = any(is_washington(location) for location in locations)
-    has_us_location = washington or any(
+    local = any(in_state(location) for location in locations)
+    has_us_location = local or any(
         re.search(r"\bunited states\b|^remote\s*-\s*americas\s*-\s*remote$", location, re.IGNORECASE)
         or US_REMOTE.search(location)
         for location in locations
@@ -57,20 +53,20 @@ def role_location(job):
         for field in ("overview", "responsibilities", "qualifications")
     )
     description = re.sub(r"\bu\.s\.(?:a\.)?", "US", description, flags=re.IGNORECASE)
-    if WASHINGTON_EXCLUSION.search(description):
+    if not eligible_locations(("Remote - US",), description):
         return None
 
     remote = any(US_REMOTE.search(location) for location in locations) or US_REMOTE.search(description)
     for requirement in LOCATION_REQUIREMENT.finditer(description):
         sentence_start = max(description.rfind(mark, 0, requirement.start()) for mark in ".;!?") + 1
         location_sentence = description[sentence_start:requirement.end()]
-        if not is_washington(requirement[1]) and not US_REMOTE.search(location_sentence):
+        if not in_state(requirement[1]) and not US_REMOTE.search(location_sentence):
             return None
 
     if remote:
         return "U.S. remote"
-    if washington:
-        return "Washington listed"
+    if local:
+        return f"{LABEL} listed"
     return None
 
 def updated_at(job):

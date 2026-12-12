@@ -7,8 +7,9 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from src.region import CODE
 from src.career_response import career_json, check_board_availability
-from src.job_locations import REMOTE, washington_eligible_locations, workday_location_ids
+from src.job_locations import REMOTE, eligible_locations, workday_location_ids
 from src.job_postings import Job, matches_locations
 
 
@@ -43,7 +44,7 @@ def greenhouse_jobs(board, previous_id_field=None, check_remote=True):
                 locations = tuple(place for value in locations for place in value.split(";"))
                 if any(REMOTE.search(place) for place in locations):
                     description = BeautifulSoup(unescape(job.get("content") or ""), "html.parser").get_text("\n", strip=True)
-                    locations = washington_eligible_locations(locations, description)
+                    locations = eligible_locations(locations, description)
             previous_id = job.get(previous_id_field) if previous_id_field else None
             # One requisition can have several listings. Carry over history
             # only when the previous ID identifies a single current posting.
@@ -72,7 +73,7 @@ def ashby_jobs(board, check_remote=True):
                     for location in locations
                 ]
             if check_remote:
-                locations = washington_eligible_locations(locations, job.get("descriptionPlain") or "")
+                locations = eligible_locations(locations, job.get("descriptionPlain") or "")
             yield Job(job["id"], title, job["jobUrl"], tuple(locations))
 
 
@@ -162,7 +163,7 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
                         job_id = ids[-1] if ids else path
                     yield Job(
                         job_id, job["title"], f"{base_url}/en-US/{board}{path}",
-                        scope="WA or eligible U.S. remote",
+                        scope=f"{CODE} or eligible U.S. remote",
                     )
                 offset += len(postings)
                 if (total and offset >= total) or (not total and len(postings) < page_size):

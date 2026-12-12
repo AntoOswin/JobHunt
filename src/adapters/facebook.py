@@ -3,6 +3,7 @@ import re
 
 import requests
 
+from src.region import CALIFORNIA
 from src.job_postings import Job
 
 
@@ -14,7 +15,10 @@ JOB_SEARCH_URL = f"{SITE_URL}/jobsearch/"
 
 JOB_URL = f"{SITE_URL}/profile/job_details/{{job_id}}"
 
-SEARCH_OFFICES = ["Seattle, WA", "Bellevue, WA", "Redmond, WA", "Remote, US"]
+SEARCH_OFFICES = [
+    "Menlo Park, CA", "San Francisco, CA", "Sunnyvale, CA", "Fremont, CA",
+    "Burlingame, CA", "Los Angeles, CA", "Irvine, CA", "Remote, US",
+] if CALIFORNIA else ["Seattle, WA", "Bellevue, WA", "Redmond, WA", "Remote, US"]
 
 SEARCH_ROLE = "Full time employment"
 

@@ -1,18 +1,17 @@
 import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import MagicMock, patch
 
+from src.region import LABEL
 from src.adapters.apple import collect_jobs as apple_jobs
 from src.adapters.atlassian import role_location
 from src.engineering_jobs import ashby_jobs, greenhouse_jobs, request_session, workday_jobs, workday_session
 from src.adapters.google import collect_jobs as google_jobs
 from src.adapters.hpe import accepts_posting
 from src.adapters.hubspot import collect_jobs as hubspot_jobs
-from src.job_locations import washington_eligible_locations, workday_location_ids
+from src.job_locations import eligible_locations, workday_location_ids
 from src.job_postings import Job, is_relevant_role, matches_locations
-from src.collectors import BY_KEY, COLLECTORS, collect
+from src.collectors import BY_KEY, COLLECTORS, fetch
 from src.adapters.servicenow import parse_office_jobs, parse_posting
 from src.adapters.snap import parse_results as parse_snap_results
 
@@ -25,20 +24,10 @@ class CollectorTests(unittest.TestCase):
             with self.subTest(company=entry.key):
                 self.assertTrue(callable(entry.adapter()))
 
-    def test_single_board_reuses_historical_ids_in_an_isolated_directory(self):
-        entry = BY_KEY["uber"]
-        job = Job("current", "Software Engineer", "https://example.org/job", ("Seattle, WA",),
-                  previous_ids=("old",))
-        with TemporaryDirectory() as directory, patch("src.adapters.uber.collect_jobs", return_value=[job, job]), \
-             patch("builtins.print"):
-            folder = Path(directory)
-            history = folder / "uber_california_jobs_visited.json"
-            history.write_text('{"old":{"visited":"original"}}', encoding="utf-8")
-            collect(entry, state_dir=folder)
-            self.assertEqual((folder / entry.output).read_text(), "No new jobs found.")
-            self.assertEqual(json.loads(history.read_text())["current"]["visited"], "original")
-            collect(entry, all_current=True, state_dir=folder)
-            self.assertEqual((folder / entry.output).read_text(), f"{job.title} : {job.url}")
+    def test_worker_deduplicates_without_side_effects(self):
+        job = Job("current", "Software Engineer", "https://example.org/job", ("Seattle, WA",))
+        with patch("src.adapters.uber.collect_jobs", return_value=[job, job]):
+            self.assertEqual(fetch(BY_KEY["uber"]), [job])
 
     def test_relevant_titles_can_use_adjacent_roles_or_unusual_seniority(self):
         for title in (
@@ -61,13 +50,13 @@ class CollectorTests(unittest.TestCase):
     def test_remote_exclusions_keep_seattle_offices_and_distinguish_washington_dc(self):
         locations = ("Remote - US", "Seattle Office", "New York, NY")
         self.assertEqual(
-            washington_eligible_locations(locations, "This role is not eligible to be hired in CA or Washington."),
+            eligible_locations(locations, "This role is not eligible to be hired in CA or Washington."),
             ("Seattle Office", "New York, NY"),
         )
         self.assertEqual(
-            washington_eligible_locations(locations, "Remote, except Washington D.C."), locations,
+            eligible_locations(locations, "Remote, except Washington D.C."), locations,
         )
-        self.assertEqual(washington_eligible_locations(("Remote - US (excluding WA)",), ""), ())
+        self.assertEqual(eligible_locations(("Remote - US (excluding WA)",), ""), ())
 
     def test_remote_residency_rules_keep_washington_and_optional_preferences(self):
         remote = "Remote - United States"
@@ -80,7 +69,7 @@ class CollectorTests(unittest.TestCase):
             ("Must reside in Washington or Oregon.", True),
         ):
             with self.subTest(description=description):
-                self.assertEqual(matches_locations(*washington_eligible_locations((remote,), description)), expected)
+                self.assertEqual(matches_locations(*eligible_locations((remote,), description)), expected)
 
     def test_atlassian_role_requires_us_remote_or_washington_evidence(self):
         job = {"locations": ["Remote - Americas - Remote"]}
@@ -252,8 +241,8 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([job.id for job in jobs], ["123", "456"])
         self.assertTrue(jobs[0].url.endswith("/jobs/results/123-senior-software-engineer"))
         self.assertEqual([call.kwargs["params"] for call in session.get.call_args_list], [
-            {"location": "Washington, USA", "page": 1},
-            {"location": "Washington, USA", "page": 2},
+            {"location": f"{LABEL}, USA", "page": 1},
+            {"location": f"{LABEL}, USA", "page": 2},
         ])
 
     def test_snap_checks_each_listed_office(self):

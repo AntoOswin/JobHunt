@@ -1,5 +1,7 @@
 import re
 
+from src.region import CALIFORNIA
+
 
 WASHINGTON_STATE = re.compile(r"(?:^|[,(/–—-])\s*(?:washington|wa)\b", re.IGNORECASE)
 WASHINGTON_CITIES = re.compile(
@@ -32,6 +34,25 @@ def is_washington(location):
     )
 
 
+CALIFORNIA_LOCATION = re.compile(
+    r"\b(?:california|san francisco|bay area|los angeles|san diego|sacramento|santa clara|"
+    r"sunnyvale|mountain view|palo alto|menlo park|redwood city|san mateo|cupertino|"
+    r"irvine|santa monica|san jose|fremont|oakland|burbank|san bruno|pleasanton|"
+    r"san ramon|san carlos|berkeley|milpitas|san leandro|san luis obispo)\b"
+    r"|(?:^|[,(/–—-])\s*CA\b", re.IGNORECASE,
+)
+OUTSIDE_CALIFORNIA = re.compile(
+    r"\b(?:canada|ontario(?!,\s*CA\b)|quebec|british columbia|toronto|vancouver|montreal|"
+    r"costa rica|mexico|australia)\b|^(?:CA\s*[-,]\s*Remote|Remote\s*[-,]\s*CA)$", re.IGNORECASE,
+)
+
+
+def in_state(location):
+    if CALIFORNIA:
+        return bool(location and CALIFORNIA_LOCATION.search(location) and not OUTSIDE_CALIFORNIA.search(location))
+    return is_washington(location)
+
+
 def is_us_remote(location):
     if not location or not REMOTE.search(location):
         return False
@@ -45,7 +66,7 @@ def matches_location(*locations):
             continue
         # Lowercase "or" separates alternatives. Uppercase OR is Oregon.
         for place in re.split(r"\s*(?:;|\||\n)\s*|\s+or\s+", location):
-            if is_washington(place) or is_us_remote(place):
+            if in_state(place) or is_us_remote(place):
                 return True
     return False
 
@@ -56,45 +77,46 @@ REMOTE_EXCLUSIONS = re.compile(
     re.IGNORECASE,
 )
 WASHINGTON_ELIGIBILITY = re.compile(r"\b(?:Washington(?!\s*,?\s*D\.?\s*C\.?)|WA|Seattle)\b", re.IGNORECASE)
+STATE_ELIGIBILITY = re.compile(r"\b(?:california|CA|san francisco|los angeles)\b", re.I) if CALIFORNIA else WASHINGTON_ELIGIBILITY
 REMOTE_RESIDENCY_REQUIREMENT = re.compile(
     r"\b(?:(?:must|(?:is|are) required to)\s+(?:currently\s+)?(?:live|reside|be (?:based|located))"
     r"\s+(?:in|within|on)|(?:remote (?:work|hiring)|(?:this|the) (?:remote )?(?:role|position))"
     r"\s+(?:(?:is|are)\s+)?(?:only (?:available|open|eligible)|limited)\s+(?:to|in))\s+([^\n;.!?]+)",
     re.IGNORECASE,
 )
-NON_WASHINGTON_REGION = re.compile(
+OTHER_REGION = re.compile(
     r"\b(?:east(?:ern)? coast|north[- ]?east(?:ern)?|midwest(?:ern)?|"
     r"(?:eastern|central|mountain) time(?: ?zones?)?|"
-    r"alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|"
+    r"alabama|alaska|arizona|arkansas|california|washington|seattle|colorado|connecticut|delaware|florida|"
     r"georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|"
     r"massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|"
     r"new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|"
     r"oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|"
     r"texas|utah|vermont|virginia|west virginia|wisconsin|wyoming|"
-    r"san francisco|boston|austin|dallas|district of columbia)\b",
+    r"san francisco|boston|austin|dallas|district of columbia|CA|WA)\b",
     re.IGNORECASE,
 )
-WASHINGTON_REMOTE_REGION = re.compile(
+SHARED_REMOTE_REGION = re.compile(
     r"\b(?:pacific time(?: ?zones?)?|west coast|anywhere in the united states)\b", re.IGNORECASE,
 )
 
 
-def washington_eligible_locations(locations, description):
-    """Keep Washington offices and remove remote options with incompatible hiring requirements."""
+def eligible_locations(locations, description):
+    """Keep office locations and remove remote options with incompatible hiring requirements."""
     locations = tuple(locations)
     if not any(REMOTE.search(place) for place in locations):
         return locations
     text = "\n".join((*locations, description))
     exclusions = REMOTE_EXCLUSIONS.findall(text)
     requirements = REMOTE_RESIDENCY_REQUIREMENT.findall(text)
-    washington_excluded = any(WASHINGTON_ELIGIBILITY.search(place) for place in exclusions)
+    state_excluded = any(STATE_ELIGIBILITY.search(place) for place in exclusions)
     incompatible_residence = any(
-        NON_WASHINGTON_REGION.search(place)
-        and not WASHINGTON_ELIGIBILITY.search(place)
-        and not WASHINGTON_REMOTE_REGION.search(place)
+        OTHER_REGION.search(place)
+        and not STATE_ELIGIBILITY.search(place)
+        and not SHARED_REMOTE_REGION.search(place)
         for place in requirements
     )
-    if washington_excluded or incompatible_residence:
+    if state_excluded or incompatible_residence:
         return tuple(place for place in locations if not REMOTE.search(place))
     return locations
 

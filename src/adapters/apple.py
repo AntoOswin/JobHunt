@@ -1,6 +1,7 @@
 import requests
 
-from src.job_locations import washington_eligible_locations
+from src.region import CALIFORNIA, LABEL
+from src.job_locations import eligible_locations
 from src.job_postings import Job, matches_locations
 
 
@@ -21,7 +22,7 @@ def fetch_jobs(post_body):
 
 def collect_jobs():
     for filters, scope in (
-        ({"locations": ["postLocation-state1000"]}, "Washington listed"),
+        ({"locations": ["postLocation-state953" if CALIFORNIA else "postLocation-state1000"]}, f"{LABEL} listed"),
         ({"locations": ["postLocation-USA"], "homeOffice": True}, "U.S. remote"),
     ):
         page = 1
@@ -46,7 +47,7 @@ def collect_jobs():
                         f"{place} (Remote)" if place.casefold() in {"united states", "united states of america"} else place
                         for place in places
                     ]
-                    if not matches_locations(*washington_eligible_locations(places, job.get("jobSummary") or "")):
+                    if not matches_locations(*eligible_locations(places, job.get("jobSummary") or "")):
                         continue
                 job_id = str(job["positionId"])
                 slug = job["transformedPostingTitle"]

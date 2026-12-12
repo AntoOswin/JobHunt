@@ -1,18 +1,15 @@
 import argparse
-from dataclasses import dataclass
-from datetime import datetime
+from contextlib import redirect_stdout
+from dataclasses import asdict, dataclass
 import importlib
 import json
 import sys
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 from src.career_response import CareerBoardUnavailable, BOARD_UNAVAILABLE_EXIT_CODE
-from src.job_postings import is_relevant_role, matches_locations
 
 
 ROOT = Path(__file__).resolve().parents[1]
-COLLECTOR_DIR = ROOT / "output" / "washington" / "collectors"
 
 
 @dataclass(frozen=True)
@@ -20,10 +17,8 @@ class Collector:
     key: str
     name: str
     source: str
-    output: str
     history: str
     args: tuple = ()
-    enabled: bool = True
 
     def adapter(self):
         module, _, function = self.source.partition(":")
@@ -31,44 +26,44 @@ class Collector:
 
 
 # Existing state filenames are part of the on-disk format, independent of module names.
-def company(key, name, *, stem=None, output=None, enabled=True):
+def company(key, name, *, stem=None):
     stem = stem or key
-    return Collector(key, name, f"adapters.{key}", output or f"{stem}_last_results.txt",
-                     f"{stem}_jobs_visited.json", enabled=enabled)
+    return Collector(key, name, f"adapters.{key}",
+                     f"{stem}_jobs_visited.json")
 
 
-def shared(key, name, provider, *args, enabled=True):
+def shared(key, name, provider, *args):
     source = provider if ":" in provider else f"engineering_jobs:{provider}"
     return Collector(
-        key, name, source, f"{key}_engineering_last_results.txt",
-        f"{key}_engineering_jobs_visited.json", args, enabled,
+        key, name, source,
+        f"{key}_engineering_jobs_visited.json", args,
     )
 
 
-def workday(key, name, tenant, host, board, output, history, queries=("",), transport="requests"):
-    return Collector(key, name, "engineering_jobs:workday_jobs", output, history, (tenant, host, board, queries, transport))
+def workday(key, name, tenant, host, board, history, queries=("",), transport="requests"):
+    return Collector(key, name, "engineering_jobs:workday_jobs", history, (tenant, host, board, queries, transport))
 
 
 COLLECTORS = (
     company("oracle", "Oracle"),
-    workday("intel", "Intel", "intel", "wd1", "External", "intel_folsom_last_results.txt", "intel_folsom_jobs_visited.json"),
+    workday("intel", "Intel", "intel", "wd1", "External", "intel_folsom_jobs_visited.json"),
     company("airbnb", "Airbnb"),
     company("amd", "AMD"),
-    company("apple", "Apple", output="apple_jobs_last_results.txt"),
+    company("apple", "Apple"),
     company("facebook", "Facebook"),
     company("atlassian", "Atlassian"),
-    workday("crowdstrike", "CrowdStrike", "crowdstrike", "wd5", "crowdstrikecareers", "crowdstrike_jobs_last_results.txt", "crowdstrike_jobs_visited.json", transport="chrome"),
-    workday("nvidia", "Nvidia", "nvidia", "wd5", "NVIDIAExternalCareerSite", "nvidia_jobs_last_results.txt", "nvidia_jobs_visited.json", transport="chrome"),
+    workday("crowdstrike", "CrowdStrike", "crowdstrike", "wd5", "crowdstrikecareers", "crowdstrike_jobs_visited.json", transport="chrome"),
+    workday("nvidia", "Nvidia", "nvidia", "wd5", "NVIDIAExternalCareerSite", "nvidia_jobs_visited.json", transport="chrome"),
     company("hubspot", "HubSpot"),
-    Collector("doordash", "DoorDash", "engineering_jobs:greenhouse_jobs", "doordash_california_last_results.txt", "doordash_california_jobs_visited.json", ("doordashusa", "internal_job_id")),
-    Collector("snowflake", "Snowflake", "engineering_jobs:ashby_jobs", "snowflake_california_last_results.txt", "snowflake_california_jobs_visited.json", ("snowflake",)),
-    Collector("lyft", "Lyft", "engineering_jobs:greenhouse_jobs", "lyft_california_last_results.txt", "lyft_california_jobs_visited.json", ("lyft",)),
+    Collector("doordash", "DoorDash", "engineering_jobs:greenhouse_jobs", "doordash_california_jobs_visited.json", ("doordashusa", "internal_job_id")),
+    Collector("snowflake", "Snowflake", "engineering_jobs:ashby_jobs", "snowflake_california_jobs_visited.json", ("snowflake",)),
+    Collector("lyft", "Lyft", "engineering_jobs:greenhouse_jobs", "lyft_california_jobs_visited.json", ("lyft",)),
     company("uber", "Uber", stem="uber_california"),
-    Collector("databricks", "Databricks", "engineering_jobs:greenhouse_jobs", "databricks_california_last_results.txt", "databricks_california_jobs_visited.json", ("databricks", "internal_job_id")),
+    Collector("databricks", "Databricks", "engineering_jobs:greenhouse_jobs", "databricks_california_jobs_visited.json", ("databricks", "internal_job_id")),
     company("paloalto", "Palo Alto Networks", stem="paloalto_california"),
     company("stripe", "Stripe", stem="stripe_california"),
-    Collector("rubrik", "Rubrik", "engineering_jobs:greenhouse_jobs", "rubrik_california_last_results.txt", "rubrik_california_jobs_visited.json", ("rubrik",), enabled=False),
-    workday("salesforce", "Salesforce", "salesforce", "wd12", "External_Career_Site", "salesforce_california_jobs_last_results.txt", "salesforce_california_jobs_visited.json"),
+    Collector("rubrik", "Rubrik", "engineering_jobs:greenhouse_jobs", "rubrik_california_jobs_visited.json", ("rubrik",)),
+    workday("salesforce", "Salesforce", "salesforce", "wd12", "External_Career_Site", "salesforce_california_jobs_visited.json"),
     company("palantir", "Palantir", stem="palantir_california"),
     shared("f5", "F5", "workday_jobs", "ffive", "wd5", "f5jobs", ("", "software")),
     shared("openai", "OpenAI", "ashby_jobs", "openai"),
@@ -101,7 +96,7 @@ COLLECTORS = (
     shared("thetradedesk", "The Trade Desk", "greenhouse_jobs", "thetradedesk"),
     shared("zillow", "Zillow", "workday_jobs", "zillow", "wd5", "zillow_group_external"),
     shared("zoom", "Zoom", "workday_jobs", "zoom", "wd5", "Zoom"),
-    company("hpe", "HPE / Juniper", enabled=False),
+    company("hpe", "HPE / Juniper"),
     company("redhat", "Red Hat"),
     company("servicenow", "ServiceNow"),
     company("walmart", "Walmart Global Tech"),
@@ -124,66 +119,43 @@ COLLECTORS = (
     shared("vercel", "Vercel", "greenhouse_jobs", "vercel", None, True),
     shared("datagrail", "DataGrail", "greenhouse_jobs", "datagrail", None, True),
     shared("engine", "Engine", "greenhouse_jobs", "engine", None, True),
-    # Vikram currently works at Microsoft.
-    shared("microsoft", "Microsoft", "adapters.microsoft:collect_jobs", enabled=False),
+    shared("microsoft", "Microsoft", "adapters.microsoft:collect_jobs"),
 )
 BY_KEY = {collector.key: collector for collector in COLLECTORS}
 
 
-def write_text(path, content):
-    path = Path(path)
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
-        temp = Path(stream.name)
-        stream.write(content)
-    try:
-        temp.replace(path)
-    finally:
-        temp.unlink(missing_ok=True)
+def fetch(collector):
+    from src.job_postings import is_relevant_role, matches_locations
 
-
-def read_history(path):
-    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    if isinstance(data, list):
-        return dict.fromkeys(map(str, data), {})
-    if not isinstance(data, dict):
-        raise ValueError(f"Expected a list or object in {path}")
-    return data
-
-
-def collect(collector, all_current=False, *, state_dir=None):
-    adapter = collector.adapter()
-    directory = state_dir if state_dir is not None else COLLECTOR_DIR / collector.key
-    directory.mkdir(parents=True, exist_ok=True)
-    history_path = directory / collector.history
-    history = read_history(history_path)
     jobs = {}
-    for job in adapter(*collector.args):
+    for job in collector.adapter()(*collector.args):
         if not job.id or not job.title or not job.url.startswith(("https://", "http://")):
             continue
         if is_relevant_role(job.title) and (job.scope or matches_locations(*job.locations)):
             jobs.setdefault(str(job.id), job)
-
-    now = datetime.now().isoformat()
-    lines = []
-    for job_id, job in jobs.items():
-        seen_id = next((key for key in (job_id, *job.previous_ids) if key in history), None)
-        if all_current or seen_id is None:
-            label = f" [{job.scope}]" if job.scope else ""
-            lines.append(f"{' '.join(job.title.split())}{label} : {job.url}")
-        history.setdefault(job_id, history[seen_id] if seen_id is not None else {"visited": now})
-    write_text(directory / collector.output, "\n".join(lines) or "No new jobs found.")
-    write_text(history_path, json.dumps(history, indent=2))
-    print(f"{collector.name}: {len(lines)} displayed from {len(jobs)} matching postings")
+    return list(jobs.values())
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    import os
+
+    parser = argparse.ArgumentParser(description="Preview one live board as JSON without updating history.")
     parser.add_argument("board", choices=BY_KEY)
-    parser.add_argument("--state-dir", type=Path, help="override this board's history and result directory")
-    parser.add_argument("--all-current", action="store_true", help="include previously seen postings")
+    parser.add_argument("--profile", choices=("washington", "california"), default="washington")
+    parser.add_argument("--state-dir", type=Path, help="optionally save the preview in a directory")
+    parser.add_argument("--all-current", action="store_true", help="previews always include all current matches")
     args = parser.parse_args()
+    # Region is resolved once, before importing any adapter or its worker threads.
+    os.environ["JOBHUNT_STATE"] = args.profile
     try:
-        collect(BY_KEY[args.board], args.all_current, state_dir=args.state_dir)
+        with redirect_stdout(sys.stderr):
+            jobs = fetch(BY_KEY[args.board])
+        payload = json.dumps([asdict(job) for job in jobs])
+        if args.state_dir:
+            args.state_dir.mkdir(parents=True, exist_ok=True)
+            (args.state_dir / f"{args.board}-{args.profile}.json").write_text(payload, encoding="utf-8")
+        else:
+            print(payload)
     except CareerBoardUnavailable as error:
         print(error, file=sys.stderr)
         raise SystemExit(BOARD_UNAVAILABLE_EXIT_CODE) from None

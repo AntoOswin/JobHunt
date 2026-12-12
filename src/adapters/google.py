@@ -4,6 +4,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from src.region import LABEL
 from src.engineering_jobs import request_session
 from src.job_postings import Job
 
@@ -25,7 +26,7 @@ def parse_results(html):
         match = JOB_PATH.fullmatch(path)
         if match:
             title = link["aria-label"].removeprefix(JOB_TITLE_PREFIX)
-            jobs.append(Job(match[1], title, urljoin(CAREERS_URL, path), scope="Washington listed"))
+            jobs.append(Job(match[1], title, urljoin(CAREERS_URL, path), scope=f"{LABEL} listed"))
     if not jobs and not re.search(r"\b0 jobs matched\b|\bNo jobs matched\b", main.get_text(" ", strip=True)):
         raise ValueError("Google Careers returned no recognizable job cards")
     return jobs, main.select_one('a[aria-label="Go to next page"][href]') is not None
@@ -35,7 +36,7 @@ def collect_jobs():
     seen_pages = set()
     with request_session() as session:
         for number in count(1):
-            response = session.get(SEARCH_URL, params={"location": "Washington, USA", "page": number}, timeout=20)
+            response = session.get(SEARCH_URL, params={"location": f"{LABEL}, USA", "page": number}, timeout=20)
             response.raise_for_status()
             jobs, has_next = parse_results(response.text)
             page = frozenset(job.id for job in jobs)

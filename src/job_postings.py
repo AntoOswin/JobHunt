@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import re
 
-from src.job_locations import is_us_remote, is_washington
+from src.job_locations import is_us_remote, in_state
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,7 @@ def is_relevant_role(title):
 def matches_locations(*locations):
     for value in locations:
         for location in re.split(r"\s*[;/|\n]\s*|\s+or\s+", value or ""):
-            if is_washington(location):
+            if in_state(location):
                 return True
             if US_REMOTE_SCOPE.search(location) and is_us_remote(location):
                 return True

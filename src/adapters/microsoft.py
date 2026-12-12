@@ -1,8 +1,9 @@
 from urllib.parse import urljoin
 
+from src.region import CODE, LABEL
 from src.engineering_jobs import request_session
 from src.job_postings import Job
-from src.job_locations import is_washington, matches_location
+from src.job_locations import in_state, matches_location
 
 SEARCH_URL = "https://apply.careers.microsoft.com/api/pcsx/search"
 US_LOCATIONS = (
@@ -13,7 +14,7 @@ US_LOCATIONS = (
 
 def is_relevant_location(job):
     locations = job.get("locations") or []
-    if any(is_washington(location) for location in locations):
+    if any(in_state(location) for location in locations):
         return True
     return job.get("workLocationOption") == "remote" and (
         any(location.strip().lower() in US_LOCATIONS for location in locations)
@@ -25,7 +26,7 @@ def search_jobs(session, query, *, profession=None, sort_by=None):
     params = {
         "domain": "microsoft.com",
         "query": query.lower(),
-        "location": "Washington, United States",
+        "location": f"{LABEL}, United States",
         "start": 0,
     }
     if profession:
@@ -64,5 +65,6 @@ def collect_jobs():
         for job in search_jobs(session, "software engineering", sort_by="timestamp"):
             yield Job(
                 str(job["id"]), job["name"], urljoin(base_url, job["positionUrl"]),
-                scope="WA or eligible U.S. remote",
+                previous_ids=(str(job.get("displayJobId") or job["id"]),),
+                scope=f"{CODE} or eligible U.S. remote",
             )

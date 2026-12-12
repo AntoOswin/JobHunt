@@ -1,44 +1,80 @@
-# Job Hunt Automation
+# JobHunt
 
-The report collects current engineering and adjacent technical openings from company career sites. It targets Washington and U.S. remote openings. Oracle is searched nationwide. Microsoft is disabled in Vikram's report.
+JobHunt searches employer career sites for engineering and related technical roles, removes postings already reported and builds a local HTML report with direct job links. It supports independent searches for Washington and California, including eligible U.S. remote roles. Oracle is searched nationwide.
 
-## Specifications
+## Quick start
 
-Update the relevant spec and acceptance criteria before changing JobHunt. The setup instructions below cover the current Washington branch. The specs also define the proposed shared-profile release.
-
-1. [Business requirements and one-pager](docs/specs/01-business-one-pager.md)
-2. [Product requirements](docs/specs/02-product-requirements.md)
-3. [Design and UX specification](docs/specs/03-design-ux.md)
-4. [Technical specification and RFC](docs/specs/04-technical-rfc.md)
-5. [Acceptance criteria and test plan](docs/specs/05-acceptance-test-plan.md)
-6. [Runbook and release plan](docs/specs/06-runbook-release-plan.md)
-
-## Run the report
-
-From the project directory in PowerShell, set up the Python environment and run the report.
+Use Python 3.10 or later with a virtual environment. From the repository root, run these commands in PowerShell.
 
 ```powershell
-python -m venv venv
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\python.exe generate_html.py
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe generate_html.py
 ```
 
-The default run shows newly seen postings. Run `generate_html.py --all-current` with the same Python executable to include every current match. Both modes keep the existing seen-job history in `output/washington/collectors/` and archive earlier reports in `output/archives/`.
+On macOS or Linux, use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`. The examples below use `python` from an activated environment.
 
-While a run is in progress, the bar names active employers, with `+N` for any others. The last employer gets a running timer. Use `--verbose` for individual durations and collector output, or `--no-browser` to save the report without opening Chrome. Both options still update seen-job history.
+**Upgrading from JSON history?** [Import the existing records](docs/specs/06-runbook-release-plan.md#import-legacy-history) before the first search to avoid seeing previous postings again.
 
-The report opens `output/jobhunt_results.html` in Google Chrome, and job links open in the same profile. On a laptop with multiple Chrome profiles, set `$env:JOBHUNT_CHROME_PROFILE = "Profile 1"` before running the report. Use the final folder name shown under **Profile Path** on that profile's `chrome://version` page. For Oracle applications, see the [Oracle Apply Helper setup guide](docs/oracle-apply-helper.md) for Chrome installation, Auto mode, and verification screenshots.
+## Choose a search
 
-## Collectors
+| Search | Command | Settings | Report |
+| --- | --- | --- | --- |
+| Washington | `python generate_html.py` | [washington.json](config/washington.json) | `output/jobhunt_results.html` |
+| California | `python generate_html.py --profile california` | [california.json](config/california.json) | `output/california/jobhunt_results.html` |
 
-Register each employer in `src/collectors.py`. Workday, Greenhouse, and Ashby use the shared adapters in `src/engineering_jobs.py`. For a company with its own API, supply a `collect_jobs()` adapter that yields the `Job` records defined in `src/job_postings.py`. The registry runner applies the common role and geography filters, deduplicates postings, and saves the results and history. Company-specific adapters live in `src/adapters/<key>.py`. The old per-company launchers are replaced by one command from the repository root.
+In PyCharm, use **generate_html.py** as the script and the repository root as the working directory. Set **Parameters** to `--profile california` for California. Enable terminal emulation for an in-place progress bar.
 
-```powershell
-.\venv\report-runtime\Scripts\python.exe -m src.collectors oracle --state-dir output/check-oracle --all-current
+```shell
+python generate_html.py --only microsoft,google
+python generate_html.py --exclude deloitte --no-browser
+python generate_html.py --profile california --all-current --verbose
 ```
 
-Omitting `--state-dir` uses the same history and results as a regular run for that employer. Some state filenames still say California or Folsom to preserve seen IDs. Search eligibility comes from the active code. Historical snapshots remain on `main`. Standalone tools are under `tools/`, including the Uber bookmarklet and optional Microsoft searches (for example, `python -m tools.microsoft.microsoft_software_careers`).
+- **--only** selects the listed employer keys, even if disabled. **--exclude** removes keys from that selection for one run.
+- **--all-current** includes previously seen matches. Both views update history after the report is saved. An employer with no displayed matches appears in the yellow section. Failed searches appear separately in red.
+- **--no-browser** skips opening Chrome. **--verbose** shows individual durations and diagnostics.
 
-Adapters use live location facets or all available posting locations, including secondary locations. The shared role filter includes software, platform, cloud, infrastructure, data, security, and reliability roles across seniority levels. U.S. remote postings can have additional state eligibility rules in the job details. Atlassian also checks the posting's location requirements and uses its canonical job details link.
+A limited search also replaces the active report. The previous file is archived. For a live preview of one board without changing any report or history, run `python -m src.collectors oracle`. It prints JSON. Add `--profile california` to preview the California search.
 
-Edit `templates/jobhunt_template.html` and `static/style.css` to customize the report.
+## Configure employers and runtime
+
+Each profile lists every employer key under `companies`. Set the value to `true` or `false`. To keep preferences local, create `config/washington.local.json` or `config/california.local.json`. Include only values to override. Edit the existing file if it is already present.
+
+```json
+{
+  "companies": {
+    "microsoft": true,
+    "deloitte": false
+  },
+  "max_workers": 8,
+  "open_browser": true,
+  "chrome_profile": "Profile 1"
+}
+```
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `max_workers` | 8 | Maximum employer processes running at once, from 1 to 64 |
+| `timeout_seconds` | 120 | Time limit per attempt, from 1 to 3,600 seconds |
+| `max_attempts` | 3 | Total attempts for retryable errors, from 1 to 10 |
+| `backup_count` | 7 | Local database snapshots retained per profile, from 1 to 100 |
+| `open_browser` | true | Open the saved report in Chrome |
+| `chrome_profile` | Empty | Chrome folder name from the end of **Profile Path** at `chrome://version`. An empty value uses `JOBHUNT_CHROME_PROFILE` when set, then Chrome’s normal selection. |
+
+## How it works
+
+The [registry](src/collectors.py) connects employers to shared Workday, Greenhouse and Ashby providers and [custom adapters](src/adapters). The [runner](src/runner.py) starts searches with longer observed durations first. The [report](src/report.py) keeps the registry’s reading order. Separate [SQLite databases](src/database.py) store first-seen IDs and timing estimates.
+
+A successful search means the provider returned usable data. Employer feeds can omit secondary offices, change their markup or leave residency restrictions in the full posting. Confirm eligibility on the employer’s site. A seen job is a reported opening, regardless of whether someone opened it or applied.
+
+## Documentation
+
+- [Business case](docs/specs/01-business-one-pager.md) and [product requirements](docs/specs/02-product-requirements.md)
+- [Report design](docs/specs/03-design-ux.md) and [technical design](docs/specs/04-technical-rfc.md)
+- [Acceptance tests](docs/specs/05-acceptance-test-plan.md) and [operations, backups and releases](docs/specs/06-runbook-release-plan.md)
+- [Optional Oracle Apply Helper](docs/oracle-apply-helper.md) and [extension specification](docs/specs/07-oracle-application-assistant.md)
+
+## Privacy
+
+Reports, databases, backups and local overrides stay on the machine and are ignored by Git. Back up the data directory privately. Review earlier commits and other branches for historical data before distributing any existing repository.

@@ -6,7 +6,8 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
-from src.job_locations import is_washington
+from src.region import LABEL
+from src.job_locations import in_state
 from src.job_postings import Job
 
 
@@ -76,11 +77,11 @@ def collect_jobs():
     options = BeautifulSoup(data["facets"]["offices"], "html.parser")
     offices = [
         option["value"] for option in options.select("option[value]")
-        if is_washington(option.get_text(strip=True))
+        if in_state(option.get_text(strip=True))
     ]
     if offices:
         for job in search_jobs(offices):
-            yield Job(job["id"], job["name"], urljoin(BASE_URL, job["link"]), scope="Washington listed")
+            yield Job(job["id"], job["name"], urljoin(BASE_URL, job["link"]), scope=f"{LABEL} listed")
     remote_offices = [
         option["value"] for option in options.select("option[value]")
         if re.search(r"united states|\busa?\b", option.get_text(strip=True), re.IGNORECASE)
