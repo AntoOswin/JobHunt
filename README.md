@@ -27,7 +27,7 @@ The default run shows newly seen postings. Run `generate_html.py --all-current` 
 
 While a run is in progress, the bar names active employers, with `+N` for any others. The last employer gets a running timer. Use `--verbose` for individual durations and collector output, or `--no-browser` to save the report without opening Chrome. Both options still update seen-job history.
 
-The report opens `output/jobhunt_results.html` in Google Chrome, and job links open in the same profile. On a laptop with multiple Chrome profiles, set `$env:JOBHUNT_CHROME_PROFILE = "Profile 1"` before running the report. Use the final folder name shown under **Profile Path** on that profile's `chrome://version` page. Applications are submitted manually.
+The report opens `output/jobhunt_results.html` in Google Chrome, and job links open in the same profile. On a laptop with multiple Chrome profiles, set `$env:JOBHUNT_CHROME_PROFILE = "Profile 1"` before running the report. Use the final folder name shown under **Profile Path** on that profile's `chrome://version` page. For Oracle applications, see the [Oracle Apply Helper setup guide](docs/oracle-apply-helper.md) for Chrome installation, Auto mode, and verification screenshots.
 
 ## Collectors
 
