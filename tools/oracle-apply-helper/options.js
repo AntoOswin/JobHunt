@@ -21,7 +21,7 @@ for (const [field, choices] of Object.entries(oracleDisclosureOptions)) {
 
 async function initialize() {
   const { settings = {} } = await chrome.storage.local.get("settings");
-  for (const key of ["email", "ethnicity"]) form.elements[key].value = settings[key] ?? "";
+  for (const key of ["email", "ethnicity", "fullName"]) form.elements[key].value = settings[key] ?? "";
   for (const [field, choices] of Object.entries(oracleDisclosureOptions)) {
     const saved = settings[field]?.trim().toLowerCase();
     form.elements[field].value = choices.find((choice) => choice.toLowerCase() === saved) ?? "";
@@ -30,8 +30,22 @@ async function initialize() {
     checkbox.checked = Boolean(settings.useRaces && settings.races?.includes(checkbox.value));
   }
   form.elements.autoMode.checked = Boolean(settings.autoMode) && await chrome.permissions.contains({ origins });
+  form.elements.autoSubmit.checked = Boolean(settings.autoSubmit);
+  updateAutoSubmit();
   form.querySelector('[type="submit"]').disabled = false;
 }
+
+function updateAutoSubmit() {
+  const { autoMode, autoSubmit, fullName } = form.elements;
+  autoSubmit.disabled = !autoMode.checked;
+  if (autoSubmit.disabled) autoSubmit.checked = false;
+  fullName.required = autoSubmit.checked;
+  fullName.setCustomValidity("");
+}
+
+form.elements.autoMode.addEventListener("change", updateAutoSubmit);
+form.elements.autoSubmit.addEventListener("change", updateAutoSubmit);
+form.elements.fullName.addEventListener("input", () => form.elements.fullName.setCustomValidity(""));
 
 async function configureAutoMode(enabled) {
   if (enabled && !await chrome.permissions.request({ origins })) return false;
@@ -55,9 +69,17 @@ async function configureAutoMode(enabled) {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const values = new FormData(form);
+  const requestedAutoSubmit = values.has("autoSubmit");
+  const fullName = values.get("fullName").trim();
+  if (requestedAutoSubmit && !fullName) {
+    form.elements.fullName.setCustomValidity("Enter your full name to sign and submit in Auto mode.");
+    form.elements.fullName.reportValidity();
+    return;
+  }
   const races = values.getAll("race");
   const settings = {
     email: values.get("email").trim(),
+    fullName,
     ethnicity: values.get("ethnicity"),
     useRaces: races.length > 0,
     races,
@@ -69,8 +91,11 @@ form.addEventListener("submit", async (event) => {
   save.disabled = true;
   try {
     settings.autoMode = await configureAutoMode(requestedAutoMode);
+    settings.autoSubmit = settings.autoMode && requestedAutoSubmit;
     await chrome.storage.local.set({ settings });
     form.elements.autoMode.checked = settings.autoMode;
+    form.elements.autoSubmit.checked = settings.autoSubmit;
+    updateAutoSubmit();
     status.textContent = requestedAutoMode && !settings.autoMode ?
       "Choices saved. Allow Oracle site access to turn on Auto mode." : "Saved in this Chrome profile.";
   } catch {

@@ -9,6 +9,7 @@
   const fieldSelector = "input, select, textarea";
   const wait = { page: 15000, fields: 12000, profile: 30000, verification: 240000, options: 6000 };
   let activeRun;
+  let lastRunId;
   let notice;
 
   const normalize = (text) => (text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -231,15 +232,19 @@
       .filter((field) => [...field.labels ?? []].some((label) => normalize(label.textContent) === "email address")));
   }
 
+  function setInputValue(field, value) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
   function fillEmail(run, field, email) {
     checkJob(run);
     if (field.value && normalize(field.value) !== normalize(email)) {
       throw new Error("Oracle shows a different email from this Chrome profile’s helper settings. Review the email on the page.");
     }
     if (field.value || !email || !available(field)) return;
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, email);
-    field.dispatchEvent(new Event("input", { bubbles: true }));
-    field.dispatchEvent(new Event("change", { bubbles: true }));
+    setInputValue(field, email);
   }
 
   async function prepare(run, settings) {
@@ -332,6 +337,51 @@
     return start.toLocaleDateString("en-US", { dateStyle: "long" });
   }
 
+  function submitButton() {
+    const nav = unique(findAll(document, navigation));
+    return nav ? namedButton(nav, "Submit", "button.apply-flow-pagination__submit-button") : null;
+  }
+
+  async function signAndSubmit(run, signature, section, fullName) {
+    if (!fullName) throw new Error("Save your full name in Applicant settings to sign and submit in Auto mode.");
+    const { field } = labelledControl(signature, "Full Name");
+    const inReview = () => /\/apply\/section\/3\/?$/.test(location.pathname) && sectionNumber() === 3 && visible(section);
+    if (!(field instanceof HTMLInputElement) || field.type !== "text" || field.readOnly || !available(field) ||
+        !inReview() || !submitButton()) {
+      throw new Error("Oracle’s signature or Submit control is unavailable. Review section 3.");
+    }
+    if (field.value.trim() && normalize(field.value) !== normalize(fullName)) {
+      throw new Error("The signature on Oracle differs from your saved full name. Review it before submitting.");
+    }
+
+    const attempt = await chrome.runtime.sendMessage({ command: "reserve-submit", runId: run.runId, fullName });
+    checkJob(run);
+    if (attempt?.status === "already-attempted") {
+      throw new Error("The helper already attempted to finish this requisition in this Chrome session. Check Oracle for confirmation.");
+    }
+    if (attempt?.status !== "reserved") {
+      throw new Error(attempt?.reason ?? "Chrome could not authorize Auto Submit. Review section 3.");
+    }
+    if (!inReview() || !available(field) || missingFields(section, true).length ||
+        (field.value.trim() && normalize(field.value) !== normalize(fullName))) {
+      throw new Error("The Oracle form changed. Review section 3 before submitting.");
+    }
+
+    showStatus("Signing with your saved full name and checking Oracle’s Submit button.", run);
+    if (field.value !== fullName) setInputValue(field, fullName);
+    const readyToSubmit = () => {
+      const button = submitButton();
+      return inReview() && available(field) && field.value === fullName &&
+        !missingFields(section).length && !findAll(section, loadingSelector).length && available(button) && button;
+    };
+    const submit = await until(run, readyToSubmit, wait.fields);
+    if (!submit || readyToSubmit() !== submit) {
+      throw new Error("Oracle did not enable Submit after the signature. Review the application on Oracle.");
+    }
+    click(run, submit);
+    showStatus("Submit clicked. Check Oracle for the application confirmation.");
+  }
+
   async function review(run, settings) {
     const signature = block("E-Signature");
     const section = signature?.closest(sectionSelector);
@@ -379,6 +429,10 @@
     const expand = namedButton(signature, "Show More");
     if (available(expand)) click(run, expand);
     const missing = missingFields(section, true);
+    if (run.startedBeforeReview && settings.autoMode && settings.autoSubmit && !missing.length && !errors.length) {
+      await signAndSubmit(run, signature, section, (settings.fullName ?? "").trim());
+      return;
+    }
     const outcome = !choices.length ? "Save voluntary choices in Applicant settings to fill them automatically." :
       errors.length > dateErrors ? "Some saved choices need review." : "Saved voluntary choices applied.";
     const instruction = missing.length ? "Complete the fields below before signing." :
@@ -392,14 +446,16 @@
 
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (sender.id !== chrome.runtime.id || message.command !== "prepare") return;
-    if (activeRun) {
+    if (activeRun || lastRunId === message.runId) {
       respond({ started: false });
       return;
     }
     const run = {
-      origin: message.origin, jobId: message.jobId, runId: message.runId, controller: new AbortController(),
+      origin: message.origin, jobId: message.jobId, runId: message.runId,
+      startedBeforeReview: message.startedBeforeReview, controller: new AbortController(),
     };
     activeRun = run;
+    lastRunId = run.runId;
     respond({ started: true });
     Promise.resolve().then(() => checkJob(run)).then(() => prepare(run, message.settings ?? {}))
       .catch((error) => showStatus(error.message))

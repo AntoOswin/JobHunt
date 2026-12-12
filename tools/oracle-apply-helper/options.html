@@ -30,7 +30,10 @@
       <select name="veteran"><option value="">Keep Oracle’s current choice</option></select>
     </label>
     <label class="check"><input type="checkbox" name="autoMode"> Auto mode after Oracle verification</label>
-    <p class="note">With Auto mode on, open Apply Now on Oracle and verify your email. The helper prepares all three sections. You review, sign and submit.</p>
+    <p class="note">After you click Verify in Oracle, the helper prepares all three sections.</p>
+    <label>Full name for e-signature <input name="fullName" type="text" autocomplete="name"></label>
+    <label class="check"><input type="checkbox" name="autoSubmit" disabled aria-describedby="auto-submit-note"> Sign and submit in Auto mode</label>
+    <p class="note" id="auto-submit-note">This enters your saved name as your e-signature and submits each application you open and verify when all required fields are complete.</p>
     <button type="submit" disabled>Save settings</button>
     <p id="status" role="status"></p>
   </form>

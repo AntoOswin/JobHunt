@@ -2,7 +2,9 @@ importScripts("oracle.js");
 
 const runKey = (tabId) => "application:" + tabId;
 const autoKey = (tabId) => "auto:" + tabId;
+const submissionKey = (jobId) => "submit-attempt:" + jobId;
 const starting = new Set();
+const reserving = new Set();
 
 async function sendRun(tabId, run) {
   const { settings = {} } = await chrome.storage.local.get("settings");
@@ -29,7 +31,13 @@ async function startRun(tab, auto = false) {
     if (current?.expiresAt > Date.now() && current.origin === job.origin && current.jobId === job.id) return;
     const identity = job.origin + "/" + job.id;
     if (auto && (!job.applying || previousAutoJob === identity)) return;
-    run = { origin: job.origin, jobId: job.id, runId: crypto.randomUUID(), expiresAt: Date.now() + 5 * 60 * 1000 };
+    run = {
+      origin: job.origin,
+      jobId: job.id,
+      runId: crypto.randomUUID(),
+      expiresAt: Date.now() + 5 * 60 * 1000,
+      startedBeforeReview: auto || !job.applying || /\/apply\/(?:email|verify|section\/1)\/?$/.test(new URL(tab.url).pathname),
+    };
     await chrome.storage.session.set({ [key]: run });
     await sendRun(tabId, run);
     if (auto) await chrome.storage.session.set({ [marker]: identity });
@@ -41,6 +49,35 @@ async function startRun(tab, auto = false) {
     await chrome.action.setTitle({ tabId, title: "Oracle page changed. Click to try again." });
   } finally {
     starting.delete(tabId);
+  }
+}
+
+async function reserveSubmit(tabId, runId, fullName) {
+  const key = runKey(tabId);
+  const [{ [key]: run }, { settings }, tab] = await Promise.all([
+    chrome.storage.session.get(key), chrome.storage.local.get("settings"), chrome.tabs.get(tabId),
+  ]);
+  const job = tab.url && oracleJob(tab.url);
+  if (!run?.startedBeforeReview || run.runId !== runId || run.expiresAt <= Date.now()) {
+    return { status: "ineligible", reason: "The automatic application run ended. Review section 3." };
+  }
+  if (job?.id !== run.jobId || job?.origin !== run.origin || !/\/apply\/section\/3\/?$/.test(new URL(tab.url).pathname)) {
+    return { status: "ineligible", reason: "Oracle moved away from this requisition’s review page." };
+  }
+  if (!settings?.autoMode || !settings.autoSubmit || !fullName || settings.fullName !== fullName) {
+    return { status: "ineligible", reason: "Auto mode settings changed. Review section 3 before submitting." };
+  }
+
+  const marker = submissionKey(job.id);
+  if (reserving.has(marker)) return { status: "already-attempted" };
+  reserving.add(marker);
+  try {
+    const { [marker]: attempted } = await chrome.storage.session.get(marker);
+    if (attempted) return { status: "already-attempted" };
+    await chrome.storage.session.set({ [marker]: true });
+    return { status: "reserved" };
+  } finally {
+    reserving.delete(marker);
   }
 }
 
@@ -67,8 +104,13 @@ chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove([runKey(tabId), autoKey(tabId)]));
 
-chrome.runtime.onMessage.addListener((message, sender) => {
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id || !sender.tab || sender.frameId !== 0) return;
+  if (message.command === "reserve-submit") {
+    reserveSubmit(sender.tab.id, message.runId, message.fullName)
+      .then(respond, () => respond({ status: "ineligible" }));
+    return true;
+  }
   if (message.command === "finished") stopRun(sender.tab.id, message.runId);
   if (message.command === "auto-start" && sender.url && oracleJob(sender.url)) {
     // Oracle moves from its posting to the application with same-document navigation.

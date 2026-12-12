@@ -103,13 +103,13 @@
       <button type="button" id="expand">Show More</button>
       <p id="statement" hidden>Example signature statement</p>
       <label class="input-row__label--required" for="signature">Full Name</label>
-      <input id="signature" required>
+      <input id="signature" name="fullName" aria-required="true">
     </div>
   </div>
   <div class="apply-flow-pagination" id="pagination" hidden>
     <span class="apply-flow-navigation-pages__link--current" id="step">1</span>
     <button type="button" id="next">Next</button>
-    <button type="button" id="submit" hidden>Submit</button>
+    <button type="button" class="apply-flow-pagination__submit-button" id="submit" hidden disabled>Submit</button>
   </div>
 </main>
 <script>
@@ -153,7 +153,13 @@ $("next").onclick = () => {
   actions.next++;
   showStep(Number($("step").textContent) + 1);
 };
-$("submit").onclick = () => { actions.submit++; };
+$("signature").addEventListener("change", () => {
+  setTimeout(() => { $("submit").disabled = !$("signature").value.trim(); }, 300);
+});
+$("submit").onclick = () => {
+  window.submittedName = $("signature").value;
+  actions.submit++;
+};
 $("expand").onclick = () => {
   $("statement").hidden = false;
   $("expand").hidden = true;

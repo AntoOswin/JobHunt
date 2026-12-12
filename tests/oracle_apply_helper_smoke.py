@@ -71,7 +71,7 @@ def trigger_action(cdp, extension_id, page):
     cdp.send("Extensions.triggerAction", {"id": extension_id, "targetId": target["targetId"]})
 
 
-def save_choices(context, extension_id, *, auto=False):
+def save_choices(context, extension_id, *, auto=False, auto_submit=False):
     options = context.new_page()
     options.goto(f"chrome-extension://{extension_id}/options.html")
     save = options.get_by_role("button", name="Save settings")
@@ -88,6 +88,9 @@ def save_choices(context, extension_id, *, auto=False):
     options.get_by_label("Gender").select_option("Male")
     options.get_by_label("Veteran status").select_option("I CHOOSE NOT TO SELF-IDENTIFY")
     options.get_by_label("Auto mode after Oracle verification").set_checked(auto)
+    options.get_by_label("Full name for e-signature").fill("Example Candidate")
+    if auto_submit:
+        options.get_by_label("Sign and submit in Auto mode").check()
     save.click()
     expect(options.get_by_role("status")).to_have_text("Saved in this Chrome profile.")
     registered = options.evaluate("async () => await chrome.scripting.getRegisteredContentScripts()")
@@ -229,6 +232,65 @@ def auto_checks(chromium):
         print("PASS: turning Auto mode off returns preparation to the toolbar.", flush=True)
 
 
+def auto_submit_checks(chromium):
+    with chrome_with_helper(chromium, preauthorize_auto=True) as (context, cdp, extension_id):
+        context.route("https://eeho.fa.us2.oraclecloud.com/**", lambda route: route.fulfill(path=FIXTURE))
+        save_choices(context, extension_id, auto=True, auto_submit=True)
+        page = context.pages[0]
+        badge = page.locator("#oracle-apply-helper-notice").get_by_role("status")
+
+        page.goto(JOB)
+        page.get_by_role("button", name="Apply Now").click()
+        verify_email(page, entered_by_helper=False)
+        finish_profile(page, badge)
+        expect(badge).to_contain_text("Example job question?")
+        expect(page.locator("#signature")).to_have_value("")
+        assert page.evaluate("actions.submit") == 0
+
+        next_job = JOB.replace("353259", "353260")
+        page.goto(next_job)
+        page.evaluate("showStep(3)")
+        trigger_action(cdp, extension_id, page)
+        expect(badge).to_contain_text("Saved voluntary choices applied")
+        expect(page.locator("#signature")).to_have_value("")
+        assert page.evaluate("actions.submit") == 0
+        print("PASS: Auto Submit leaves a missing application answer and existing section 3 for review.", flush=True)
+
+        def start_ready_application(tab, job, *, toolbar=False):
+            tab.goto(job)
+            tab.locator("#unanswered [role=radio]").evaluate("(radio) => radio.setAttribute('aria-checked', 'true')")
+            if toolbar:
+                trigger_action(cdp, extension_id, tab)
+            else:
+                tab.get_by_role("button", name="Apply Now").click()
+            verify_email(tab, entered_by_helper=toolbar)
+            expect(tab.locator("#step")).to_have_text("2")
+            tab.locator("#saved-experience").evaluate("(element) => { element.hidden = false; }")
+            tab.locator("#profile").evaluate("(element) => { element.removeAttribute('aria-busy'); }")
+
+        start_ready_application(page, next_job)
+        expect(badge).to_contain_text("Submit clicked. Check Oracle for the application confirmation.")
+        expect(page.locator("#signature")).to_have_value("Example Candidate")
+        assert page.evaluate("submittedName") == "Example Candidate"
+        assert page.evaluate("actions.submit") == 1
+
+        duplicate = context.new_page()
+        start_ready_application(duplicate, next_job)
+        expect(duplicate.locator("#oracle-apply-helper-notice").get_by_role("status")).to_contain_text(
+            "already attempted to finish this requisition",
+        )
+        expect(duplicate.locator("#signature")).to_have_value("")
+        assert duplicate.evaluate("actions.submit") == 0
+        duplicate.close()
+        print("PASS: Auto Submit fills the saved name, waits for Submit, and clicks once across tabs.", flush=True)
+
+        start_ready_application(page, JOB.replace("353259", "353261"), toolbar=True)
+        expect(badge).to_contain_text("Submit clicked")
+        assert page.evaluate("submittedName") == "Example Candidate"
+        assert page.evaluate("actions.submit") == 1
+        print("PASS: Opted-in Auto Submit also works when the toolbar opens the application before manual OTP.", flush=True)
+
+
 def live_check(chromium):
     with chrome_with_helper(chromium) as (context, cdp, extension_id):
         page = context.pages[0]
@@ -257,3 +319,4 @@ if __name__ == "__main__":
         else:
             local_checks(playwright.chromium)
             auto_checks(playwright.chromium)
+            auto_submit_checks(playwright.chromium)
