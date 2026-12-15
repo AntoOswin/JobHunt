@@ -43,7 +43,9 @@ def run_board(entry, settings, log):
             if attempt == settings.max_attempts:
                 return Result([], "error", str(error))
             delay = 2 ** attempt
-            log(f"[RETRY] {entry.name} - Attempt {attempt}/{settings.max_attempts} failed, retrying in {delay}s")
+            reason = str(error).strip().splitlines()[-1] if str(error).strip() else type(error).__name__
+            log(f"[RETRY] {entry.name} - Attempt {attempt}/{settings.max_attempts} failed "
+                f"({reason}), retrying in {delay}s")
             sleep(delay)
 
 

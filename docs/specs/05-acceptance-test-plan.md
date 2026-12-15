@@ -13,4 +13,6 @@
 
 Exercise pagination, secondary offices, malformed pages, canonical job URLs, regional exclusions and retry limits. Include Workday maintenance, Deloitte detail checks, Apple home-office restrictions, Vercel hybrid roles and HubSpot links.
 
+Verify both Stripe index formats preserve posting IDs, secondary offices and direct URLs. A missing index must fail visibly. For Google, simulate a transient page failure, confirm the retry keeps earlier pages and verify persistent failures identify the affected page.
+
 Run the unit suite and dependency checks in the [runbook](06-runbook-release-plan.md). For live checks use disposable copies of the histories. Compare the rendered employer count with the selection and review provider errors independently of test failures.

@@ -2,6 +2,9 @@ import json
 import unittest
 from unittest.mock import MagicMock, patch
 
+import requests
+
+from src.adapters import stripe
 from src.region import LABEL
 from src.adapters.apple import collect_jobs as apple_jobs
 from src.adapters.atlassian import role_location
@@ -225,6 +228,47 @@ class CollectorTests(unittest.TestCase):
             factory.return_value.__enter__.return_value.get.return_value = response
             jobs = list(ashby_jobs("board"))
         self.assertEqual([job.id for job in jobs if matches_locations(*job.locations)], ["nationwide", "west"])
+
+    def test_stripe_current_and_legacy_indexes_keep_secondary_offices(self):
+        def encode(value):
+            if isinstance(value, dict):
+                return {"t": 10, "p": {"k": list(value), "v": [encode(v) for v in value.values()]}}
+            if isinstance(value, list):
+                return {"t": 9, "a": [encode(item) for item in value]}
+            return {"t": 1 if isinstance(value, str) else 0, "s": value}
+
+        data = {"filters": {"locations": [{"name": "London", "countryCode": "GB"},
+                                         {"name": "Seattle", "countryCode": "US"}]},
+                "listings": [{"greenhouseId": 123, "slug": "engineer", "title": "Engineer",
+                              "locationIndices": [0, 1]}]}
+        for name, payload in (
+            ("__NAUTILUS_HYDRATION_DATA__", encode({"routes": [{"jobIndexData": data}]})),
+            ("__NEXT_DATA__", {"props": {"pageProps": {"jobIndexData": data}}}),
+        ):
+            html = f'<script id="{name}" type="application/json">{json.dumps(payload)}</script>'
+            with self.subTest(name=name), patch.object(stripe.requests, "get", return_value=MagicMock(text=html)):
+                job, = stripe.collect_jobs()
+                self.assertEqual((job.id, job.locations), ("123", ("Seattle",)))
+                self.assertEqual(job.url, "https://stripe.com/careers/listing/engineer/123")
+        with self.assertRaisesRegex(ValueError, "index was missing"):
+            stripe.parse_index("<html></html>")
+
+    def test_google_recovers_page_two_without_restarting_page_one(self):
+        def page(n):
+            link = f'<a aria-label="Learn more about Engineer" href="jobs/results/{n}-engineer"></a>'
+            more = '<a aria-label="Go to next page" href="?page=2"></a>' if n == 1 else ""
+            return MagicMock(text=f"<main>{link}{more}</main>")
+
+        with patch("src.adapters.google.request_session") as factory, patch("src.adapters.google.sleep"), \
+             patch("builtins.print") as log:
+            session = factory.return_value.__enter__.return_value
+            session.get.side_effect = [page(1), requests.Timeout("slow"), page(2)]
+            self.assertEqual([job.id for job in google_jobs()], ["1", "2"])
+            self.assertEqual([call.kwargs["params"]["page"] for call in session.get.call_args_list], [1, 2, 2])
+            self.assertIn("page 2: slow", log.call_args.args[0])
+            session.get.side_effect = [page(1), page(1), page(1)]
+            with self.assertRaisesRegex(RuntimeError, "page 2: Repeated"):
+                list(google_jobs())
 
     def test_google_follows_washington_search_pages(self):
         pages = [

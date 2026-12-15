@@ -1,6 +1,9 @@
 from itertools import count
 import re
+from time import sleep
 from urllib.parse import urljoin
+
+import requests
 
 from bs4 import BeautifulSoup
 
@@ -32,17 +35,33 @@ def parse_results(html):
     return jobs, main.select_one('a[aria-label="Go to next page"][href]') is not None
 
 
-def collect_jobs():
-    seen_pages = set()
-    with request_session() as session:
-        for number in count(1):
-            response = session.get(SEARCH_URL, params={"location": f"{LABEL}, USA", "page": number}, timeout=20)
+def fetch_page(session, number, seen_pages):
+    params = {"location": f"{LABEL}, USA", "page": number}
+    for attempt in range(2):
+        try:
+            response = session.get(SEARCH_URL, params=params, timeout=20)
             response.raise_for_status()
             jobs, has_next = parse_results(response.text)
             page = frozenset(job.id for job in jobs)
-            if page in seen_pages or (has_next and not page):
-                raise ValueError(f"Google Careers returned an incomplete listing at page {number}")
+            if page in seen_pages or (has_next and not page) or (number > 1 and not page):
+                raise ValueError("Repeated or empty results page")
             seen_pages.add(page)
+            return jobs, has_next
+        except (ValueError, requests.RequestException) as error:
+            reason = f"Google Careers page {number}: {error}"
+            # The shared HTTP adapter already handles retryable status codes.
+            if attempt or isinstance(error, (requests.HTTPError, requests.exceptions.RetryError)):
+                raise RuntimeError(reason) from error
+            print(f"[WARN] {reason}. Retrying this page in 2s.")
+            sleep(2)
+
+
+def collect_jobs():
+    seen_pages = set()
+    with request_session() as session:
+        session.headers.update({"Accept-Language": "en-US,en;q=0.9"})
+        for number in count(1):
+            jobs, has_next = fetch_page(session, number, seen_pages)
             yield from jobs
             if not has_next:
                 return
