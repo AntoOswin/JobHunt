@@ -35,7 +35,7 @@ For a first run, try Auto mode with **Sign and submit in Auto mode** off so you 
 ## 3. Apply for a job
 
 1. Open an Oracle job from the JobHunt report or Oracle Careers. Check the title and location. With Auto mode on, click Oracle’s **Apply Now**. With Auto mode off, click the **Oracle Apply Helper** icon on the posting.
-2. On Oracle’s email screen, the helper can check the terms box and click **Next** if automatic code requests are enabled. Otherwise, review and check the box yourself, then click **Next**.
+2. The helper clicks **OK** if Oracle shows **Before you apply**. Check that your résumé and application agree before submitting. Oracle warns that you cannot edit afterward. On Oracle’s email screen, the helper can check the terms box and click **Next** if automatic code requests are enabled. Otherwise, review and check the box yourself, then click **Next**.
 
    ![Oracle’s email screen with the email field, I agree with the terms and conditions checkbox, and Next button](images/oracle-apply-helper/oracle-email.png)
 

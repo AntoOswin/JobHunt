@@ -6,7 +6,7 @@ The optional Chrome extension assists with Oracle Careers applications. It runs 
 
 | Stage | Expected behavior |
 | --- | --- |
-| Start | Start from a selected Oracle requisition. Validate the origin, path and job before acting. Keep each tab's progress separate. |
+| Start | Start from a selected Oracle requisition. Validate the origin, path and job before acting. Keep each tab's progress separate. In toolbar and Auto mode, click OK only on the recognized Before you apply dialog. |
 | Email | Use the saved email. Automatic acceptance of terms and code requests require a separate opt-in. Stop on a conflicting email. |
 | Verification | The applicant enters the code on Oracle’s page. Resume when the verified application appears. |
 | Contact details | Check visible fields. Pause for missing required values or validation errors. |

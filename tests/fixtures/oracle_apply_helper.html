@@ -5,6 +5,10 @@
 <h1>Example Engineering Role</h1>
 <main>
   <button type="button" class="apply-now-button--apply-now" id="apply">Apply Now</button>
+  <dialog id="ce-application-guidance">
+    <h2 id="ce-guidance-title">Before you apply</h2>
+    <footer><button id="guidance-ok">OK</button></footer>
+  </dialog>
   <form id="email-screen" hidden>
     <label for="email">Email Address</label>
     <input id="email" name="primary-email" type="email" autocomplete="email" required>
@@ -135,6 +139,17 @@ function showStep(number) {
 $("apply").onclick = () => {
   actions.apply++;
   $("apply").hidden = true;
+  if (location.search.includes("guidance")) {
+    $("ce-application-guidance").showModal();
+    return;
+  }
+  openEmail();
+};
+$("guidance-ok").onclick = () => {
+  $("ce-application-guidance").close();
+  openEmail();
+};
+function openEmail() {
   $("email-screen").hidden = false;
   history.pushState(null, "", postingPath + "/apply/email");
 };

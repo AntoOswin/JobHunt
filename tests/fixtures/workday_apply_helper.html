@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Workday test job</title>
+<main></main>
+<script>
+const main = document.querySelector("main");
+const posting = location.pathname.split("/apply")[0];
+window.advances = 0;
+window.submits = 0;
+function profile() {
+  main.innerHTML = `
+    <h2>My Information</h2>
+    <label>Given Name(s) *<input id="first" required></label>
+    <label>Last Name<input id="last" value="Existing"></label>
+    <button id="region" aria-label="State" aria-haspopup="listbox" aria-controls="states">Select One</button>
+    <div role="listbox" id="states" hidden><div role="option">Washington</div></div>
+    <label>Postal Code<input id="postal" required></label>
+    <button data-automation-id="bottom-navigation-next-button" onclick="advance()">Save and Continue</button>`;
+  const states = document.getElementById("states");
+  const region = document.getElementById("region");
+  region.onclick = () => { states.hidden = false; };
+  states.onclick = () => { states.hidden = true; region.textContent = "Washington"; };
+}
+function advance() {
+  advances++;
+  if (advances === 1) {
+    main.innerHTML = '<h2>My Experience</h2><button data-automation-id="bottom-navigation-next-button" onclick="advance()">Save and Continue</button>';
+  } else if (advances === 2) {
+    main.innerHTML = '<h2>Application Questions</h2><label>Preferred language? *<input id="question"></label><label>Preferred language at home?<input id="other"></label><fieldset><legend>Contact preference?</legend><label><input type="radio" name="contact" id="mail">Email</label><label><input type="radio" name="contact">Phone</label></fieldset><button data-automation-id="bottom-navigation-next-button" onclick="advance()">Save and Continue</button>';
+  } else {
+    main.innerHTML = '<h2>Review</h2><button data-automation-id="bottom-navigation-next-button" onclick="submits++">Submit</button>';
+  }
+}
+if (location.pathname.includes("/apply/")) {
+  profile();
+} else {
+  main.innerHTML = '<a data-automation-id="adventureButton" href="' + posting + '/apply">Apply</a>';
+  main.querySelector("a").onclick = event => {
+    event.preventDefault();
+    main.innerHTML = '<a data-automation-id="applyManually" href="' + posting + '/apply/applyManually">Apply Manually</a>';
+    main.querySelector("a").onclick = event => {
+      event.preventDefault();
+      history.pushState(null, "", event.target.href);
+      main.innerHTML = '<h2>Sign In</h2><label>Email Address<input id="login-email"></label><input type="password"><button onclick="profile()">Finish test login</button>';
+    };
+  };
+}
+</script>
+</html>

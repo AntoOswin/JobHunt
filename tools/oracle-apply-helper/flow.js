@@ -210,17 +210,37 @@
     }
   }
 
+  function guidanceButton() {
+    const dialog = unique(findAll(document, "dialog#ce-application-guidance[open]"));
+    if (!dialog || normalize(dialog.querySelector("#ce-guidance-title")?.textContent) !== "before you apply") return null;
+    const ok = namedButton(dialog, "OK", "footer button");
+    return available(ok) ? ok : null;
+  }
+
+  globalThis.oracleGuidanceButton = guidanceButton;
+
   async function beginApplication(run) {
     const startingJob = checkJob(run);
     if (startingJob.applying || sectionNumber()) return;
     showStatus("Looking for Apply Now on requisition " + run.jobId + ".", run);
-    const apply = await until(run, () => {
+    const alreadyOpen = guidanceButton();
+    const apply = alreadyOpen || await until(run, () => {
       const button = namedButton(document, "Apply Now", "button.apply-now-button--apply-now");
       return available(button) && button;
     }, wait.page);
     if (!apply) throw new Error("Apply Now is unavailable for this requisition.");
     click(run, apply);
-    if (!await until(run, () => oracleJob(location.href)?.applying || sectionNumber(), wait.page)) {
+    let acknowledged = Boolean(alreadyOpen);
+    const opened = await until(run, () => {
+      if (oracleJob(location.href)?.applying || sectionNumber()) return true;
+      const ok = guidanceButton();
+      if (ok && !acknowledged) {
+        acknowledged = true;
+        click(run, ok);
+      }
+      return false;
+    }, wait.page);
+    if (!opened) {
       throw new Error("Oracle did not open the application. Check the page and start again.");
     }
   }

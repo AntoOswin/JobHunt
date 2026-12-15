@@ -20,9 +20,9 @@ JOB = "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jo
 
 
 @contextmanager
-def chrome_with_helper(chromium, *, preauthorize_auto=False):
-    with TemporaryDirectory(prefix="jobhunt-oracle-smoke-", ignore_cleanup_errors=True) as profile:
-        extension_folder = EXTENSION
+def chrome_with_helper(chromium, *, preauthorize_auto=False, extension_folder=EXTENSION):
+    with TemporaryDirectory(prefix="jobhunt-helper-smoke-", ignore_cleanup_errors=True) as profile:
+        extension_name = json.loads((extension_folder / 'manifest.json').read_text(encoding='utf-8'))['name']
         if preauthorize_auto:
             # The synthetic Oracle origin stands in for Chrome's permission prompt.
             # The loaded production extension keeps its optional permissions.
@@ -51,7 +51,7 @@ def chrome_with_helper(chromium, *, preauthorize_auto=False):
             browser = chromium.connect_over_cdp(f"http://127.0.0.1:{port}")
             cdp = browser.new_browser_cdp_session()
             extension, = (entry for entry in cdp.send("Extensions.getExtensions")["extensions"]
-                          if entry["name"] == "Oracle Apply Helper" and entry["enabled"])
+                          if entry["name"] == extension_name and entry["enabled"])
             yield browser.contexts[0], cdp, extension["id"]
         finally:
             if cdp:
@@ -150,7 +150,7 @@ def local_checks(chromium):
         print("PASS: a run without presets says how to set them up.", flush=True)
 
         save_choices(context, extension_id)
-        page.goto(JOB)
+        page.goto(JOB + "?guidance")
         trigger_action(cdp, extension_id, page)
         verify_email(page)
         finish_profile(page, badge)
@@ -241,7 +241,7 @@ def auto_code_checks(chromium):
         page = context.pages[0]
         badge = page.locator("#oracle-apply-helper-notice").get_by_role("status")
         for toolbar in (False, True):
-            page.goto(JOB.replace("353259", "353260") + "?reload=1" if toolbar else JOB)
+            page.goto(JOB.replace("353259", "353260") + "?reload=1&guidance" if toolbar else JOB + "?guidance")
             if toolbar:
                 trigger_action(cdp, extension_id, page)
             else:

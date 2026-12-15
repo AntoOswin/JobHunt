@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workday Apply Helper settings</title>
+<link rel="stylesheet" href="options.css">
+<script defer src="options.js"></script>
+<main>
+  <h1>Workday Apply Helper</h1>
+  <p>Save one profile for Workday employers in this Chrome profile. Leave fields blank to fill them yourself.</p>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Application settings</legend>
+      <label>When I start from a job posting
+        <select name="method">
+          <option value="">Let me choose on Workday</option>
+          <option value="useMyLastApplication">Use My Last Application</option>
+          <option value="autofillWithResume">Autofill with Resume</option>
+          <option value="applyManually">Apply Manually</option>
+        </select>
+      </label>
+      <label class="check"><input name="automatic" type="checkbox"> Auto mode — fill applications when I open them</label>
+      <label class="check"><input name="advance" type="checkbox"> Save and continue through My Information and My Experience</label>
+      <p>Continuing saves your details with the employer. Review questions, disclosures and the final application yourself.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Contact and address</legend>
+      <div class="grid">
+        <label>First name<input name="firstName"></label>
+        <label>Last name<input name="lastName"></label>
+        <label>Email address<input name="email" type="email"></label>
+        <label>Phone number<input name="phone" type="tel"></label>
+        <label>Phone device type<input name="phoneType" placeholder="Mobile"></label>
+        <label>Country<input name="country" placeholder="United States of America"></label>
+        <label>Address line 1<input name="address1"></label>
+        <label>Address line 2<input name="address2"></label>
+        <label>City<input name="city"></label>
+        <label>State or province<input name="state" placeholder="Washington"></label>
+        <label>Postal code<input name="postal"></label>
+        <label>LinkedIn profile<input name="linkedin" type="url"></label>
+        <label>Website<input name="website" type="url"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Reusable answers</legend>
+      <p>Use only answers that apply across employers. Copy the exact question and answer text. The helper matches these only on Application Questions pages.</p>
+      <div id="answers"></div>
+      <button type="button" id="add">Add answer</button>
+    </fieldset>
+    <button type="submit" disabled>Save settings</button>
+    <span role="status"></span>
+  </form>
+</main>
+</html>
