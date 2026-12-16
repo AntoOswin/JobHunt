@@ -73,6 +73,7 @@ A successful search means the provider returned usable data. Employer feeds can 
 - [Business case](docs/specs/01-business-one-pager.md) and [product requirements](docs/specs/02-product-requirements.md)
 - [Report design](docs/specs/03-design-ux.md) and [technical design](docs/specs/04-technical-rfc.md)
 - [Acceptance tests](docs/specs/05-acceptance-test-plan.md) and [operations, backups and releases](docs/specs/06-runbook-release-plan.md)
+- [Greenhouse and Candidate helpers, installation and reusable answer examples](docs/form-helpers.md)
 - [Workday Apply Helper setup guide](docs/workday-apply-helper.md) and [extension specification](docs/specs/08-workday-application-assistant.md)
 - [Optional Oracle Apply Helper](docs/oracle-apply-helper.md) and [extension specification](docs/specs/07-oracle-application-assistant.md)
 

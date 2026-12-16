@@ -4,12 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workday Apply Helper settings</title>
 <link rel="stylesheet" href="options.css">
+<script defer src="job.js"></script>
 <script defer src="options.js"></script>
+<script defer src="vault.js"></script>
 <main>
   <h1>Workday Apply Helper</h1>
   <p>Save one profile for Workday employers in this Chrome profile. Leave fields blank to fill them yourself.</p>
   <form autocomplete="off">
-    <fieldset>
+    <fieldset id="workflow">
       <legend>Application settings</legend>
       <label>When I start from a job posting
         <select name="method">
@@ -19,8 +21,8 @@
           <option value="applyManually">Apply Manually</option>
         </select>
       </label>
-      <label class="check"><input name="automatic" type="checkbox"> Auto mode — fill applications when I open them</label>
-      <label class="check"><input name="advance" type="checkbox"> Save and continue through My Information and My Experience</label>
+      <label class="check"><input name="automatic" type="checkbox"> Auto mode — fill applications and continue past My Experience unchanged</label>
+      <label class="check"><input name="advance" type="checkbox"> Save and continue through My Information and My Experience even in toolbar mode</label>
       <p>Continuing saves your details with the employer. Review questions, disclosures and the final application yourself.</p>
     </fieldset>
     <fieldset>
@@ -43,12 +45,31 @@
     </fieldset>
     <fieldset>
       <legend>Reusable answers</legend>
-      <p>Use only answers that apply across employers. Copy the exact question and answer text. The helper matches these only on Application Questions pages.</p>
+      <p>Copy the question label. For menus list choices in priority order, e.g. LinkedIn | Job Board. Use Job Board &gt; LinkedIn for nested menus. For a checkbox use its label and Yes or No. For text fields use the full answer.</p>
+      <p>Optional employer and section match the helper panel. Specific answers take priority. Leave both blank for all employers and sections.</p>
       <div id="answers"></div>
       <button type="button" id="add">Add answer</button>
     </fieldset>
     <button type="submit" disabled>Save settings</button>
     <span role="status"></span>
+  </form>
+  <form id="login-settings" autocomplete="off">
+    <fieldset>
+      <legend>Workday sign-in</legend>
+      <p>Choose Use My Last Application above and save settings. Add only the Workday job links for employers where you have an account. One link per employer is enough.</p>
+      <label>Approved Workday job links<textarea id="sites" rows="3" required></textarea></label>
+      <div class="grid">
+        <label>Sign-in email<input id="username" type="email" required autocomplete="off"></label>
+        <label>Workday password<input id="password" type="password" autocomplete="new-password" required></label>
+      </div>
+      <label>Local unlock phrase<input id="phrase" type="password" autocomplete="off" minlength="12" required></label>
+      <p>Choose a separate phrase of at least 12 characters. Enter it once each Chrome session to unlock saved sign-in. To change the password or employer list, enter the details again and save.</p>
+      <button type="submit">Save and unlock</button>
+      <button type="button" id="unlock">Unlock</button>
+      <button type="button" id="lock">Lock</button>
+      <button type="button" id="forget">Forget sign-in</button>
+      <p id="login-status" aria-live="polite"></p>
+    </fieldset>
   </form>
 </main>
 </html>

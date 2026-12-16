@@ -1,17 +1,20 @@
-# Workday application assistant
+# Workday, Greenhouse and Candidate form helpers
 
-## Goal and user flow
+## Scope
 
-Use one applicant profile across employers on Workday’s public job sites. The applicant opens a job, starts the helper from Chrome, and chooses how to begin. Workday can reuse a previous application, parse a résumé supplied by the applicant, or start a blank application. The helper handles common fields and lets the applicant review employer questions and the final submission.
+An applicant can reuse answers across supported employers while retaining control over employer-specific questions. The existing Oracle Apply Helper remains independent and owns Oracle’s own job hosts. No question recording or shared account service is included.
 
 ## Behavior
 
-- Match HTTPS job paths on myworkdayjobs.com and myworkdaysite.com, including locale and tenant prefixes. Bind the run to the current origin and posting path. Changing jobs ends the run.
-- Keep settings in the local Chrome profile. Start on a toolbar click. With Auto mode enabled, also start when an application opens. Pause for sign-in, registration, verification and file selection.
-- Fill only visible empty fields with recognized labels or Workday field identifiers. Preserve existing values. Skip ambiguous matches. Use only exact saved choices for application questions. Leave consent, signature and submission to the applicant.
-- Allow optional automatic navigation on recognized profile steps. Wait for the page to settle, stop for incomplete required fields and validation errors, and avoid duplicate navigation. Keep the applicant in control on other steps.
-- Provide a stop control, a link to settings and a short status message. A toolbar click on an existing application can restart assistance.
+- Workday runs on HTTPS Workday job URLs. Auto mode begins when a method chooser or application appears. Use My Last Application may sign in on a user-approved site with unlocked credentials. Check the active top-level job, employer site, path and actual email sign-in controls before filling. Never fill a registration form. Pause on errors, verification or conflicting credentials.
+- For saved sign-in, derive an AES-GCM key using PBKDF2-SHA256, a fresh salt and 600,000 iterations. Generate a fresh IV on every save. Persist ciphertext only. Keep the unlocked login in extension session storage. Lock and forget remove it. Reusable field answers use separate local settings.
+- In Auto mode advance My Experience unchanged once per run after loading. The separate advance setting permits My Information after validation and both pages in toolbar mode. The applicant controls other pages and final submission.
+- Greenhouse recognizes direct board and embedded application paths. Candidate recognizes other Oracle Cloud Candidate Experience tenants and Uber application pages. Both fill visible missing answers and leave navigation, verification and submission to the applicant.
+- Match exact normalized labels. Prioritize employer and section together, then employer, then section, then global. Skip ties with different answers. For menus use ordered exact options and nested menu paths. Preserve existing responses and never guess voluntary answers.
+- Each helper offers an independent profile, toolbar activation, optional Auto mode and Stop. The panel displays the current employer and section. The two companion builds share the Workday field engine and profile UI without including its login code.
 
-## Acceptance checks
+## Acceptance and release
 
-Exercise multiple employer hosts, a hosted recruiting path, a lookalike domain, a changed job, missing method, sign-in, delayed controls, prefilled and required fields, custom questions and review. Verify that the helper can complete the profile flow without pressing Submit. Check live public entry points using a blank profile. Test applicant data and navigation in disposable fixtures.
+Run `python tools/build_form_helpers.py`, then `python tests/workday_apply_helper_smoke.py` and `python tests/form_helpers_smoke.py` using Playwright and Chrome for Testing. Check direct and embedded forms, both Workday host families, a lookalike, account switching, an unapproved site, lock and unlock, duplicate attempts, a prefilled experience page, employer overrides, dropdown fallbacks, checkbox and textarea answers, Oracle host exclusion and no submission. Use intercepted pages with synthetic credentials. Check public job pages with a blank profile before release.
+
+Reload each updated unpacked extension and refresh existing job tabs. Disable Auto mode or the extension to pause assistance. To revert, restore the previous source version, rebuild the companion folders and reload Chrome extensions. Lock or forget sign-in before downgrading.

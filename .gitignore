@@ -8,6 +8,7 @@ chromedriver.exe
 msedgedriver.exe
 geckodriver.exe
 output/
+/tools/generated/
 
 data/
 config/*.local.json

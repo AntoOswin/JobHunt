@@ -17,9 +17,20 @@ One applicant profile works across employers on English Workday job pages at `*.
 | Autofill with Resume | Select a file when prompted. Workday parses the résumé. |
 | Apply Manually | Start with the employer’s form. The helper can still fill recognized empty fields. |
 
-**Auto mode** fills an application when you open it. **Save and continue** is a separate setting. It allows the helper to save your details with the employer and advance through My Information and My Experience. Leave it off to review each page yourself.
+**Auto mode** fills open applications and clicks **Save and Continue** once on **My Experience** without editing that page. Check that your previous application is current before using it. The separate **Save and continue** option also advances a complete **My Information** page and enables both steps in toolbar mode. Turn both off to review every step.
 
-For **Reusable answers**, select **Add answer** and copy the exact question and response. Choose answers that work across employers. The helper checks for matches on Application Questions pages and skips ambiguous fields.
+Use **Add answer** to save questions, dropdown choices, voluntary disclosures, checkboxes and multiline responses. For example, enter `LinkedIn | Job Board` in the answer for **How did you hear about us?**. The helper picks the first available choice. Set the employer and section to override it on one site. See the [answer examples](form-helpers.md#reusable-answers).
+
+## Optional sign-in
+
+1. Choose **Use My Last Application**, turn on **Auto mode**, then click **Save settings**.
+2. Under **Workday sign-in**, paste one full HTTPS Workday job URL per approved employer career site, one per line. Different career sites at one employer may need separate links.
+3. Enter the shared sign-in email and password in the extension only. Choose a separate local unlock phrase of at least 12 characters. Click **Save and unlock**.
+4. After Chrome restarts or you reload the extension, enter just the unlock phrase and click **Unlock**. **Lock** removes the unlocked copy. **Forget sign-in** also deletes the encrypted copy. If you lose the phrase, enter your details again and save.
+
+The helper stores the password, email and approved site list as encrypted data in the Chrome profile. The unlocked copy stays in extension session storage. Contact details and reusable answers are separate, unencrypted local settings. Lock the helper before sharing the browser, and use separate Chrome profiles for different applicants.
+
+On an approved site, click **Apply**. The helper chooses **Use My Last Application**, switches from Create Account to Sign In when needed, and chooses **Sign in with email** if offered. It attempts the recognized email form once. It pauses for other sign-in flows, account creation, verification or mismatched saved credentials. Review any login error in Workday before retrying manually.
 
 ## Apply
 
