@@ -8,7 +8,7 @@ const reserving = new Set();
 
 async function sendRun(tabId, run) {
   const { settings = {} } = await chrome.storage.local.get("settings");
-  await chrome.scripting.executeScript({ target: { tabId }, files: ["oracle.js", "flow.js"] });
+  await chrome.scripting.executeScript({ target: { tabId }, files: ["oracle.js", "fields.js", "learning.js", "oracle-learning.js", "flow.js"] });
   await chrome.tabs.sendMessage(tabId, { command: "prepare", ...run, settings }, { frameId: 0 });
 }
 

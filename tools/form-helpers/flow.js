@@ -58,6 +58,21 @@
     if (line.textContent !== message) line.textContent = message;
   }
 
+  function currentSection(root) {
+    return greenhouse ? "application" :
+      normalize(shown('[aria-current=step], .apply-flow-navigation__item--active', document)[0]?.innerText ||
+        shown("h1,h2,[role=heading]", root)[0]?.innerText) || "application";
+  }
+
+  answerLearning.bind(() => {
+    const job = currentJob();
+    if (!job || job.key === stopped || /\/apply\/(?:email|verify|login)\/?$/i.test(location.pathname)) return;
+    const root = application();
+    if (!root) return;
+    const section = currentSection(root);
+    if (!/^(review|submit|signature|e-signature)\b/.test(section)) return { root, employer: job.employer, section };
+  });
+
   function tick(toolbar = false) {
     if (!settings) return;
     const job = currentJob();
@@ -79,9 +94,7 @@
     }
     if (shown('input[type=password],input[autocomplete=one-time-code],input[id*=verificationCode i]', root).length)
       return status("Complete sign-in or verification on the site.");
-    const section = greenhouse ? "application" :
-      normalize(shown('[aria-current=step], .apply-flow-navigation__item--active', document)[0]?.innerText ||
-        shown("h1,h2,[role=heading]", root)[0]?.innerText) || "application";
+    const section = currentSection(root);
     if (section !== run.section || run.root !== root) {
       run.section = section;
       run.root = root;

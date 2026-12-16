@@ -24,16 +24,16 @@ EXCLUDE = ["https://eeho.fa.us2.oraclecloud.com/*", "https://careers.oracle.com/
 def build(kind, matches):
     folder = OUTPUT / f"{kind}-apply-helper"
     folder.mkdir(exist_ok=True, parents=True)
-    for name in ["fields.js", "options.css", "options.js"]:
+    for name in ["fields.js", "learning.js", "library.js", "options.css", "options.js"]:
         copyfile(COMMON / name, folder / name)
     for name in ["flow.js", "background.js"]:
         copyfile(SOURCE / name, folder / name)
     title = kind.title() + " Apply Helper"
-    script = dict(matches=matches, js=["fields.js", "flow.js"], all_frames=True, run_at="document_idle")
+    script = dict(matches=matches, js=["fields.js", "learning.js", "flow.js"], all_frames=True, run_at="document_idle")
     if kind == "candidate":
         script["exclude_matches"] = EXCLUDE
     manifest = {
-        "manifest_version": 3, "name": title, "version": "1.0.0",
+        "manifest_version": 3, "name": title, "version": "1.1.0",
         "description": "Fill missing job application answers from your local profile.",
         "permissions": ["storage"],
         "options_page": "options.html",
@@ -56,5 +56,8 @@ def build(kind, matches):
 
 
 if __name__ == "__main__":
+    # Keep the original unpacked Oracle install self-contained on a fresh checkout.
+    for name in ("fields.js", "learning.js", "library.js"):
+        copyfile(COMMON / name, TOOLS / "oracle-apply-helper" / name)
     build("greenhouse", GREENHOUSE)
     build("candidate", CANDIDATE)

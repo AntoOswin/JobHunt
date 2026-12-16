@@ -1,5 +1,7 @@
 # Oracle Apply Helper setup guide
 
+[Learn, review and reuse answers with Learning Mode](learning-mode.md)
+
 Oracle Apply Helper is a Chrome extension for Oracle Careers. It can move through the three application sections using your Oracle profile. You choose the job and enter the email verification code yourself. Requesting the code and signing and submitting are separate options.
 
 ## 1. Load the extension in Chrome

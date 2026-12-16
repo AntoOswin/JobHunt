@@ -1,5 +1,7 @@
 # Workday Apply Helper
 
+[Learn, review and reuse answers with Learning Mode](learning-mode.md)
+
 One applicant profile works across employers on English Workday job pages at `*.myworkdayjobs.com` and `*.myworkdaysite.com/recruiting/`. If a company has its own careers site, follow its link to Workday first.
 
 ## Set up once

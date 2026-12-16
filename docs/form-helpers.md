@@ -1,5 +1,7 @@
 # Application helpers for Greenhouse and Candidate Experience
 
+[Learn, review and reuse answers with Learning Mode](learning-mode.md)
+
 ## Install
 
 Use a separate Chrome profile for each applicant on a shared laptop. Each helper stores its own contact details and reusable answers locally. Anyone with access to that profile can read them.

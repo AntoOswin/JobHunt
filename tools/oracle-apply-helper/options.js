@@ -66,7 +66,8 @@ async function configureAutoMode(enabled) {
   if (!enabled && registered) {
     await chrome.scripting.unregisterContentScripts({ ids: [autoScript] });
     // Disabling the script succeeds even when Chrome manages the site grant separately.
-    await chrome.permissions.remove({ origins }).catch(() => false);
+    if (!(await chrome.storage.local.get("learning")).learning)
+      await chrome.permissions.remove({ origins }).catch(() => false);
   }
   return enabled;
 }
@@ -115,3 +116,23 @@ form.addEventListener("submit", async (event) => {
 initialize().catch(() => {
   status.textContent = "Chrome could not read the applicant settings.";
 });
+
+// Observing questions must never start an application or enable Auto Submit.
+globalThis.configureLearning = async enabled => {
+  const id = "oracle-learning";
+  if (enabled && !await chrome.permissions.request({ origins })) return false;
+  const [registered] = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
+  if (enabled && !registered) {
+    await chrome.scripting.registerContentScripts([{
+      id,
+      matches: Object.entries(oracleJobPrefixes).map(([origin, prefix]) => origin + prefix + "*"),
+      js: ["oracle.js", "fields.js", "learning.js", "oracle-learning.js"],
+      runAt: "document_idle",
+    }]);
+  } else if (!enabled && registered) {
+    await chrome.scripting.unregisterContentScripts({ ids: [id] });
+    if (!(await chrome.storage.local.get("settings")).settings?.autoMode)
+      await chrome.permissions.remove({ origins }).catch(() => false);
+  }
+  return true;
+};

@@ -1,4 +1,4 @@
-const applicationFields = (() => {
+globalThis.applicationFields ??= (() => {
   const normalize = value => (value || "").replace(/\s+/g, " ").trim().replace(/\s*[:*]+\s*$/, "").toLowerCase();
   const visible = element => element?.isConnected && element.getClientRects().length > 0 &&
     !element.closest('[hidden], [inert], [aria-hidden=true]') && getComputedStyle(element).visibility === "visible";
@@ -89,23 +89,30 @@ const applicationFields = (() => {
     }
   }
 
-  function checkChoice(field, answer) {
+  function choiceInfo(field) {
     const group = field.closest('fieldset, [role=radiogroup], [role=group], [data-automation-id^="formField-"]');
     const wrapper = group?.closest('[data-automation-id^="formField-"]');
     const question = group && (textOf(group.querySelector("legend")) || labelled(group) ||
       normalize(group.getAttribute("aria-label")) || textOf(wrapper?.querySelector("label")) ||
       textOf(group.querySelector("label:not([for])")));
+    const external = group?.id && document.querySelector('label[for="' + CSS.escape(group.id) + '"]');
+    const own = field.matches('[role=radio]:not(input),[role=checkbox]:not(input)') ?
+      normalize(field.getAttribute("aria-label") || field.innerText) || labelOf(field) : labelOf(field);
+    return { group, question: question || textOf(external), own };
+  }
+
+  function checkChoice(field, answer) {
+    const { group, question, own } = choiceInfo(field);
     const radios = field.matches('input[type=radio],[role=radio]');
-    const own = labelOf(field) || normalize(field.innerText);
-    const value = answer(question);
+    const value = answer(question, field);
     const checked = item => item.checked || item.getAttribute("aria-checked") === "true";
     if (checked(field) || field.querySelector('input[type=checkbox], input[type=radio]')) return false;
     if (radios) {
       if (!value || !group) return false;
       const options = shown('input[type=radio],[role=radio]', group).filter(item => !field.name || item.name === field.name);
-      if (options.some(checked) || preferred(options, value, el => labelOf(el) || el.innerText) !== field) return false;
+      if (options.some(checked) || preferred(options, value, el => choiceInfo(el).own) !== field) return false;
     } else {
-      const single = answer(own);
+      const single = answer(own, field);
       if (single !== undefined ? !/^(yes|true|checked)$/i.test(single) : !value || !own ||
           !value.split(";").map(normalize).includes(own)) return false;
     }
@@ -203,7 +210,10 @@ const applicationFields = (() => {
         }
       }
       if (shown('[role=listbox]').length) return;
-      const answer = label => saved(settings, employer, step, label);
+      const answer = (label, field) => {
+        const explicit = saved(settings, employer, step, label);
+        return explicit === undefined ? answerLearning.lookup(employer, step, label, field) : explicit;
+      };
       const fields = shown(controls, scope).filter(field => !field.matches(':disabled, [aria-disabled=true], [type=password], [autocomplete=one-time-code]') &&
         !field.closest('header,nav,footer,[role=listbox],[role=search], [hidden], [inert]') &&
         !/password|verification code|one.time.code|signature|e-sign|captcha|beecatcher|honeypot/i.test([field.id, field.name, labelOf(field)].join(" ")));
@@ -218,7 +228,7 @@ const applicationFields = (() => {
           }
           continue;
         }
-        let value = answer(labelOf(field));
+        let value = answer(labelOf(field), field);
         const key = keys[index];
         if (value === undefined && profile && key && keys.indexOf(key) === keys.lastIndexOf(key)) value = settings[key];
         if (!value) continue;
@@ -250,5 +260,5 @@ const applicationFields = (() => {
     }
     return Object.assign(state, { fill });
   }
-  return { create, visible, available, unique, normalize, shown, labelOf, setText, selected };
+  return { create, visible, available, unique, normalize, shown, labelOf, setText, selected, choiceInfo, profileKey, controls };
 })();

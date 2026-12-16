@@ -494,6 +494,18 @@
       }
     }
 
+    // Only the question block uses learned answers. Existing settings own disclosures and signatures.
+    await answerLearning.ready;
+    const questions = oracleQuestionBlock();
+    if (questions && section.contains(questions)) {
+      const filler = applicationFields.create({}, "oracle");
+      const done = await until(run, () => {
+        if (!visible(questions)) return true;
+        filler.fill(questions, "application questions", false);
+        return !filler.menu;
+      }, wait.fields);
+      if (!done || filler.unmatched) errors.push("Check the learned dropdown choices before submitting.");
+    }
     const expand = namedButton(signature, "Show More");
     if (available(expand)) click(run, expand);
     const missing = missingFields(section, true);

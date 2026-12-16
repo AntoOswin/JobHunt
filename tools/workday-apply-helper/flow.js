@@ -101,6 +101,24 @@
     next.click();
   }
 
+  function currentStep() {
+    const known = /^(my information|my experience|application questions.*|voluntary disclosures?|self[- ]identif(?:y|ication)|personal information|additional questions|disclosures|equal employment opportunity|questionnaire|review|review and submit)$/;
+    function heading(selector) {
+      const names = shown(selector).map(el => normalize(el.innerText)
+        .replace(/^(?:current )?step \d+(?: of \d+)?[. :–-]+/, "")).filter(text => known.test(text));
+      return unique([...new Set(names)]);
+    }
+    return heading('[data-automation-id=pageHeaderTitle]') || heading('[aria-current=step]') ||
+      heading('h1,h2,[role=heading]');
+  }
+
+  answerLearning.bind(() => {
+    const job = workdayJob(location.href);
+    const step = currentStep();
+    if (!job?.applying || stoppedJob === job.key || !step || step.startsWith("review") || step === "my experience") return;
+    return { root: document.querySelector("main") || document.body, employer: workdayEmployer(), section: step };
+  });
+
   function tick() {
     const job = workdayJob(location.href);
     if (run && run.key !== job?.key) stop();
@@ -129,14 +147,7 @@
       }
       return status("Open Apply or choose a starting method in Workday.");
     }
-    const known = /^(my information|my experience|application questions.*|voluntary disclosures?|self[- ]identif(?:y|ication)|personal information|additional questions|disclosures|equal employment opportunity|questionnaire|review|review and submit)$/;
-    function heading(selector) {
-      const names = shown(selector).map(el => normalize(el.innerText)
-        .replace(/^(?:current )?step \d+(?: of \d+)?[. :–-]+/, "")).filter(text => known.test(text));
-      return unique([...new Set(names)]);
-    }
-    const step = heading('[data-automation-id=pageHeaderTitle]') || heading('[aria-current=step]') ||
-      heading('h1,h2,[role=heading]');
+    const step = currentStep();
     if (!step) return status("Complete this step in Workday. The helper waits for a recognized application page.");
     processStep(step);
   }
