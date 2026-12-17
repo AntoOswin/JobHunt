@@ -17,10 +17,11 @@
       if (!employer || !id) return;
       return { key: employer + "/" + id, employer };
     }
-    const ce = /\/CandidateExperience\/[^/]+\/sites\/([^/]+)\/job\/([^/]+)/i.exec(path);
+    const ce = /\/CandidateExperience\/[^/]+\/sites\/([^/]+)\/(?:job|jobs\/preview)\/([^/]+)/i.exec(path);
     if (ce) {
       const employer = host === "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com" && ce[1] === "CX_1" ?
-        "akamai" : uber ? "uber" : host.split(".")[0] + "/" + ce[1];
+        "akamai" : uber || (host === "iaziqy.fa.ocs.oraclecloud.com" && ce[1] === "UberCareers") ?
+          "uber" : host.split(".")[0] + "/" + ce[1];
       return { key: employer + "/" + ce[2], employer };
     }
     if (uber && /\/(?:jobs|apply|careers)\/.*\d/i.test(path)) return { key: path, employer: "uber" };
@@ -29,10 +30,14 @@
   function application() {
     if (greenhouse) return unique(shown("form#application-form, form#application_form, form#application, #application_form form"));
     const applying = /\/apply(?:\/|$)/i.test(location.pathname);
+    if (applying) {
+      const section = unique(shown(".apply-flow-section"));
+      if (section) return section;
+    }
     const root = unique(shown("form").filter(form => form.querySelector(
-      'input[id^=primary-email],input[name=firstName],.input-field-container,input[type=email],textarea')));
+      'input[id^=primary-email],input[name=firstName],.input-field-container,input[type=email],textarea,select,[role=radiogroup],input[type=radio],[role=combobox]')));
     if (root && (applying || root.querySelector('input[name=firstName],.input-field-container'))) return root;
-    if (applying && shown('.input-field-container, input[id^=primary-email], input[name=firstName]').length)
+    if (applying && shown('.input-field-container, .apply-flow-block, input[id^=primary-email], input[name=firstName]').length)
       return document.querySelector("main") || document.body;
   }
 
@@ -59,6 +64,10 @@
   }
 
   function currentSection(root) {
+    if (root.matches(".apply-flow-section")) {
+      const current = shown(".apply-flow-navigation-pages__link--current")[0]?.innerText;
+      return "section " + (current || location.pathname.match(/\/section\/(\d+)/)?.[1] || "application");
+    }
     return greenhouse ? "application" :
       normalize(shown('[aria-current=step], .apply-flow-navigation__item--active', document)[0]?.innerText ||
         shown("h1,h2,[role=heading]", root)[0]?.innerText) || "application";

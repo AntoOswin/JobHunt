@@ -211,6 +211,7 @@ globalThis.applicationFields ??= (() => {
       }
       if (shown('[role=listbox]').length) return;
       const answer = (label, field) => {
+        if (answerLearning.blocked(label)) return null;
         const explicit = saved(settings, employer, step, label);
         return explicit === undefined ? answerLearning.lookup(employer, step, label, field) : explicit;
       };

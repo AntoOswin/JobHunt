@@ -302,11 +302,40 @@ def auto_submit_checks(chromium):
             tab.locator("#saved-experience").evaluate("(element) => { element.hidden = false; }")
             tab.locator("#profile").evaluate("(element) => { element.removeAttribute('aria-busy'); }")
 
+        page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+            const dialog = document.createElement('dialog');
+            dialog.innerHTML = '<h2>Before submitting</h2><p>Important: Ensure your resume and job application contain accurate and identical information.</p><p>You will not be able to edit after submission.</p><button>OK</button>';
+            if (location.search.includes("unexpected")) dialog.querySelector("h2").textContent = "Replace document";
+            document.body.append(dialog);
+            window.ack = 0;
+            dialog.querySelector("button").onclick = () => { window.ack++; dialog.close(); };
+            document.getElementById("signature").addEventListener("focus", () => {
+                setTimeout(() => dialog.showModal(), 120);
+            }, {once:true});
+        })""")
+        page.goto(next_job)
+        page.evaluate("showStep(3)")
+        expect(page.locator("#signature")).to_have_value("")
+        page.locator("#signature").click()
+        page.wait_for_function("window.ack === 1", timeout=4000)
+        assert page.evaluate("actions.submit") == 0
+        expect(page.locator("#signature")).to_have_value("")
+        print("PASS: manual focus handles the known notice without starting a submission.", flush=True)
+
         start_ready_application(page, next_job)
         expect(badge).to_contain_text("Submit clicked. Check Oracle for the application confirmation.")
         expect(page.locator("#signature")).to_have_value("Example Candidate")
         assert page.evaluate("submittedName") == "Example Candidate"
         assert page.evaluate("actions.submit") == 1
+
+        assert page.evaluate("window.ack") == 1
+        print("PASS: recognized the Before submitting dialog exactly once.", flush=True)
+
+        start_ready_application(page, JOB.replace("353259", "353269") + "?unexpected")
+        expect(badge).to_contain_text("Review the open Oracle dialog")
+        assert page.evaluate("[window.ack, actions.submit]") == [0, 0]
+        expect(page.locator("#signature")).to_have_value("")
+        print("PASS: an unrelated dialog prevents signature and submission.", flush=True)
 
         duplicate = context.new_page()
         start_ready_application(duplicate, next_job)

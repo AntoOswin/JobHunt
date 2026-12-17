@@ -59,7 +59,7 @@ async function configureAutoMode(enabled) {
     await chrome.scripting.registerContentScripts([{
       id: autoScript,
       matches: Object.entries(oracleJobPrefixes).map(([origin, prefix]) => origin + prefix + "*"),
-      js: ["oracle.js", "flow.js", "auto.js"],
+      js: ["oracle.js", "fields.js", "library.js", "learning.js", "oracle-learning.js", "flow.js", "auto.js"],
       runAt: "document_idle",
     }]);
   }
@@ -126,7 +126,7 @@ globalThis.configureLearning = async enabled => {
     await chrome.scripting.registerContentScripts([{
       id,
       matches: Object.entries(oracleJobPrefixes).map(([origin, prefix]) => origin + prefix + "*"),
-      js: ["oracle.js", "fields.js", "learning.js", "oracle-learning.js"],
+      js: ["oracle.js", "fields.js", "library.js", "learning.js", "oracle-learning.js"],
       runAt: "document_idle",
     }]);
   } else if (!enabled && registered) {

@@ -29,11 +29,11 @@ def build(kind, matches):
     for name in ["flow.js", "background.js"]:
         copyfile(SOURCE / name, folder / name)
     title = kind.title() + " Apply Helper"
-    script = dict(matches=matches, js=["fields.js", "learning.js", "flow.js"], all_frames=True, run_at="document_idle")
+    script = dict(matches=matches, js=["fields.js", "library.js", "learning.js", "flow.js"], all_frames=True, run_at="document_idle")
     if kind == "candidate":
         script["exclude_matches"] = EXCLUDE
     manifest = {
-        "manifest_version": 3, "name": title, "version": "1.1.0",
+        "manifest_version": 3, "name": title, "version": "1.2.0",
         "description": "Fill missing job application answers from your local profile.",
         "permissions": ["storage"],
         "options_page": "options.html",

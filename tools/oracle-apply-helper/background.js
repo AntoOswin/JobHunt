@@ -8,7 +8,7 @@ const reserving = new Set();
 
 async function sendRun(tabId, run) {
   const { settings = {} } = await chrome.storage.local.get("settings");
-  await chrome.scripting.executeScript({ target: { tabId }, files: ["oracle.js", "fields.js", "learning.js", "oracle-learning.js", "flow.js"] });
+  await chrome.scripting.executeScript({ target: { tabId }, files: ["oracle.js", "fields.js", "library.js", "learning.js", "oracle-learning.js", "flow.js"] });
   await chrome.tabs.sendMessage(tabId, { command: "prepare", ...run, settings }, { frameId: 0 });
 }
 
@@ -150,4 +150,14 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       }).catch(() => {});
   }
   if (message.command === "options" && sender.url && oracleJob(sender.url)) chrome.runtime.openOptionsPage();
+});
+
+// Chrome preserves dynamically registered scripts across extension updates.
+chrome.runtime.onInstalled.addListener(async () => {
+  const scripts = await chrome.scripting.getRegisteredContentScripts({ ids: ["oracle-learning", "oracle-auto-mode"] });
+  for (const { id } of scripts) {
+    const js = ["oracle.js", "fields.js", "library.js", "learning.js", "oracle-learning.js"];
+    if (id === "oracle-auto-mode") js.push("flow.js", "auto.js");
+    await chrome.scripting.updateContentScripts([{ id, js }]);
+  }
 });

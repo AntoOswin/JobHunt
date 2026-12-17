@@ -410,6 +410,63 @@
     return nav ? namedButton(nav, "Submit", "button.apply-flow-pagination__submit-button") : null;
   }
 
+  const modalSelector = 'dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"]';
+
+  function accuracyButton(dialogs) {
+    const dialog = unique(dialogs);
+    const message = normalize(dialog?.innerText);
+    const title = dialog && findAll(dialog, 'h1,h2,h3,[role=heading],#ce-guidance-title')
+      .some(el => normalize(el.innerText) === "before submitting");
+    const ok = dialog && namedButton(dialog, "OK");
+    if (!title || !message.includes("ensure your resume and job application contain accurate and identical information") ||
+        !message.includes("you will not be able to edit after submission") ||
+        dialog.querySelector("input,select,textarea") || !available(ok)) return null;
+    return ok;
+
+  }
+
+  // A user may finish a paused application manually. Acknowledge only the matching notice.
+  document.addEventListener("focusin", async event => {
+    const field = event.target;
+    const job = oracleJob(location.href);
+    if (activeRun || !event.isTrusted || !job?.applying || sectionNumber() !== 3 ||
+        !field.matches("input") || !field.closest(signatureSelector) ||
+        ![...field.labels || []].some(label => normalize(label.innerText).replace(/\s*\*$/, "") === "full name")) return;
+    const { settings } = await chrome.storage.local.get("settings");
+    if (!settings?.autoMode || !settings.autoSubmit) return;
+    const deadline = Date.now() + 1800;
+    while (Date.now() < deadline && !activeRun && oracleJob(location.href)?.id === job.id &&
+           /\/apply\/section\/3\/?$/.test(location.pathname)) {
+      const open = findAll(document, modalSelector);
+      if (open.length) {
+        accuracyButton(open)?.click();
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }, true);
+
+  async function focusSignature(run, field) {
+    checkJob(run);
+    if (!findAll(document, modalSelector).length) {
+      field.focus();
+      if (!findAll(document, modalSelector).length) click(run, field);
+    }
+    // Allow for the focus event to render the notice asynchronously.
+    const dialogs = await until(run, () => {
+      const open = findAll(document, modalSelector);
+      return open.length && open;
+    }, 950);
+    if (!dialogs) return;
+    const ok = accuracyButton(dialogs);
+    if (!ok) {
+      throw new Error("Review the open Oracle dialog before signing. No application was submitted.");
+    }
+    click(run, ok);
+    if (!await until(run, () => !findAll(document, modalSelector).length, 3000))
+      throw new Error("Review the Before submitting notice in Oracle.");
+  }
+
   async function signAndSubmit(run, signature, section, fullName) {
     if (!fullName) throw new Error("Save your full name in Applicant settings to sign and submit in Auto mode.");
     const { field } = labelledControl(signature, "Full Name");
@@ -436,10 +493,17 @@
     }
 
     showStatus("Signing with your saved full name and checking Oracle’s Submit button.", run);
-    if (field.value !== fullName) setInputValue(field, fullName);
+    if (field.value !== fullName) {
+      await focusSignature(run, field);
+      checkJob(run);
+      if (!inReview() || !available(field) || !signature.contains(field) || missingFields(section, true).length ||
+          (field.value.trim() && normalize(field.value) !== normalize(fullName)))
+        throw new Error("Oracle changed the form. Review it before signing.");
+      setInputValue(field, fullName);
+    }
     const readyToSubmit = () => {
       const button = submitButton();
-      return inReview() && available(field) && field.value === fullName &&
+      return !findAll(document, modalSelector).length && inReview() && available(field) && field.value === fullName &&
         !missingFields(section).length && !findAll(section, loadingSelector).length && available(button) && button;
     };
     const submit = await until(run, readyToSubmit, wait.fields);
@@ -495,10 +559,12 @@
     }
 
     // Only the question block uses learned answers. Existing settings own disclosures and signatures.
-    await answerLearning.ready;
-    const questions = oracleQuestionBlock();
-    if (questions && section.contains(questions)) {
-      const filler = applicationFields.create({}, "oracle");
+    // An already open tab can still have the previous Auto mode registration.
+    const learning = globalThis.answerLearning;
+    const questions = learning && globalThis.oracleQuestionBlock?.();
+    if (questions && section.contains(questions) && globalThis.applicationFields) {
+      await learning.ready;
+      const filler = globalThis.applicationFields.create({}, "oracle");
       const done = await until(run, () => {
         if (!visible(questions)) return true;
         filler.fill(questions, "application questions", false);

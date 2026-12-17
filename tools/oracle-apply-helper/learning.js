@@ -1,29 +1,37 @@
-// Shared by all four helpers. Listen only to committed user edits on recognized applications.
 (() => {
   if (globalThis.answerLearning) return;
   const { normalize, visible, labelOf, choiceInfo, profileKey, shown, unique, controls } = applicationFields;
-  const prefix = "learned:";
+  const { keyOf, ignoreKey, jobSpecific, ordinary, node, button, show, eligible, approveAll } = answerLibrary;
   const rows = new Map();
-  let enabled = false;
-  let context;
-  const keyOf = (employer, section, question, kind) =>
-    prefix + JSON.stringify([normalize(employer), normalize(section), normalize(question), kind]);
-
+  const exclusions = new Set();
+  let enabled = false, routine = false, context;
+  const blocked = question => !!question && (jobSpecific(question) || exclusions.has(ignoreKey(question)));
+  const relevant = key => /^(learned:|excluded:|learning$|routineReuse$)/.test(key);
   function update(key, value) {
     if (key === "learning") enabled = value === true;
-    if (key.startsWith(prefix)) {
+    if (key === "routineReuse") routine = value === true;
+    if (key.startsWith("excluded:")) {
+      if (value) exclusions.add(key);
+      else exclusions.delete(key);
+    }
+    if (key.startsWith("learned:")) {
       if (value) rows.set(key, value);
       else rows.delete(key);
     }
   }
-  // Never load the password vault or unrelated application settings.
   const ready = (async () => {
-    const keys = (await chrome.storage.local.getKeys()).filter(key => key.startsWith(prefix));
-    const values = await chrome.storage.local.get(["learning", ...keys]);
-    for (const [key, value] of Object.entries(values)) update(key, value);
+    const keys = (await chrome.storage.local.getKeys()).filter(relevant);
+    for (const [key, value] of Object.entries(await chrome.storage.local.get(keys))) update(key, value);
   })();
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local") for (const [key, change] of Object.entries(changes)) update(key, change.newValue);
+    if (area !== "local") return;
+    for (const [key, change] of Object.entries(changes)) {
+      if (relevant(key)) {
+        update(key, change.newValue);
+        revision++;
+      }
+    }
+    draw();
   });
 
   function kindOf(field) {
@@ -55,20 +63,46 @@
     return { employer: page.employer, section: page.section, question, kind };
   }
 
-  function remember(field, value, options = []) {
+  function remember(field, value, options = [], importing = false) {
     const meta = describe(field);
-    if (!meta) return;
+    if (!meta || blocked(meta.question)) return false;
     const answer = (typeof value === "function" ? value() : value)?.trim();
-    if (!answer || answer.length > 6000 || /^\d{3}-?\d{2}-?\d{4}$/.test(answer)) return;
-    const { employer, section, question, kind } = meta;
-    const key = keyOf(employer, section, question, kind);
-    if (rows.get(key)?.answer === answer) return;
-    // Each question has its own key so unrelated edits in different tabs cannot overwrite one another.
-    const choices = [...new Set(options.map(s => s.trim()).filter(s => s && s.length <= 250))].slice(0, 50);
-    const record = { ...meta, answer, choices, approved: false, updated: Date.now() };
-    chrome.storage.local.set({ [key]: record }).catch(() => {
-      console.warn("Answer library could not save a change. Check extension storage.");
-    });
+    if (!answer || answer.length > 6000 || /^\d{3}-?\d{2}-?\d{4}$/.test(answer)) return false;
+    const key = keyOf(meta.employer, meta.section, meta.question, meta.kind);
+    const prior = rows.get(key);
+    if (prior?.answer === answer || (prior && importing)) return false;
+    const choices = [...new Set(options.map(s => s?.trim()).filter(s => s && s.length <= 250))].slice(0, 50);
+    const record = { ...meta, answer, choices, updated: Date.now() };
+    record.approved = routine && !importing && ordinary(record);
+    chrome.storage.local.set({ [key]: record }).catch(() => report("Could not save. Check extension storage."));
+    return true;
+  }
+
+  function currentValue(field) {
+    const kind = kindOf(field);
+    if (kind === "radio" || kind === "checkbox") {
+      if (!field.checked && field.getAttribute("aria-checked") !== "true") return;
+      return kind === "radio" ? choiceInfo(field).own : "Yes";
+    }
+    if (field.tagName === "SELECT") return !field.multiple && field.value ? field.selectedOptions[0]?.text : "";
+    if (kind !== "menu") return field.value;
+    if (field.tagName === "BUTTON") return applicationFields.selected(field) ? field.innerText : "";
+    const box = field.closest('.select__control,[class*="control" i],[data-automation-id^="formField-"],.input-field-container') || field.parentElement;
+    const selected = unique(shown('[class*="single-value"],[class*="singleValue"],[data-automation-id="selectedItem"]', box));
+    // The text in a searchable input can be an unfinished query.
+    return selected?.innerText || ((field.readOnly || field.closest(".input-field-container")) ? field.value : "");
+  }
+
+  function importForm() {
+    const page = context?.();
+    if (!enabled || !page?.root) return report("Open an application section first.");
+    let added = 0;
+    for (const field of shown(controls, page.root)) {
+      if (!describe(field)) continue;
+      const choices = field.tagName === "SELECT" ? [...field.options].filter(el => el.value).map(el => el.text) : [];
+      if (remember(field, () => currentValue(field), choices, true)) added++;
+    }
+    report(added ? "Imported " + added + " for review." : "No new answers. Existing answers, profile and excluded fields are skipped.");
   }
 
   const optionSelector = '[role=option], [role=gridcell], [role=treeitem], [data-automation-id=promptOption]';
@@ -84,14 +118,20 @@
     remember(owner, option.innerText || option.getAttribute("aria-label"), choices);
   }
 
+  const editing = new WeakSet();
   function onEdit(event) {
     if (!enabled || !event.isTrusted || !(event.target instanceof Element)) return;
     const field = event.target;
-    if (event.type === "change") {
+    if (event.type === "input") {
+      if (field.matches("textarea,input:not([type]),input[type=text],input[type=number],input[type=url],input[type=date]") &&
+          kindOf(field) !== "menu" && describe(field)) editing.add(field);
+      return;
+    }
+    if (event.type === "focusout" || event.type === "change") {
       if (field.matches("select") && !field.multiple && field.value) {
         remember(field, field.selectedOptions[0]?.text, [...field.options].filter(el => el.value).map(el => el.text));
-      } else if (field.matches('textarea,input:not([type]),input[type=text],input[type=number],input[type=url],input[type=date]') &&
-                 kindOf(field) !== "menu") {
+      } else if (editing.delete(field) || (event.type === "change" && field.matches("textarea,input") &&
+          kindOf(field) !== "menu" && !field.matches('[type=checkbox],[type=radio]'))) {
         remember(field, () => field.value);
       }
       return;
@@ -103,6 +143,21 @@
       return;
     }
     const option = field.closest(optionSelector);
+    if (event.type === "pointerdown") {
+      // Some React menus unmount the list before the click reaches document.
+      if (option) {
+        const owner = unique(shown('[aria-expanded=true]').filter(el => el.matches(controls)));
+        if (owner && describe(owner)) {
+          const prior = currentValue(owner);
+          setTimeout(() => {
+            if (!visible(owner) || owner.getAttribute("aria-expanded") === "true") return;
+            const next = currentValue(owner);
+            if (next && prior !== next && normalize(next) === normalize(option.textContent)) remember(owner, next);
+          }, 250);
+        }
+      }
+      return;
+    }
     if (option) return menuChoice(option);
     const choice = field.closest('input[type=checkbox],input[type=radio],[role=checkbox],[role=radio]');
     if (!choice) return;
@@ -119,19 +174,67 @@
     }
   }
 
-  for (const name of ["click", "change", "keydown"]) document.addEventListener(name, onEdit, true);
+  for (const name of ["click", "input", "change", "focusout", "keydown", "pointerdown"])
+    document.addEventListener(name, onEdit, true);
+
+  // Keep the review UI separate from the employer's form and its page scripts.
+  let panel, view, note, list, bulk, expanded = false, revision = 0, last = "";
+  let entries = [];
+  function report(text) { if (note) note.textContent = text; }
+  function createPanel() {
+    panel = document.createElement("div");
+    panel.id = "jobhunt-learning";
+    const ui = panel.attachShadow({ mode: "closed" });
+    node(ui, "style", ':host{all:initial;position:fixed;left:14px;bottom:14px;z-index:2147483647;max-width:min(360px,90vw);background:#fff;color:#193753;border:1px solid #acbfd1;box-shadow:0 4px 22px #19375325;border-radius:12px;font:14px/1.45 system-ui;overflow-wrap:anywhere}button{font:inherit;padding:6px 10px;background:#edf4fb;border:1px solid #bbcfe3;border-radius:7px;margin:4px;color:#15416c;cursor:pointer}button:disabled{opacity:.55}button:first-of-type{background:#184c80;color:white}section{padding:4px 12px 12px;max-height:55vh;overflow:auto}article{border-top:1px solid #d9e4ee;padding:10px 0}small{display:block;color:#53708a}p{margin:5px 0;white-space:pre-wrap}');
+    view = button(ui, "Learning", () => { expanded = !expanded; last = ""; draw(); });
+    const section = node(ui, "section");
+    button(section, "Import from current application", importForm);
+    bulk = button(section, "Approve all eligible", () => approveAll(entries));
+    note = node(section, "p");
+    list = node(section, "div");
+    document.body.append(panel);
+  }
+  function draw() {
+    const page = enabled && context?.();
+    if (!page?.root || !visible(page.root) || shown('input[type=password],input[autocomplete=one-time-code]', page.root).length) {
+      if (panel) panel.remove();
+      panel = null;
+      last = "";
+      expanded = false;
+      return;
+    }
+    const id = JSON.stringify([page.employer, page.section, location.pathname, revision, expanded]);
+    if (id === last && panel?.isConnected) return;
+    last = id;
+    if (!panel?.isConnected) createPanel();
+    entries = [...rows].filter(([, row]) => row.employer === page.employer && row.section === page.section &&
+      !blocked(row.question)).sort(([, a], [, b]) => b.updated - a.updated);
+    view.textContent = (expanded ? "Close" : "Learning") + " · " + page.employer + " · " + entries.length + " saved";
+    view.setAttribute("aria-expanded", String(expanded));
+    list.parentElement.hidden = !expanded;
+    bulk.disabled = !entries.some(([, row]) => eligible(row));
+    list.replaceChildren();
+    if (expanded) {
+      if (!entries.length) node(list, "p", "No answers saved for this section. Import completed fields or answer a question. Profile and job-specific fields are skipped.");
+      for (const [key, row] of entries) show(list, key, row, true);
+    }
+  }
+  setInterval(draw, 850);
   globalThis.answerLearning = {
     ready,
-    bind(getContext) { context = getContext; },
+    bind(getContext) { context = getContext; ready.then(draw); },
+    blocked,
     lookup(employer, section, question, field) {
-      if (!enabled || !rows.size || !question) return;
-      // Recheck the current field before reuse, including exclusions and checkbox group labels.
+      if (!enabled || !rows.size || !question || blocked(question)) return;
       const kind = kindOf(field);
-      if (kind !== "checkbox" && !rows.has(keyOf(employer, section, question, kind))) return;
+      if (kind !== "checkbox" && !rows.has(keyOf(employer, section, question, kind)) &&
+          !rows.has(keyOf("*", section, question, kind))) return;
       const meta = describe(field);
-      if (!meta || (kind === "checkbox" && question !== choiceInfo(field).own)) return;
-      const row = rows.get(keyOf(employer, section, meta.question, kind));
-      if (row?.approved) return row.answer;
+      if (!meta || blocked(meta.question) || (kind === "checkbox" && question !== choiceInfo(field).own)) return;
+      // A local correction awaiting review must also suspend any global fallback.
+      const row = rows.get(keyOf(employer, section, meta.question, kind)) ||
+        rows.get(keyOf("*", section, meta.question, kind));
+      if (row?.approved && !(row.employer === "*" && answerLibrary.individual(row))) return row.answer;
     },
   };
 })();

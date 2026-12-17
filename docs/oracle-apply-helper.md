@@ -46,7 +46,7 @@ For a first run, try Auto mode with **Sign and submit in Auto mode** off so you 
    ![Simulated verification screen with a blank verification code field, a Verify button, and the helper’s prompt to enter the code](images/oracle-apply-helper/verification-example.png)
 
 4. The helper checks contact details, waits for saved education and experience, then fills eligible fields in section 3. When **Earliest Available Date** is present, it sets it to 15 calendar days from today. If the helper lists missing fields, complete them in Oracle.
-5. With sign-and-submit off, read the e-signature statement, enter your name, and click **Submit**. With it on, the helper can enter your saved name and click **Submit** when Oracle enables it. Check Oracle’s confirmation or **My Applications** to confirm the result.
+5. With sign-and-submit off, read the e-signature statement, enter your name, and click **Submit**. With it on, the helper handles the **Before submitting** accuracy notice when Full Name gets focus. It checks for the expected text and OK button, then rechecks the form before signing. An unfamiliar dialog stops automatic signing. Clicking Full Name yourself after a pause can dismiss the recognized notice without restarting submission. Review your application and résumé for accuracy before enabling this option. Check Oracle’s confirmation or **My Applications** to confirm the result.
 
 ## Troubleshooting and updates
 
