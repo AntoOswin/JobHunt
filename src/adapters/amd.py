@@ -2,6 +2,7 @@ import re
 
 import requests
 
+from src.career_response import CareerBoardUnavailable
 from src.job_postings import Job
 
 
@@ -13,7 +14,10 @@ JOB_URL = "https://careers.amd.com/careers-home/jobs/{job_id}?lang=en-us"
 
 def fetch_jobs(page):
     url = re.sub(r"page=\d+", f"page={page}", BASE_URL)
-    response = requests.get(url, timeout=20)
+    try:
+        response = requests.get(url, timeout=(8, 20))
+    except requests.ConnectTimeout as exc:
+        raise CareerBoardUnavailable("AMD careers did not accept a connection. Try again later.") from exc
     response.raise_for_status()
     return response.json()
 

@@ -119,6 +119,18 @@ COLLECTORS = (
     shared("vercel", "Vercel", "greenhouse_jobs", "vercel", None, True),
     shared("datagrail", "DataGrail", "greenhouse_jobs", "datagrail", None, True),
     shared("engine", "Engine", "greenhouse_jobs", "engine", None, True),
+    shared("blueorigin", "Blue Origin", "aerospace_jobs", "blueorigin", "wd5", "BlueOrigin", "Software"),
+    shared("boeing", "Boeing", "aerospace_jobs", "boeing", "wd1", "EXTERNAL_CAREERS", "Software Engineering (6J)"),
+    shared("capitalone", "Capital One", "workday_jobs", "capitalone", "wd12", "Capital_One", ("", "software")),
+    shared("nintendo", "Nintendo", "greenhouse_jobs", "nintendo"),
+    shared("teleport", "Teleport", "ashby_jobs", "goteleport"),
+    shared("lambda", "Lambda", "ashby_jobs", "Lambda"),
+    shared("aurora", "Aurora", "ashby_jobs", "aurora-operations-inc"),
+    shared("affirm", "Affirm", "greenhouse_jobs", "affirm"),
+    shared("pinterest", "Pinterest", "greenhouse_jobs", "pinterest"),
+    shared("samsara", "Samsara", "greenhouse_jobs", "samsara"),
+    shared("ramp", "Ramp", "ashby_jobs", "ramp"),
+    shared("vanta", "Vanta", "ashby_jobs", "vanta"),
     shared("microsoft", "Microsoft", "adapters.microsoft:collect_jobs"),
 )
 BY_KEY = {collector.key: collector for collector in COLLECTORS}

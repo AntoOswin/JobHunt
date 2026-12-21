@@ -29,7 +29,9 @@ UNRELATED = re.compile(
     r"customer success engineer|software sales|technical marketing|strategic finance|"
     r"developer (?:advocate|evangelist|relations)|recruiter|intern(?:ship)?|"
     r"new grads?|graduate (?:program|rotation)|electrical engineer|mechanical engineer|"
-    r"facilities engineer|civil engineer|structural engineer)\b",
+    r"facilities engineer|civil engineer|structural engineer|structural packaging engineer|"
+    r"manufacturing engineer|electrical delivery engineer|mechanical controls engineer|"
+    r"enterprise saas sales|deal desk manager|sales development representative)\b",
     re.IGNORECASE,
 )
 US_REMOTE_SCOPE = re.compile(

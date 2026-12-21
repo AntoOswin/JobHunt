@@ -32,7 +32,9 @@ def greenhouse_jobs(board, previous_id_field=None, check_remote=True):
             location = (job.get("location") or {}).get("name") or ""
             locations = (location,)
             posting_url = job["absolute_url"]
-            if board == "amperity":
+            if board == "nintendo":
+                posting_url = f"https://careers.nintendo.com/jobs/{job['id']}/"
+            elif board == "amperity":
                 # Open the job form Amperity embeds, without the careers index or its cookie prompt.
                 posting_url = f"https://job-boards.greenhouse.io/embed/job_app?for=amperity&token={job['id']}"
             elif board == "elastic":
@@ -171,3 +173,9 @@ def workday_jobs(tenant, host, board, queries=("",), transport="requests", *,
                 page = fetch_page(keyword, offset, facets)
     if incomplete_rows:
         print(f"[WARN] {tenant} returned {incomplete_rows} Workday row(s) with only a requisition ID.")
+
+
+def aerospace_jobs(tenant, host, board, family):
+    # The broad engineering classifier also matches aerospace hardware roles.
+    yield from workday_jobs(tenant, host, board, queries=("software",),
+                            required_facet=("jobFamilyGroup", family))

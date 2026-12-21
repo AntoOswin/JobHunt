@@ -1,90 +1,54 @@
-import html
-import re
-from copy import deepcopy
-from urllib.parse import urljoin
+"""Use the actual posting's location and remote policy, not a global workplace tag."""
 
-import requests
+from html import unescape
+import re
+
 from bs4 import BeautifulSoup
 
-from src.region import LABEL
-from src.job_locations import in_state
+from src.engineering_jobs import request_session
+from src.job_locations import eligible_locations, in_state
 from src.job_postings import Job
+from src.region import LABEL
 
 
-BASE_URL = "https://careers.airbnb.com/positions/?_jobs_sort=updated_at"
+FEED = "https://boards-api.greenhouse.io/v1/boards/airbnb/jobs"
+REMOTE_POLICY = re.compile(
+    r"\b(?:US|United States)\s*[-–:]?\s*remote(?: eligible)?\b"
+    r"|\bremote (?:work )?(?:within|in|across|anywhere in) (?:the )?(?:US|United States)\b",
+    re.I,
+)
+REQUIRED_OFFICE = re.compile(
+    r"(?:need(?:s)? to be based|must (?:live|reside|be based|be located)|required to be based)"
+    r"\s+(?:either )?(?:in|within|near)\s+([^.!?\n]+)", re.I,
+)
 
-PAYLOAD = {
-    "action": "facetwp_refresh",
-    "data": {
-        "facets": {
-            "jobs_total": [],
-            "search_input": "",
-            "departments": [],
-            "offices": [],
-            "workplace_type": [],
-            "jobs_pager": [],
-            "jobs_sort": ["updated_at"],
-            "jobs_pagination": []
-        },
-        "frozen_facets": {"jobs_sort": "hard"},
-        "http_params": {
-            "get": {"_jobs_sort": "updated_at"},
-            "uri": "positions",
-            "url_vars": [],
-            "lang": "en"
-        },
-        "template": "wp",
-        "extras": {"sort": "default"},
-        "soft_refresh": 0,
-        "is_bfcache": 1,
-        "first_load": 0,
-        "paged": 1
-    }
-}
 
-def fetch_jobs(page, offices=(), workplace_types=()):
-    payload = deepcopy(PAYLOAD)
-    payload["data"]["facets"]["offices"] = list(offices)
-    payload["data"]["facets"]["workplace_type"] = list(workplace_types)
-    payload["data"]["paged"] = page
-    response = requests.post(BASE_URL, json=payload, timeout=20)
-    response.raise_for_status()
-    return response.json()
-
-def extract_jobs_from_template(template_html):
-    # Unescape HTML entities
-    clean_html = html.unescape(template_html)
-    soup = BeautifulSoup(clean_html, "html.parser")
-    jobs = []
-    for link in soup.select(".job-list a[href]"):
-        match = re.search(r"/positions/(\d+)/", link["href"])
-        if match:
-            jobs.append({"id": match.group(1), "name": link.get_text(strip=True), "link": link["href"]})
-    return jobs
-
-def search_jobs(offices, workplace_types=()):
-    first_page = fetch_jobs(1, offices, workplace_types)
-    total_pages = int(first_page["settings"]["pager"]["total_pages"])
-    jobs = extract_jobs_from_template(first_page["template"])
-    for page in range(2, total_pages + 1):
-        response = fetch_jobs(page, offices, workplace_types)
-        jobs.extend(extract_jobs_from_template(response["template"]))
-    return jobs
+def posting_scope(location, description):
+    policy = re.split(r"your location\s*:?", description, flags=re.I)[-1]
+    policy = re.sub(r"\bU\.S\.", "US", policy, flags=re.I)
+    for place in REQUIRED_OFFICE.findall(policy):
+        if re.search(r"a state where Airbnb|United States|\bUS\b", place, re.I):
+            continue
+        if not in_state(place):
+            return None
+    if in_state(location):
+        return f"{LABEL} listed"
+    if re.search(r"\bnot (?:US\s*[-–:]?\s*)?remote\b|not eligible for remote", policy, re.I):
+        return None
+    if REMOTE_POLICY.search(policy) and eligible_locations(("Remote - US",), policy):
+        if location.casefold() in {"united states", "usa", "us"} or "remote" in location.lower():
+            return "U.S. remote"
+        return f"U.S. remote - listed in {location}" if location else "U.S. remote"
+    return None
 
 
 def collect_jobs():
-    data = fetch_jobs(1)
-    options = BeautifulSoup(data["facets"]["offices"], "html.parser")
-    offices = [
-        option["value"] for option in options.select("option[value]")
-        if in_state(option.get_text(strip=True))
-    ]
-    if offices:
-        for job in search_jobs(offices):
-            yield Job(job["id"], job["name"], urljoin(BASE_URL, job["link"]), scope=f"{LABEL} listed")
-    remote_offices = [
-        option["value"] for option in options.select("option[value]")
-        if re.search(r"united states|\busa?\b", option.get_text(strip=True), re.IGNORECASE)
-    ]
-    for job in search_jobs(remote_offices or ["united-states"], ["live-and-work-anywhere"]):
-        yield Job(job["id"], job["name"], urljoin(BASE_URL, job["link"]), scope="U.S. remote")
+    with request_session() as session:
+        response = session.get(FEED, params={"content": "true"}, timeout=20)
+        response.raise_for_status()
+        for item in response.json()["jobs"]:
+            location = item["location"]["name"].strip()
+            body = BeautifulSoup(unescape(item["content"]), "html.parser").get_text(" ", strip=True)
+            scope = posting_scope(location, body)
+            if scope:
+                yield Job(str(item["id"]), item["title"], item["absolute_url"], scope=scope)
