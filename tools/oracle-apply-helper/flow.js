@@ -160,7 +160,7 @@
       } else if (field.type === "checkbox" || field.type === "radio") {
         filled = field.checked;
       } else {
-        filled = Boolean(field.value?.trim()) && !field.validity?.typeMismatch;
+        filled = (Boolean(field.value?.trim()) || confirmedPicker(field)) && !field.validity?.typeMismatch;
       }
       if (!filled) missing.push(displayName(field));
     }
@@ -362,7 +362,8 @@
   }
 
   async function chooseOption(run, field, name, value) {
-    if (normalize(field.value) === normalize(value)) return;
+    if (normalize(field.value) === normalize(value) &&
+        !field.matches('[aria-invalid=true],[aria-expanded=true]') && !field.closest(".input-row--invalid")) return;
     const container = field.closest(".input-field-container");
     const open = container?.querySelector("button.icon-dropdown-arrow");
     if (!available(open)) throw new Error("Open the " + name + " dropdown on Oracle and review the available options.");
@@ -377,9 +378,67 @@
     }, wait.options);
     if (!option) throw new Error("The saved " + name + " option was not available. Review the dropdown on Oracle.");
     click(run, option);
-    if (!await until(run, () => normalize(field.value) === normalize(value), wait.options)) {
+    if (name === "Gender") confirmed.set(field, value);
+    if (!await until(run, () => normalize(field.value) === normalize(value) || confirmedPicker(field), wait.options)) {
       throw new Error("Oracle did not confirm the selected " + name + " option. Verify the field before continuing.");
     }
+  }
+
+  // Oracle can clear the searchable text on blur while keeping the option.
+  // Only trust the filled row + reset button after observing the exact choice.
+  const confirmed = new WeakMap();
+  function confirmedPicker(field) {
+    const value = confirmed.get(field);
+    if (!value || field.matches('[aria-invalid=true],[aria-expanded=true]') ||
+        field.closest(".input-row--invalid")) return false;
+    if (field.value.trim()) return normalize(field.value) === normalize(value);
+    const row = field.closest(".input-row--filled");
+    return !!row && visible(row.querySelector("button.icon-clear"));
+  }
+
+  async function retainGender(run, value) {
+    const current = () => labelledControl(block("Diversity Information"), "Gender").field;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      checkJob(run);
+      const field = current();
+      if (field.value.trim() && normalize(field.value) !== normalize(value))
+        throw new Error("The existing Gender choice differs from your settings. Review it in Oracle.");
+      await chooseOption(run, field, "Gender", value);
+      confirmed.set(field, value);
+      // Let Oracle finish closing its own menu. Forcing blur here can cancel selection.
+      let since = 0;
+      if (await until(run, () => {
+        const input = current();
+        if (!confirmedPicker(input)) {
+          since = 0;
+          return false;
+        }
+        since ||= Date.now();
+        return Date.now() - since >= 450;
+      }, 2400)) return;
+    }
+    throw new Error("Oracle could not confirm Gender. Check the selected option and any validation message.");
+  }
+
+  async function setDisability(run, value) {
+    const scope = block("Disability Information") || block("E-Signature")?.closest(sectionSelector);
+    if (!scope) return;
+    const radios = [...scope.querySelectorAll('input[type=radio][id*="ORA_DISABILITY_STATUS"]')].filter(fieldShown);
+    if (!radios.length && !block("Disability Information")) return;
+    const suffix = ["ORA_PER_YES_US", "ORA_PER_NO_US", "ORA_PER_NO_ANSWER_US"][oracleDisclosureOptions.disability.indexOf(value)];
+    const radio = unique(radios.filter(input => {
+      const labels = [...input.labels || []].map(label => normalize(label.innerText));
+      labels.push(normalize(input.getAttribute("aria-label")));
+      const known = labels.filter(text => oracleDisclosureOptions.disability.some(item => normalize(item) === text));
+      return known.length ? known.every(text => text === normalize(value)) : input.id.endsWith("-" + suffix);
+    }));
+    if (!oracleDisclosureOptions.disability.includes(value) || !radio || radio.disabled)
+      throw new Error("Check the disability question. The saved option is unavailable.");
+    if (radios.some(item => item !== radio && item.checked))
+      throw new Error("The existing disability answer differs from your settings. Review it in Oracle.");
+    if (!radio.checked) click(run, [...radio.labels || []].find(visible) || radio);
+    if (!await until(run, () => radio.isConnected && radio.checked, 1800))
+      throw new Error("Oracle did not confirm the disability choice.");
   }
 
   async function setEarliestDate(run) {
@@ -500,6 +559,7 @@
           (field.value.trim() && normalize(field.value) !== normalize(fullName)))
         throw new Error("Oracle changed the form. Review it before signing.");
       setInputValue(field, fullName);
+      field.blur();
     }
     const readyToSubmit = () => {
       const button = submitButton();
@@ -531,12 +591,11 @@
         }
       });
     }
-    if (settings.gender) {
-      choices.push(() => chooseOption(run, labelledControl(diversity, "Gender").field, "Gender", settings.gender));
-    }
+    if (settings.gender) choices.push(() => retainGender(run, settings.gender));
     if (settings.veteran) {
       choices.push(() => chooseOption(run, labelledControl(veteran, "Veteran Status").field, "Veteran Status", settings.veteran));
     }
+    if (settings.disability) choices.push(() => setDisability(run, settings.disability));
 
     const errors = [];
     let date = "";
@@ -546,7 +605,21 @@
       checkJob(run);
       errors.push(error.message);
     }
-    const dateErrors = errors.length;
+    // Only the question block uses learned answers. Existing settings own disclosures and signatures.
+    // An already open tab can still have the previous Auto mode registration.
+    const learning = globalThis.answerLearning;
+    const questions = learning && globalThis.oracleQuestionBlock?.();
+    if (questions && section.contains(questions) && globalThis.applicationFields) {
+      await learning.ready;
+      const filler = globalThis.applicationFields.create({}, "oracle");
+      const done = await until(run, () => {
+        if (!visible(questions)) return true;
+        filler.fill(questions, "application questions", false);
+        return !filler.menu && !filler.pending;
+      }, wait.fields);
+      if (!done || filler.unmatched) errors.push("Check the learned dropdown choices before submitting.");
+    }
+    const preparationErrors = errors.length;
     if (choices.length) showStatus("Applying your saved voluntary choices.", run);
     for (const applyChoice of choices) {
       checkJob(run);
@@ -558,35 +631,38 @@
       }
     }
 
-    // Only the question block uses learned answers. Existing settings own disclosures and signatures.
-    // An already open tab can still have the previous Auto mode registration.
-    const learning = globalThis.answerLearning;
-    const questions = learning && globalThis.oracleQuestionBlock?.();
-    if (questions && section.contains(questions) && globalThis.applicationFields) {
-      await learning.ready;
-      const filler = globalThis.applicationFields.create({}, "oracle");
-      const done = await until(run, () => {
-        if (!visible(questions)) return true;
-        filler.fill(questions, "application questions", false);
-        return !filler.menu;
-      }, wait.fields);
-      if (!done || filler.unmatched) errors.push("Check the learned dropdown choices before submitting.");
+    if (settings.gender && !errors.length) {
+      const field = labelledControl(block("Diversity Information"), "Gender").field;
+      if (!confirmedPicker(field)) await retainGender(run, settings.gender);
     }
     const expand = namedButton(signature, "Show More");
     if (available(expand)) click(run, expand);
-    const missing = missingFields(section, true);
+    // Allow disclosure validation to settle after Oracle closes the last menu.
+    let missing = [];
+    const settled = await until(run, () => {
+      missing = missingFields(section, true);
+      return !missing.length && !findAll(section, loadingSelector).length;
+    }, 1700);
+    if (!settled && !missing.length) errors.push("Oracle is still loading section 3. Review it before signing.");
     if (run.startedBeforeReview && settings.autoMode && settings.autoSubmit && !missing.length && !errors.length) {
       await signAndSubmit(run, signature, section, (settings.fullName ?? "").trim());
       return;
     }
+    const directReview = settings.autoMode && settings.autoSubmit && !run.startedBeforeReview;
+    const genderMissing = missing.some(name => normalize(name) === "gender");
+    if (genderMissing && !settings.gender) {
+      errors.push("No Gender choice is saved. Choose it in Oracle or save your preference in Applicant settings.");
+    }
+    if (genderMissing) block("Diversity Information")?.querySelector('input[id*="GENDER" i]')?.scrollIntoView({ block: "center" });
     const outcome = !choices.length ? "Save voluntary choices in Applicant settings to fill them automatically." :
-      errors.length > dateErrors ? "Some saved choices need review." : "Saved voluntary choices applied.";
+      genderMissing || errors.length > preparationErrors ? "Some saved choices need review." : "Saved voluntary choices applied.";
     const instruction = missing.length ? "Complete the fields below before signing." :
+      directReview ? "Opened directly on section 3. Automatic signing only runs after starting before review." :
       "Review the application, then sign and submit in Oracle.";
     const dateStatus = date ? " Earliest available date set to " + date + "." : "";
     showStatus(outcome + dateStatus + " " + instruction, null, {
       details: [...missing, ...errors],
-      options: !choices.length || errors.length > dateErrors,
+      options: genderMissing || !choices.length || errors.length > preparationErrors,
     });
   }
 

@@ -53,16 +53,18 @@ globalThis.applicationFields ??= (() => {
 
   function profileKey(field) {
     if (field.closest('[data-automation-id*="preferredName" i], [id*="preferredName" i]')) return;
-    const values = [field.dataset.automationId, field.id, field.name, labelOf(field)];
+    const workdayId = field.closest('[data-automation-id^=formField-]')?.dataset.automationId
+      .replace(/^formField-/, "").split("--").pop();
+    const values = [workdayId, field.dataset.automationId, field.id, field.name, labelOf(field)];
     return unique([...new Set(values.map(name => aliases.get(normalize(name))).filter(Boolean))]);
   }
 
-  function saved(settings, employer, step, label) {
+  function saved(settings, employer, sections, label) {
     if (!label) return;
     let best = -1, value;
     for (const row of settings.answers || []) {
       if (normalize(row.question) !== label || (row.employer && normalize(row.employer) !== normalize(employer)) ||
-          (row.section && normalize(row.section) !== normalize(step))) continue;
+          (row.section && !sections.includes(normalize(row.section)))) continue;
       const score = (row.employer ? 2 : 0) + (row.section ? 1 : 0);
       if (score === best && row.answer !== value) value = null;
       if (score > best) {
@@ -78,7 +80,8 @@ globalThis.applicationFields ??= (() => {
   const selected = field => {
     if (field.tagName === "SELECT") return field.value && !placeholder(field.selectedOptions[0]?.text);
     if (field.tagName === "BUTTON") return !placeholder(field.innerText);
-    const container = field.closest('[class*="control" i], [data-automation-id^="formField-"], .select__container') || field.parentElement;
+    const container = field.closest('.select__control, [data-automation-id=multiSelectContainer], [data-automation-id^="formField-"]') ||
+      field.closest('[class*="control" i], .select__container') || field.parentElement;
     return field.value || container.querySelector('[class*="singleValue"], [class*="single-value"], [class*="multiValue"], [class*="multi-value"], [data-automation-id="selectedItem"], [data-automation-id="selectedItemList"] [role=listitem]');
   };
 
@@ -101,11 +104,11 @@ globalThis.applicationFields ??= (() => {
     return { group, question: question || textOf(external), own };
   }
 
+  const checked = item => item.checked || item.getAttribute("aria-checked") === "true";
   function checkChoice(field, answer) {
     const { group, question, own } = choiceInfo(field);
     const radios = field.matches('input[type=radio],[role=radio]');
     const value = answer(question, field);
-    const checked = item => item.checked || item.getAttribute("aria-checked") === "true";
     if (checked(field) || field.querySelector('input[type=checkbox], input[type=radio]')) return false;
     if (radios) {
       if (!value || !group) return false;
@@ -120,31 +123,43 @@ globalThis.applicationFields ??= (() => {
     return true;
   }
 
-  const menus = '[role=listbox], [role=tree], [data-automation-id="promptOption"]';
+  // Workday presents already-selected values (even a phone prefix) as a permanent listbox.
+  const outsideSelection = el => !el.closest('[data-automation-id=selectedItemList],[data-automation-id=selectedItem]');
+  const openMenus = () => shown('[role=listbox], [role=tree], [data-automation-id=promptOption]').filter(outsideSelection);
+  const workdayPrompt = '[data-automation-id=multiSelectContainer] input';
+  const isMenu = field => field.matches('button,[role=combobox],[aria-haspopup=listbox],[data-automation-id=searchBox],' + workdayPrompt) ||
+    !!field.closest(".input-field-container")?.querySelector("button.icon-dropdown-arrow");
   function openMenu(field, arrow) {
     if (arrow) return arrow.click();
     if (field.tagName === "BUTTON") return field.click();
-    const toggle = field.closest(".select__control")?.querySelector('button[aria-label="Toggle flyout"]');
-    if (available(toggle)) return toggle.click();
-    field.focus();
     if (field.closest(".select__control") || field.matches('[aria-describedby*="react-select-"]')) {
-      field.dispatchEvent(new KeyboardEvent("keydown", {
-        key: "ArrowDown", code: "ArrowDown", keyCode: 40, bubbles: true, cancelable: true,
-      }));
+      // Greenhouse opens on the input's pointer sequence, not a flyout button click.
+      field.scrollIntoView({ block: "nearest" });
+      const rect = field.getBoundingClientRect();
+      for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) {
+        if (type === "pointerup") field.focus({ preventScroll: true });
+        const EventType = type.startsWith("pointer") ? PointerEvent : MouseEvent;
+        field.dispatchEvent(new EventType(type, {
+          pointerType: "mouse", view: window, clientX: rect.left + 2, clientY: rect.top + 2,
+          bubbles: true, cancelable: true, composed: true, button: 0, buttons: type.endsWith("down") ? 1 : 0, detail: 1,
+        }));
+      }
       return;
     }
+    field.focus();
     field.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
-    if (field.getAttribute("aria-expanded") !== "true" && !shown(menus).length) field.click();
-    if (field.getAttribute("aria-expanded") !== "true" && !shown(menus).length)
+    if (field.getAttribute("aria-expanded") !== "true" && !openMenus().length) field.click();
+    if (field.getAttribute("aria-expanded") !== "true" && !openMenus().length)
       field.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   }
 
   function menuOptions(field) {
     const id = field.getAttribute("aria-controls") || field.getAttribute("aria-owns");
     const target = id && document.getElementById(id);
-    const list = visible(target) ? target : unique(shown('[role=listbox], [role=tree], [role=grid]'));
+    const list = visible(target) && outsideSelection(target) ? target :
+      unique(shown('[role=listbox], [role=tree], [role=grid]').filter(outsideSelection));
     const items = list ? shown('[role=option], [role=row], [role=gridcell], [role=treeitem], [data-automation-id=promptOption]', list)
-      : shown('[data-automation-id=promptOption]');
+      : shown('[data-automation-id=promptOption]').filter(outsideSelection);
     return items.filter(item => available(item) && !items.some(other => item !== other && item.contains(other)));
   }
 
@@ -153,6 +168,21 @@ globalThis.applicationFields ??= (() => {
     const menu = state.menu;
     const { field, paths } = menu;
     if (!visible(field)) {
+      state.menu = null;
+      return;
+    }
+    if (menu.chosen) {
+      const selection = selected(field);
+      const text = selection instanceof Element ? selection.innerText :
+        field.tagName === "BUTTON" ? field.innerText : field.value;
+      if (selection && normalize(text) === menu.chosen) {
+        state.count++;
+        state.retry.delete(field);
+        state.menu = null;
+        return;
+      }
+      if (Date.now() - menu.opened < 1500) return;
+      state.unmatched++;
       state.menu = null;
       return;
     }
@@ -169,9 +199,8 @@ globalThis.applicationFields ??= (() => {
         menu.paths = paths.filter(path => path[0] === first && path.length > 1).map(path => path.slice(1));
         menu.opened = Date.now();
       } else {
-        state.menu = null;
-        state.retry.delete(field);
-        state.count++;
+        menu.chosen = first;
+        menu.opened = Date.now();
       }
       matches[0].click();
       state.changed = Date.now();
@@ -179,6 +208,14 @@ globalThis.applicationFields ??= (() => {
     }
     const closed = field.getAttribute("aria-expanded") === "false" && !options.length;
     if (Date.now() - menu.opened < (closed ? 900 : 2300)) return;
+    // Server-rendered fields can appear before their event handlers are bound.
+    if (closed && !menu.manual && !menu.retried && !selected(field) && !openMenus().length &&
+        (field.closest(".select__control") || field.matches("button[aria-haspopup=listbox]"))) {
+      menu.retried = true;
+      menu.opened = Date.now();
+      openMenu(field);
+      return;
+    }
     state.menu = null;
     if (menu.manual) return;
     if (closed) state.retry.set(field, paths);
@@ -188,15 +225,23 @@ globalThis.applicationFields ??= (() => {
   }
 
   const controls = [
-    'input:not([type])', 'input:is([type=text],[type=number],[type=date],[type=email],[type=url],[type=tel])',
+    workdayPrompt, 'input:not([type])', 'input:is([type=text],[type=number],[type=date],[type=email],[type=url],[type=tel])',
     'input[type=checkbox]', 'input[type=radio]', 'textarea', 'select', 'button[aria-haspopup=listbox]',
     'button[role=combobox]', 'input[role=combobox]', 'input[aria-haspopup=listbox]', 'input[data-automation-id=searchBox]',
     '[role=checkbox]:not(input)', '[role=radio]:not(input)',
   ].join(",");
-  function create(settings, employer) {
+  function create(settings, employer, sectionFor) {
     const touched = new WeakSet();
-    const state = { menu: null, count: 0, unmatched: 0, changed: Date.now(), retry: new Map() };
+    const pending = new Map();
+    const state = { menu: null, count: 0, unmatched: 0, changed: Date.now(), retry: new Map(),
+      get pending() { return pending.size; } };
     function fill(scope, step, profile = true) {
+      for (const [choice, started] of pending) {
+        if (checked(choice)) state.count++;
+        else if (Date.now() - started < 1200) continue;
+        else state.unmatched++;
+        pending.delete(choice);
+      }
       if (state.menu) return finishMenu(state);
       // Some widgets open only after the applicant interacts with them.
       for (const [field, paths] of state.retry) {
@@ -209,14 +254,15 @@ globalThis.applicationFields ??= (() => {
           return finishMenu(state);
         }
       }
-      if (shown('[role=listbox]').length) return;
+      if (openMenus().length) return;
       const answer = (label, field) => {
         if (answerLearning.blocked(label)) return null;
-        const explicit = saved(settings, employer, step, label);
-        return explicit === undefined ? answerLearning.lookup(employer, step, label, field) : explicit;
+        const sections = sectionFor?.(field) || [normalize(step)];
+        const explicit = saved(settings, employer, sections, label);
+        return explicit === undefined ? answerLearning.lookup(employer, sections, label, field) : explicit;
       };
       const fields = shown(controls, scope).filter(field => !field.matches(':disabled, [aria-disabled=true], [type=password], [autocomplete=one-time-code]') &&
-        !field.closest('header,nav,footer,[role=listbox],[role=search], [hidden], [inert]') &&
+        outsideSelection(field) && !field.closest('header,nav,footer,[role=listbox],[role=search], [hidden], [inert]') &&
         !/password|verification code|one.time.code|signature|e-sign|captcha|beecatcher|honeypot/i.test([field.id, field.name, labelOf(field)].join(" ")));
       const keys = fields.map(profileKey);
       for (const [index, field] of fields.entries()) {
@@ -224,7 +270,8 @@ globalThis.applicationFields ??= (() => {
         if (field.matches('[type=checkbox],[type=radio],[role=checkbox],[role=radio]')) {
           if (checkChoice(field, answer)) {
             touched.add(field);
-            state.count++;
+            if (checked(field)) state.count++;
+            else pending.set(field, Date.now());
             state.changed = Date.now();
           }
           continue;
@@ -234,12 +281,12 @@ globalThis.applicationFields ??= (() => {
         if (value === undefined && profile && key && keys.indexOf(key) === keys.lastIndexOf(key)) value = settings[key];
         if (!value) continue;
         const arrow = field.closest(".input-field-container")?.querySelector("button.icon-dropdown-arrow");
-        const dropdown = arrow || field.matches('button,[role=combobox],[aria-haspopup=listbox],[data-automation-id=searchBox]');
+        const dropdown = isMenu(field);
         if (!dropdown && field.readOnly) continue;
         if (dropdown || field.tagName === "SELECT") {
-          if (selected(field)) { touched.add(field); continue; }
+          if (selected(field)) continue;
           if (dropdown) {
-            if (shown(menus).length) continue;
+            if (openMenus().length) continue;
             touched.add(field);
             state.menu = { field, paths: choices(value).map(choice => choice.split(/\s*>\s*/)), opened: Date.now() };
             openMenu(field, arrow);
@@ -261,5 +308,5 @@ globalThis.applicationFields ??= (() => {
     }
     return Object.assign(state, { fill });
   }
-  return { create, visible, available, unique, normalize, shown, labelOf, setText, selected, choiceInfo, profileKey, controls };
+  return { create, isMenu, openMenus, outsideSelection, visible, available, unique, normalize, shown, labelOf, setText, selected, choiceInfo, profileKey, controls };
 })();

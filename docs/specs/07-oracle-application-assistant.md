@@ -16,6 +16,8 @@ The optional Chrome extension assists with Oracle Careers applications. It runs 
 
 The extension stores preferences in the selected Chrome profile. Verification codes stay with the applicant. Limit automatic submission attempts to one per requisition per Chrome session. A click is not proof of submission. Check Oracle’s confirmation or application history.
 
+Section 3 follows the form order. Apply the date and approved questions before the diversity, veteran and optional disability controls. Confirm Gender using the selected value or the filled row and clear control after selecting the exact option. A rejected selection, a conflicting disability answer or an unfamiliar notice must stop automatic signing. The optional local applicant file supplies only an unset disability preference for the matching saved full name. Never commit this file.
+
 ## Verification
 
 Follow the [illustrated setup guide](../oracle-apply-helper.md). Test the extension separately using a disposable browser profile and synthetic applicant data.

@@ -92,6 +92,7 @@ def save_choices(context, extension_id, *, auto=False, auto_code=False, auto_sub
         options.get_by_label("Accept Oracle’s terms and request the code in Auto mode").check()
     options.get_by_label("Full name for e-signature").fill("Example Candidate")
     if auto_submit:
+        options.get_by_label("Disability information").select_option(index=2)
         options.get_by_label("Sign and submit in Auto mode").check()
     save.click()
     expect(options.get_by_role("status")).to_have_text("Saved in this Chrome profile.")
@@ -145,11 +146,41 @@ def local_checks(chromium):
         page.evaluate("showStep(3)")
         trigger_action(cdp, extension_id, page)
         expect(badge).to_contain_text("Save voluntary choices in Applicant settings")
+        expect(badge).to_contain_text("No Gender choice is saved")
         expect(page.get_by_role("button", name="Applicant settings")).to_be_visible()
         expect(page.locator("#race-2")).not_to_be_checked()
         print("PASS: a run without presets says how to set them up.", flush=True)
 
         save_choices(context, extension_id)
+        page.goto(JOB)
+        page.evaluate("""() => {
+          showStep(3);
+          const list = document.querySelector('#gender-options');
+          // Current Oracle uses a listbox with four options, not the older grid.
+          const input = document.querySelector('#gender-field');
+          input.required = false;
+          input.setAttribute('aria-required', 'true');
+          list.setAttribute('role', 'listbox');
+          list.innerHTML = ['Female','Male','Nonbinary','Do not wish to disclose']
+            .map(text => '<div class="cx-select__list-item" role="option">' + text + '</div>').join('');
+          list.onclick = event => {
+            input.value = event.target.innerText;
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+          };
+          window.picks = 0;
+          list.addEventListener('click', () => {
+            if (++window.picks === 1) setTimeout(() => {
+              document.querySelector('#gender-field').value = '';
+            }, 200);
+          });
+        }""")
+        trigger_action(cdp, extension_id, page)
+        expect(badge).to_contain_text("Saved voluntary choices applied", timeout=9500)
+        assert page.evaluate("window.picks") == 2
+        expect(page.locator("#gender-field")).to_have_value("Male")
+        assert page.evaluate("actions.submit") == 0
+        print("PASS: a cleared Gender picker is retried and validated after settling.", flush=True)
         page.goto(JOB + "?guidance")
         trigger_action(cdp, extension_id, page)
         verify_email(page)
@@ -322,10 +353,28 @@ def auto_submit_checks(chromium):
         expect(page.locator("#signature")).to_have_value("")
         print("PASS: manual focus handles the known notice without starting a submission.", flush=True)
 
+        # A committed Oracle selection can move out of the editable search box.
+        page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+            const input = document.querySelector('#gender-field');
+            const row = input.parentElement;
+            row.classList.add('input-row');
+            document.querySelector('#gender-options').addEventListener('click', () => {
+              setTimeout(() => {
+                input.value = '';
+                input.required = false;
+                input.setAttribute('aria-required', 'true');
+                row.classList.add('input-row--filled');
+                row.insertAdjacentHTML('beforeend','<span>Male</span><button type="button" class="icon-clear">Clear</button>');
+              }, 100);
+            });
+        })""")
         start_ready_application(page, next_job)
         expect(badge).to_contain_text("Submit clicked. Check Oracle for the application confirmation.")
         expect(page.locator("#signature")).to_have_value("Example Candidate")
         assert page.evaluate("submittedName") == "Example Candidate"
+        expect(page.locator("[id$=ORA_PER_NO_US]")).to_be_checked()
+        expect(page.locator("[id$=ORA_PER_NO_ANSWER_US]")).not_to_be_checked()
+        expect(page.locator("#gender-field")).to_have_value("")
         assert page.evaluate("actions.submit") == 1
 
         assert page.evaluate("window.ack") == 1
@@ -336,6 +385,17 @@ def auto_submit_checks(chromium):
         assert page.evaluate("[window.ack, actions.submit]") == [0, 0]
         expect(page.locator("#signature")).to_have_value("")
         print("PASS: an unrelated dialog prevents signature and submission.", flush=True)
+
+        page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+          if (location.search.includes("different-answer"))
+            document.querySelector('[id$=ORA_PER_NO_ANSWER_US]').checked = true;
+        })""")
+        start_ready_application(page, JOB.replace("353259", "353270") + "?different-answer")
+        expect(badge).to_contain_text("existing disability answer differs")
+        expect(page.locator("[id$=ORA_PER_NO_ANSWER_US]")).to_be_checked()
+        expect(page.locator("#signature")).to_have_value("")
+        assert page.evaluate("actions.submit") == 0
+        print("PASS: conflicting disability answer preserved without signing or submitting.", flush=True)
 
         duplicate = context.new_page()
         start_ready_application(duplicate, next_job)

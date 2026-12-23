@@ -20,6 +20,7 @@ You need Google Chrome and a local copy of JobHunt. If you downloaded it as a ZI
 Right-click the pinned helper icon and select **Options**. You can also open **Details** on the helper’s card at **chrome://extensions** and select **Extension options**.
 
 1. Enter the email address tied to your Oracle Careers profile. Choose which voluntary answers you want the helper to fill. Fields you leave at **Keep Oracle’s current choice** stay as they are on the form. Leaving all race boxes clear also keeps Oracle’s current choices.
+   Under **Disability information**, choose the exact response to use or **Leave unchanged**. A conflicting answer on the form pauses Auto Submit. If this installation has an ignored `applicant.local.json`, its disability preference applies only to a matching saved name with no previous setting. Saving an explicit choice, including **Leave unchanged**, takes priority. The local file is absent on a fresh clone.
 2. Choose how far the helper should go.
 
    | Setting | When to use it |

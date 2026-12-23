@@ -20,7 +20,7 @@ for (const [field, choices] of Object.entries(oracleDisclosureOptions)) {
 }
 
 async function initialize() {
-  const { settings = {} } = await chrome.storage.local.get("settings");
+  const settings = await oracleSettings();
   for (const key of ["email", "ethnicity", "fullName"]) form.elements[key].value = settings[key] ?? "";
   for (const [field, choices] of Object.entries(oracleDisclosureOptions)) {
     const saved = settings[field]?.trim().toLowerCase();
@@ -91,6 +91,7 @@ form.addEventListener("submit", async (event) => {
     races,
     gender: values.get("gender"),
     veteran: values.get("veteran"),
+    disability: values.get("disability"),
   };
   const requestedAutoMode = values.has("autoMode");
   const save = form.querySelector('[type="submit"]');

@@ -37,8 +37,7 @@
   function kindOf(field) {
     if (field.matches('[type=radio],[role=radio]')) return "radio";
     if (field.matches('[type=checkbox],[role=checkbox]')) return "checkbox";
-    if (field.matches('select,button,[role=combobox],[aria-haspopup=listbox],[data-automation-id=searchBox]') ||
-        field.closest(".input-field-container")?.querySelector("button.icon-dropdown-arrow")) return "menu";
+    if (field.matches("select") || applicationFields.isMenu(field)) return "menu";
     return field.type || "text";
   }
 
@@ -60,7 +59,8 @@
     if (!question || question.length > 700 || profileKey(field) ||
         excluded.test([question, info.question, field.id, field.name, field.autocomplete, field.placeholder,
           field.getAttribute("aria-label"), field.dataset.automationId].join(" "))) return;
-    return { employer: page.employer, section: page.section, question, kind };
+    const section = page.sectionFor?.(field)?.[0] || page.section;
+    return { employer: page.employer, section, question, kind };
   }
 
   function remember(field, value, options = [], importing = false) {
@@ -87,7 +87,8 @@
     if (field.tagName === "SELECT") return !field.multiple && field.value ? field.selectedOptions[0]?.text : "";
     if (kind !== "menu") return field.value;
     if (field.tagName === "BUTTON") return applicationFields.selected(field) ? field.innerText : "";
-    const box = field.closest('.select__control,[class*="control" i],[data-automation-id^="formField-"],.input-field-container') || field.parentElement;
+    const box = field.closest('[data-automation-id=multiSelectContainer],.select__control') ||
+      field.closest('[class*="control" i],[data-automation-id^="formField-"],.input-field-container') || field.parentElement;
     const selected = unique(shown('[class*="single-value"],[class*="singleValue"],[data-automation-id="selectedItem"]', box));
     // The text in a searchable input can be an unfinished query.
     return selected?.innerText || ((field.readOnly || field.closest(".input-field-container")) ? field.value : "");
@@ -118,6 +119,31 @@
     remember(owner, option.innerText || option.getAttribute("aria-label"), choices);
   }
 
+  const promptPaths = new WeakMap();
+  function watchPrompt(owner, option) {
+    const box = owner?.closest('[data-automation-id=multiSelectContainer]');
+    if (!box || !describe(owner)) return;
+    const list = option?.closest('[data-automation-id=activeListContainer]');
+    const previous = promptPaths.get(box);
+    previous?.observer.disconnect();
+    // Only carry a parent choice forward inside the same still-open menu.
+    const path = list && previous?.list === list && !visible(previous.option) ? previous.path : [];
+    const prior = currentValue(owner);
+    const observer = new MutationObserver(() => {
+      const control = box.querySelector("input");
+      if (!control) return;
+      const value = currentValue(control);
+      if (value && value !== prior) {
+        observer.disconnect();
+        promptPaths.delete(box);
+        remember(control, [...path, value].join(" > "));
+      }
+    });
+    promptPaths.set(box, { observer, list, option, path: [...path, option?.innerText?.trim()].filter(Boolean) });
+    observer.observe(box, { childList: true, subtree: true, characterData: true });
+    setTimeout(() => observer.disconnect(), 1800);
+  }
+
   const editing = new WeakSet();
   function onEdit(event) {
     if (!enabled || !event.isTrusted || !(event.target instanceof Element)) return;
@@ -137,12 +163,26 @@
       return;
     }
     if (event.type === "keydown") {
+      if (event.key === "Enter" && field.closest('[data-automation-id=multiSelectContainer]')) return watchPrompt(field);
       if (!field.hasAttribute("aria-activedescendant") || !field.matches(controls) || event.key !== "Enter") return;
       const active = document.getElementById(field.getAttribute("aria-activedescendant") || "");
       if (visible(active) && active.matches(optionSelector)) menuChoice(active, field);
       return;
     }
     const option = field.closest(optionSelector);
+    if (option && !applicationFields.outsideSelection(option)) return;
+    // Salesforce renders its list outside the form without aria-controls. A parent
+    // click can open a submenu, so learn only the value committed into the field.
+    if (event.type === "pointerdown" && !option) {
+      const box = field.closest('[data-automation-id=multiSelectContainer]');
+      promptPaths.get(box)?.observer.disconnect();
+      promptPaths.delete(box);
+    }
+    if (option?.closest('[data-automation-id=activeListContainer]') &&
+        document.activeElement?.closest('[data-automation-id=multiSelectContainer]')) {
+      if (event.type === "pointerdown") watchPrompt(document.activeElement, option);
+      return;
+    }
     if (event.type === "pointerdown") {
       // Some React menus unmount the list before the click reaches document.
       if (option) {
@@ -203,13 +243,20 @@
       expanded = false;
       return;
     }
-    const id = JSON.stringify([page.employer, page.section, location.pathname, revision, expanded]);
+    const sections = new Set([page.section]);
+    if (page.sectionFor) {
+      for (const block of shown(".apply-flow-page--one-page .apply-flow-section", page.root))
+        for (const name of page.sectionFor(block) || []) sections.add(name);
+    }
+    const id = JSON.stringify([page.employer, ...sections, location.pathname, revision, expanded]);
     if (id === last && panel?.isConnected) return;
     last = id;
     if (!panel?.isConnected) createPanel();
-    entries = [...rows].filter(([, row]) => row.employer === page.employer && row.section === page.section &&
+    entries = [...rows].filter(([, row]) => row.employer === page.employer && sections.has(row.section) &&
       !blocked(row.question)).sort(([, a], [, b]) => b.updated - a.updated);
-    view.textContent = (expanded ? "Close" : "Learning") + " · " + page.employer + " · " + entries.length + " saved";
+    const pending = entries.filter(([, row]) => !row.approved).length;
+    view.textContent = (expanded ? "Close" : "Learning") + " · " + page.employer + " · " + entries.length + " saved" +
+      (pending ? " · " + pending + " to approve" : "");
     view.setAttribute("aria-expanded", String(expanded));
     list.parentElement.hidden = !expanded;
     bulk.disabled = !entries.some(([, row]) => eligible(row));
@@ -222,18 +269,28 @@
   setInterval(draw, 850);
   globalThis.answerLearning = {
     ready,
+    get enabled() { return enabled; },
+    counts(employer, section) {
+      let approved = 0, pending = 0;
+      for (const row of rows.values()) {
+        if (row.employer !== employer || row.section !== section || blocked(row.question)) continue;
+        if (row.approved) approved++;
+        else pending++;
+      }
+      return { approved, pending };
+    },
     bind(getContext) { context = getContext; ready.then(draw); },
     blocked,
-    lookup(employer, section, question, field) {
+    lookup(employer, sections, question, field) {
       if (!enabled || !rows.size || !question || blocked(question)) return;
       const kind = kindOf(field);
-      if (kind !== "checkbox" && !rows.has(keyOf(employer, section, question, kind)) &&
-          !rows.has(keyOf("*", section, question, kind))) return;
+      if (kind !== "checkbox" && !sections.some(section => rows.has(keyOf(employer, section, question, kind)) ||
+          rows.has(keyOf("*", section, question, kind)))) return;
       const meta = describe(field);
       if (!meta || blocked(meta.question) || (kind === "checkbox" && question !== choiceInfo(field).own)) return;
       // A local correction awaiting review must also suspend any global fallback.
-      const row = rows.get(keyOf(employer, section, meta.question, kind)) ||
-        rows.get(keyOf("*", section, meta.question, kind));
+      const row = sections.map(section => rows.get(keyOf(employer, section, meta.question, kind))).find(Boolean) ||
+        rows.get(keyOf("*", meta.section, meta.question, kind));
       if (row?.approved && !(row.employer === "*" && answerLibrary.individual(row))) return row.answer;
     },
   };

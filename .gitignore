@@ -9,6 +9,7 @@ msedgedriver.exe
 geckodriver.exe
 output/
 /tools/generated/
+/tools/oracle-apply-helper/applicant.local.json
 
 data/
 config/*.local.json

@@ -23,6 +23,11 @@ globalThis.oracleRaceChoices = [
 
 globalThis.oracleDisclosureOptions = {
   gender: ["Female", "Male", "Nonbinary", "Do not wish to disclose"],
+  disability: [
+    "Yes, I have a disability, or have had one in the past",
+    "No, I do not have a disability and have not had one in the past",
+    "I do not want to answer",
+  ],
   veteran: [
     "I AM NOT A PROTECTED VETERAN",
     "I CHOOSE NOT TO SELF-IDENTIFY",
@@ -34,4 +39,23 @@ globalThis.oracleEarliestDate = function oracleEarliestDate(today = new Date()) 
   const result = new Date(today.getTime());
   result.setDate(result.getDate() + 15);
   return result;
+};
+
+// A local unpacked install may seed a missing preference for one named applicant.
+// A saved blank is an explicit opt-out. Never enable automation from this file.
+globalThis.oracleSettings = async function oracleSettings() {
+  const { settings = {} } = await chrome.storage.local.get("settings");
+  if (settings.disability !== undefined || !settings.fullName?.trim()) return settings;
+  try {
+    const response = await fetch(chrome.runtime.getURL("applicant.local.json"));
+    if (!response.ok) return settings;
+    const local = await response.json();
+    if (settings.fullName.trim().toLowerCase() === local.fullName?.trim().toLowerCase() &&
+        oracleDisclosureOptions.disability.includes(local.disability)) {
+      return { ...settings, disability: local.disability };
+    }
+  } catch {
+    // Normal for installations without a local applicant file.
+  }
+  return settings;
 };

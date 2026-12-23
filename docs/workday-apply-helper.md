@@ -4,6 +4,10 @@
 
 One applicant profile works across employers on English Workday job pages at `*.myworkdayjobs.com` and `*.myworkdaysite.com/recruiting/`. If a company has its own careers site, follow its link to Workday first.
 
+## When the panel says Learning
+
+Learning records answers. Open **Learning** to check how many still need approval. Choose **Approve for reuse** on the answers you want to fill. With Auto mode off, choose **Fill now** to fill this step without advancing. To fill future forms as they open, turn on **Auto mode** and save settings. Approved answers stay with that employer unless you deliberately make an eligible answer global.
+
 ## Set up once
 
 1. Switch to the applicant’s Chrome profile. Open `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**.

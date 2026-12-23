@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Workday Apply Helper",
   "description": "Reuse your applicant details on Workday job applications and review them before submitting.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "permissions": ["storage", "activeTab"],
   "host_permissions": ["https://*.myworkdayjobs.com/*", "https://*.myworkdaysite.com/*"],
   "action": { "default_title": "Prepare Workday application" },

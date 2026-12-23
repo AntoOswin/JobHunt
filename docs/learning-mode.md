@@ -24,6 +24,12 @@ When Learning Mode is active, look for **Learning** in the bottom left of a reco
 
 Job codes, requisition numbers, recognized job-specific prompts and ambiguous follow-up questions are skipped. Fill these manually. For example, Robinhood’s job code belongs to one posting. An exclusion does not clear an answer already on the site.
 
+## Check a form before continuing
+
+- **Workday** shows whether learning is on when it recognizes My Information or Application Questions. A prefilled phone prefix does not count as an open menu. For a referral menu, choose the final option and check the saved answer. Nested choices can appear as `External Career Site Sources > Job Board`.
+- **Candidate** can show several sections on one screen. On Akamai, the browser address may say section 1 while Application Questions is section 2. Check the section on the saved card. For an unanswered Yes/No prompt, select the answer yourself once and choose **Approve for reuse** in Learning. You can also add a rule with the full question, employer and exact choice. A blank section in a manual rule covers all sections.
+- **Oracle** uses **Options → Gender** for the required dropdown. Choose the value you want and save it. With **Keep Oracle’s current choice**, an empty field still needs your input. If you are already on section 3, click the helper icon to prepare it for manual review. Set **Disability information** separately. The default **Leave unchanged** preserves the current choice.
+
 ## If you see zero saved
 
 - After updating the helper, reload it in Chrome and refresh the job page. Save any unsaved form work first. Learning cannot recover answers from a closed page or a previous submission.

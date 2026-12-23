@@ -6,6 +6,10 @@ An applicant can reuse answers across supported employers while retaining contro
 
 ## Behavior
 
+- Workday distinguishes saved selections from open menus. Show approval counts on recognized steps and offer **Fill now** when learning is on and Auto mode is off. This action fills the current step without advancing.
+- Open Greenhouse dropdowns on the input and verify the selected answer after the menu closes. Leave an active user edit alone.
+- On a single-page Candidate form, identify each question by its own section. Support older entries saved under the first heading on that form.
+
 - Workday runs on HTTPS Workday job URLs. Auto mode begins when a method chooser or application appears. Use My Last Application may sign in on a user-approved site with unlocked credentials. Check the active top-level job, employer site, path and actual email sign-in controls before filling. Never fill a registration form. Pause on errors, verification or conflicting credentials.
 - For saved sign-in, derive an AES-GCM key using PBKDF2-SHA256, a fresh salt and 600,000 iterations. Generate a fresh IV on every save. Persist ciphertext only. Keep the unlocked login in extension session storage. Lock and forget remove it. Reusable field answers use separate local settings.
 - In Auto mode advance My Experience unchanged once per run after loading. The separate advance setting permits My Information after validation and both pages in toolbar mode. The applicant controls other pages and final submission.

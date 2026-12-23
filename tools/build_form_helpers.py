@@ -33,7 +33,7 @@ def build(kind, matches):
     if kind == "candidate":
         script["exclude_matches"] = EXCLUDE
     manifest = {
-        "manifest_version": 3, "name": title, "version": "1.2.0",
+        "manifest_version": 3, "name": title, "version": "1.3.0",
         "description": "Fill missing job application answers from your local profile.",
         "permissions": ["storage"],
         "options_page": "options.html",

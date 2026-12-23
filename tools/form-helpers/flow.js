@@ -31,6 +31,9 @@
     if (greenhouse) return unique(shown("form#application-form, form#application_form, form#application, #application_form form"));
     const applying = /\/apply(?:\/|$)/i.test(location.pathname);
     if (applying) {
+      const onePage = unique(shown("form.apply-flow__content-form").filter(form =>
+        form.querySelector(".apply-flow-page--one-page")));
+      if (onePage) return onePage;
       const section = unique(shown(".apply-flow-section"));
       if (section) return section;
     }
@@ -63,7 +66,18 @@
     if (line.textContent !== message) line.textContent = message;
   }
 
+  // Akamai renders several sections under a single /section/1 URL. Its first
+  // heading ("Import your profile") used to key every answer on the form.
+  function sectionFor(field) {
+    const section = field.closest(".apply-flow-page--one-page .apply-flow-section");
+    const number = section?.dataset.sectionNumber;
+    if (!number) return;
+    const title = normalize(section.querySelector("h2,h3")?.textContent);
+    return ["section " + number, title, title?.replace(/^job /, ""), "import your profile"].filter(Boolean);
+  }
+
   function currentSection(root) {
+    if (!greenhouse && root.querySelector(".apply-flow-page--one-page")) return "application";
     if (root.matches(".apply-flow-section")) {
       const current = shown(".apply-flow-navigation-pages__link--current")[0]?.innerText;
       return "section " + (current || location.pathname.match(/\/section\/(\d+)/)?.[1] || "application");
@@ -79,7 +93,7 @@
     const root = application();
     if (!root) return;
     const section = currentSection(root);
-    if (!/^(review|submit|signature|e-signature)\b/.test(section)) return { root, employer: job.employer, section };
+    if (!/^(review|submit|signature|e-signature)\b/.test(section)) return { root, employer: job.employer, section, sectionFor };
   });
 
   function tick(toolbar = false) {
@@ -107,12 +121,18 @@
     if (section !== run.section || run.root !== root) {
       run.section = section;
       run.root = root;
-      run.filler = create(settings, job.employer);
+      run.filler = create(settings, job.employer, sectionFor);
       run.ready = Date.now() + (greenhouse ? 1800 : 500);
     }
     if (Date.now() < run.ready || shown('[aria-busy=true]', root).length) return;
     if (!/^(review|submit|signature|e-signature)\b/.test(section)) run.filler.fill(root, section);
-    const help = run.filler.retry.size ? "Open remaining dropdowns for saved choices. " : "";
+    const unanswered = shown('[role=radiogroup]', root).filter(group =>
+      !group.querySelector('[aria-checked=true],input:checked') &&
+      shown('[role=radio]', group).some(option => /^(yes|no)$/.test(normalize(option.innerText))));
+    let help = run.filler.retry.size ? "Open remaining dropdowns for saved choices. " : "";
+    if (unanswered.length) help += unanswered.length + " Yes/No unanswered. " +
+      (answerLearning.enabled ? "Answer once and approve in Learning, or check your saved rule. " :
+        "Learning is off. Enable it in Settings or add an exact answer rule. ");
     status(job.employer + " / " + section + " — " + help +
       (run.filler.menu ? "Checking choices…" : "Filled " + run.filler.count + " fields. Review and continue on the site."));
   }
