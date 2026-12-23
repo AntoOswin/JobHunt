@@ -10,7 +10,7 @@
     "affirm": true,
     "airbnb": true,
     "akamai": true,
-    "amd": true,
+    "amd": false,
     "amperity": true,
     "anthropic": true,
     "apple": true,
