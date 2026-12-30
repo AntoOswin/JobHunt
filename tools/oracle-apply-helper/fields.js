@@ -308,5 +308,5 @@ globalThis.applicationFields ??= (() => {
     }
     return Object.assign(state, { fill });
   }
-  return { create, isMenu, openMenus, outsideSelection, visible, available, unique, normalize, shown, labelOf, setText, selected, choiceInfo, profileKey, controls };
+  return { create, saved, isMenu, openMenus, outsideSelection, visible, available, unique, normalize, shown, labelOf, setText, selected, choiceInfo, profileKey, controls };
 })();

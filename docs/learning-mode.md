@@ -56,6 +56,6 @@ The helpers recognize labeled text fields, textareas, single-select menus, check
 
 ## Privacy
 
-Each extension stores its own unencrypted answer library in the current Chrome profile. Anyone using that profile can read it. The library stays local and is separate from the encrypted Workday sign-in. When a helper fills an application, the employer’s page can read the values. If Oracle Auto Submit is already enabled, approved answers can be included in that submission.
+Each extension stores its own unencrypted answer library in the current Chrome profile. Anyone using that profile can read it. The library stays local and is separate from the encrypted Workday sign-in. When a helper fills an application, the employer’s page can read the values. Oracle Auto Submit and Workday Auto mode can submit approved answers without another click.
 
 The helpers skip recognized credentials, verification screens, signatures and common identity-number fields. They cannot tell whether you typed private information into an ordinary question. Pause learning before entering anything you do not want saved, including voluntary disclosures. The helpers do not save a browsing history or a recording of your keystrokes.

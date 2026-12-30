@@ -41,3 +41,30 @@ chrome.runtime.onMessage.addListener((request, sender, respond) => {
   signInDetails(sender, request).then(respond, () => respond(null));
   return true;
 });
+
+// Serialize the final action across reloads and duplicate tabs in this Chrome session.
+const submitting = new Set();
+async function reserveSubmit(sender, key) {
+  if (!sender.tab || sender.frameId !== 0 || workdayJob(sender.url)?.key !== key) return "invalid";
+  const marker = "submitted:" + key;
+  if (submitting.has(marker)) return "duplicate";
+  submitting.add(marker);
+  try {
+    const [tab, { settings }, prior] = await Promise.all([
+      chrome.tabs.get(sender.tab.id), chrome.storage.local.get("settings"), chrome.storage.session.get(marker),
+    ]);
+    const job = tab.url && workdayJob(tab.url);
+    if (!job?.applying || job.key !== key || !settings?.automatic) return "invalid";
+    if (prior[marker]) return "duplicate";
+    await chrome.storage.session.set({ [marker]: true });
+    return "reserved";
+  } finally {
+    submitting.delete(marker);
+  }
+}
+
+chrome.runtime.onMessage.addListener((request, sender, respond) => {
+  if (sender.id !== chrome.runtime.id || request.command !== "reserve-submit") return;
+  reserveSubmit(sender, request.job).then(respond, () => respond("invalid"));
+  return true;
+});

@@ -22,7 +22,7 @@ async function loadSettings() {
   const { settings = {} } = await chrome.storage.local.get("settings");
   for (const control of form.querySelectorAll("[name]")) {
     if (control.type === "checkbox") control.checked = Boolean(settings[control.name]);
-    else control.value = settings[control.name] || "";
+    else control.value = settings[control.name] ?? control.defaultValue ?? "";
   }
   for (const pair of settings.answers || []) addAnswer(pair.question, pair.answer, pair.employer, pair.section);
   save.disabled = false;

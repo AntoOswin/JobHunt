@@ -292,6 +292,7 @@
       const row = sections.map(section => rows.get(keyOf(employer, section, meta.question, kind))).find(Boolean) ||
         rows.get(keyOf("*", meta.section, meta.question, kind));
       if (row?.approved && !(row.employer === "*" && answerLibrary.individual(row))) return row.answer;
+      if (row && kind === "menu") return null;
     },
   };
 })();

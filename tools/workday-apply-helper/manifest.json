@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Workday Apply Helper",
-  "description": "Reuse your applicant details on Workday job applications and review them before submitting.",
-  "version": "1.4.0",
+  "description": "Fill Workday applications with your saved answers. Auto mode accepts terms, advances and submits.",
+  "version": "1.5.0",
   "permissions": ["storage", "activeTab"],
   "host_permissions": ["https://*.myworkdayjobs.com/*", "https://*.myworkdaysite.com/*"],
   "action": { "default_title": "Prepare Workday application" },
@@ -10,7 +10,7 @@
   "options_page": "options.html",
   "content_scripts": [{
     "matches": ["https://*.myworkdayjobs.com/*", "https://*.myworkdaysite.com/recruiting/*"],
-    "js": ["job.js", "fields.js", "library.js", "learning.js", "signin.js", "flow.js"],
+    "js": ["job.js", "fields.js", "library.js", "learning.js", "signin.js", "referral.js", "flow.js"],
     "run_at": "document_idle"
   }]
 }

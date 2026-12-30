@@ -89,6 +89,8 @@ def signed_in_layouts(chromium):
         with chrome_with_helper(chromium, extension_folder=ROOT / "tools" / folder) as (ctx, _, ext):
             setup = options(ctx, ext)
             enable(setup)
+            if kind == "workday":
+                setup.locator("[name=referralSource]").fill("")  # Teach a category path by hand.
             setup.locator("[name=automatic]").check()
             setup.get_by_text("Save settings", exact=True).click()
             expect(setup.get_by_role("status")).to_contain_text("Saved")

@@ -79,6 +79,118 @@ def check(chromium):
         print("PASS automatic fill across two Workday domain families, Stop and lookalike exclusion")
 
 
+# All pages are intercepted. A dummy counter stands in for a real application.
+AUTO_FORM = """
+<main data-automation-id="applyFlowPage">
+  <h2 data-automation-id="pageHeaderTitle">My Information</h2>
+  <div id="fields">
+    <div data-automation-id="formField-source">
+      <label for="source--source">How Did You Hear About Us?*</label>
+      <div data-automation-id="multiSelectContainer">
+        <div id="chips" data-automation-id="selectedItemList"></div>
+        <input required id="source--source" role="combobox" aria-controls="choices" placeholder="Search">
+        <div role="listbox" id="choices" hidden></div>
+      </div>
+    </div>
+  </div>
+  <button data-automation-id="pageFooterNextButton" id="next">Save and Continue</button>
+</main>
+<script>
+const source = document.querySelector('input'), title = document.querySelector('h2');
+window.trace = [];
+source.onclick = () => {
+  choices.hidden = false;
+  choices.innerHTML = '<div role="option" aria-haspopup="true">Job Board</div>';
+};
+if (location.search === "?open") {
+  source.focus();
+  source.click();
+}
+source.oninput = () => {
+  if (source.value !== "link") return;
+  trace.push("typed");
+  setTimeout(() => {
+    choices.innerHTML = '<div role="option">LinkedIn - American Corporate Partners</div>' +
+      (location.search === "?other" ? "" : '<div role="option"><span data-automation-id="promptOption">LinkedIn</span></div>');
+  }, 850);
+};
+choices.onclick = e => {
+  trace.push(e.target.innerText);
+  chips.innerHTML = '<div data-automation-id="selectedItem">' + e.target.innerText + '</div>';
+  source.value = "";
+  source.required = false;
+  choices.hidden = true;
+};
+function step(name, content) {
+  title.innerText = name;
+  fields.innerHTML = content;
+  if (name.startsWith("Review")) next.innerText = "Submit";
+}
+if (location.search === "?review") step("Review", "");
+if (location.search === "?terms") step("Review and Submit",
+  '<section><h3>Terms and Conditions</h3><label><input id="accept" type="checkbox" required>I Accept</label></section>' +
+  '<label><input type="checkbox" id="other">I Accept</label><div role="alert" id="error" hidden>Invalid</div>');
+next.onclick = () => {
+  trace.push(title.innerText);
+  switch (title.innerText) {
+    case "My Information": step("My Experience", "Saved experience"); break;
+    case "My Experience": step("Application Questions", '<div data-automation-id="formField-question"><label>Answer*<input id="answer"></label></div>'); break;
+    case "Application Questions":
+      step("Voluntary Disclosures", '<label><input id="terms" required type="checkbox">Yes, I understand and acknowledge the terms and conditions.*</label>' +
+        '<label><input id="marketing" type="checkbox">I agree to marketing terms and conditions.</label>');
+      break;
+    case "Voluntary Disclosures":
+      trace.push(document.querySelector("#terms").checked, document.querySelector("#marketing").checked);
+      step("Review", "");
+  }
+};
+</script>
+"""
+
+
+def auto_workflow(chromium):
+    with chrome_with_helper(chromium, extension_folder=EXTENSION) as (context, cdp, extension_id):
+        configure(context, extension_id, auto=True)
+        page = context.pages[0]
+        page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=AUTO_FORM))
+        url = POSTING + "/apply/applyManually"
+        badge = page.locator("#workday-apply-helper").get_by_role("status")
+        page.goto(url)
+        expect(badge).to_contain_text("Complete these fields", timeout=16000)
+        page.wait_for_timeout(2400)
+        assert page.evaluate("trace") == ["typed", "LinkedIn", "My Information", "My Experience"]
+        page.locator("#answer").fill("Example")
+        expect(badge).to_contain_text("Submit clicked", timeout=16000)
+        page.wait_for_timeout(2100)
+        assert page.evaluate("trace.slice(4)") == ["Application Questions", "Voluntary Disclosures", True, False, "Review"]
+        page.goto(url + "?review")
+        expect(badge).to_contain_text("already attempted", timeout=6000)
+        assert page.evaluate("trace") == []
+        page.goto(url + "?open")
+        expect(page.locator("#chips")).to_have_text("LinkedIn", timeout=6000)
+        assert page.evaluate("trace") == ["typed", "LinkedIn"]
+        page.goto(url + "?other")
+        expect(badge).to_contain_text("Select How Did You Hear", timeout=8500)
+        assert page.evaluate("trace") == ["typed"]
+        page.goto(RECRUITING + "/apply/applyManually?terms")
+        expect(page.locator("#accept")).to_be_checked()
+        expect(page.locator("#other")).not_to_be_checked()
+        page.evaluate("document.querySelector('#error').hidden = false")
+        page.wait_for_timeout(2700)
+        assert page.evaluate("trace") == []
+        page.evaluate("document.querySelector('#error').hidden = true")
+        expect(badge).to_contain_text("Submit clicked", timeout=6000)
+        assert page.evaluate("trace") == ["Review and Submit"]
+        configure(context, extension_id, auto=False)
+        page.goto(url + "?terms")
+        trigger_action(cdp, extension_id, page)
+        expect(badge).to_contain_text("Complete these fields")
+        expect(page.locator("#accept")).not_to_be_checked()
+        assert page.evaluate("trace") == []
+        print("PASS typed source, exact option, required fields, terms, automatic steps and one Submit per job")
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         check(playwright.chromium)
+        auto_workflow(playwright.chromium)
